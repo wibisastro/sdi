@@ -21,7 +21,7 @@ class p3kekeluarga extends \Gov2lib\api {
         //     throw new \Exception("Access Denied: Tidak Ada Penugasan. Mohon minta penugasan ke Admin untuk mengakses OPD ini");
         // }
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'P3KE BNBA Keluarga');
         $self->loadTable();
         $self->content();

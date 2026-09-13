@@ -24,7 +24,7 @@ class index extends \Gov2lib\api {
     function index() {
         global $self,$doc;
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         
         $self->ses->authenticate('public');
 
@@ -39,7 +39,7 @@ class index extends \Gov2lib\api {
 
     function version() {
         global $self,$doc;
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'phpVB Skeleton');
         $doc->body("subTitle",'Versioning');
         $doc->body("appName",'Gov2.0 SSO');

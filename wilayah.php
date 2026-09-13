@@ -15,7 +15,7 @@ class wilayah extends \Gov2lib\api {
 
         $self->ses->authenticate('admin');
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'Wilayah');
         $self->content();
 

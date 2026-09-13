@@ -26,7 +26,7 @@ class stunting extends \Gov2lib\api {
         //     throw new \Exception("Access Denied: OPD ini tidak bisa akses menu stunting. Mohon minta ke admin");
         // }
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'Stunting');
         $self->loadTable();
         $self->content();

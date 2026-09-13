@@ -27,7 +27,7 @@ class daftardata extends \Gov2lib\api {
         
         $this->resetSearch();
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'Daftar Data');
         $self->loadTable();
         $self->content();

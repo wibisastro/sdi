@@ -14,7 +14,7 @@ class webgrid_statistik extends \Gov2lib\api {
     function index() {
         global $self,$doc;
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'Webgrid Statistik');
         $self->content();
     }

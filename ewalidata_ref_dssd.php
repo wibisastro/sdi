@@ -22,7 +22,7 @@ class ewalidata_ref_dssd
         //     $self->ses->authenticate('admin');
         // }
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'E-Wali Data Reference');
 
         $self->setTable();

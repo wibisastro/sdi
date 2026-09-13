@@ -22,7 +22,7 @@ class produsendata extends \Gov2lib\api {
         
         $dsn = (string)$self->dsn;
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         
         $self->ses->authenticate('member');
 

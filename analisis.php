@@ -17,7 +17,7 @@ class analisis extends \Gov2lib\api {
         global $self,$doc;
 
         $referensi = $vars['id'] ?? 'Analisis';
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
 
         $doc->body("pageTitle", $referensi);
 

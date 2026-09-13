@@ -17,7 +17,7 @@ class pembinadata extends \Gov2lib\api {
     function index() {
         global $self,$doc;
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $role = $self->ses->val['userRole'];
         $taggingOpd = $self->ses->val['data_tagging_opd'];
 

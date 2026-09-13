@@ -14,7 +14,7 @@ class ewalidata extends \Gov2lib\api {
     function index() {
         global $self,$doc;
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
 
         $activeYear = $self->opt->get(['nama' => 'Tahun E-Walidata'])['value'];
         $title = sprintf('E-Walidata Tahun %s', $activeYear);

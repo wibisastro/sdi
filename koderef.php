@@ -17,7 +17,7 @@ class koderef extends \Gov2lib\api {
     function index() {
         global $self,$doc;
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'Kode Referensi');
         $self->loadTable();
         $self->content();

@@ -20,7 +20,7 @@ class datamember extends \Gov2lib\api
     function index ()
     {
         global $self,$doc;
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
 
         $role = $self->ses->val['userRole'];
         $dsnId = (string) $self->dsn_id;

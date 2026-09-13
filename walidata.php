@@ -19,7 +19,7 @@ class walidata extends \Gov2lib\api {
 
         $dsn = (string)$self->dsn;
         $role = $self->ses->val['userRole'];
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
 
         if($role == 'webmaster'){
             throw new \Exception("Access Denied: Menu ini hanya boleh diakses selain Role Webmaster");

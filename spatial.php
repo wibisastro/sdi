@@ -25,7 +25,7 @@ class spatial extends \Gov2lib\api {
         //     throw new \Exception("Access Denied: Halaman ini hanya dakses jika sudah memilih OPD");
         // }
 
-        $self->gov2nav->setCustomNav();
+        $self->gov2nav->setDefaultNav('menu_all.xml');
 
         $doc->body("pageTitle",'Spatial');
         $self->content();
