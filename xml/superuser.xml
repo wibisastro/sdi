@@ -3,7 +3,7 @@
     <!-- Isi account_id Beo penguji di sini agar lolos authenticate('admin'/'webmaster')
          tanpa mengubah tabel member master (rencana/sdi-staging.md §5). -->
     <role name="webmaster">
-        <!-- <account_id>4</account_id> -->
+        <account_id>4</account_id> <!-- Wibisono Sastrodiwiryo (wibi@alumni.ui.ac.id) — penguji staging #10801 -->
         <!-- <account_id>52</account_id> -->
     </role>
     <!-- <role name="admin">
