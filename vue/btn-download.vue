@@ -5,9 +5,9 @@
                 <template #button-content>
                     <i class="fa fa-download"></i>&nbsp; {{ label }}
                 </template>
-                <template v-for="(btn, i) in buttons">
+                <template v-for="(btn, i) in buttons" :key="i">
                     <!-- tautan langsung: b-dropdown-item bv.js mem-prevent klik (rencana §3c) -->
-                    <li v-bind:key="i"><a class="dropdown-item" target="_blank" :href="generateLink(btn)">
+                    <li><a class="dropdown-item" target="_blank" :href="generateLink(btn)">
                         <i class="fa fa-file"></i>&nbsp;{{btn.label}}
                     </a></li>
                 </template>

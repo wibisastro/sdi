@@ -224,8 +224,8 @@
                                         <i class="fa fa-print"></i> Print
                                     </template>
 
-                                    <template v-for="(obj, obji) in print">
-                                        <b-dropdown-item v-bind:key="obji" target="_blank" :href="`${getUrl}/${obj.hasOwnProperty('cmd') ? obj.cmd : 'print'}/${obj.type}/${entry.id}`">
+                                    <template v-for="(obj, obji) in print" :key="obji">
+                                        <b-dropdown-item target="_blank" :href="`${getUrl}/${obj.hasOwnProperty('cmd') ? obj.cmd : 'print'}/${obj.type}/${entry.id}`">
                                             <i class="fa" :class="obj.hasOwnProperty('icon') ? `${obj.icon}` : 'fa-print'"></i> {{obj.caption}}</b-dropdown-item>
                                     </template>
                                 </b-dropdown>

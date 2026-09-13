@@ -13,7 +13,8 @@
 
     <div class="main-box-body clearfix">
         <form role="form"> 
-            <div class="form-group" v-for="path in pathData" v-if="path['level']<=maxLevel">
+            <template v-for="(path, pathIdx) in pathData" :key="pathIdx">
+            <div class="form-group" v-if="path['level']<=maxLevel">
                 <div class="input-group">
                     <div class="input-group-prepend">
                         <div class="input-group-text" style="min-width: 100px">{{ setLevel(path['level_label'],path['level']) }}</div>
@@ -24,7 +25,8 @@
                     </div>
                 </div>
             </div>
-            <div class="form-group" v-if="pathData[pathData.length-1]['level']<maxLevel">
+            </template>
+            <div class="form-group" v-if="pathData.length && pathData[pathData.length-1]['level']<maxLevel">
                 <div class="input-group">
                     <div class="input-group-prepend">
                         <div class="input-group-text" style="min-width: 100px">{{ wilayahName(listData[0]) == 'KELURAHAN' ? 'KELURAHAN/DESA' : wilayahName(listData[0]) }}</div>
