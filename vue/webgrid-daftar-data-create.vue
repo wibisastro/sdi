@@ -28,6 +28,8 @@
     </template>
   
     <script>
+  
+    import { toRaw } from 'vue'
     module.exports = {
       name: "webgrid-meta-data-create",
       props: {
@@ -38,8 +40,6 @@
         return {
           loading: false,
           uuid: '',
-          container: null,
-          hot: null,
           items: [],
           comments: [],
           remaining: [],
@@ -101,10 +101,12 @@
             callback(true);
         },
         loadWebgrid(){
+          // Vue 3: this.hot & this.container sengaja TIDAK di data() (bukan Proxy reaktif); uuid berganti tiap simpan -> matikan instance lama
+          if (this.hot) { try { this.hot.destroy(); } catch (e) {} this.hot = null; }
           this.container = document.getElementById(this.uuid);
-              vm = this;
+              const vm = this;
               this.hot = new Handsontable(this.container, {
-                data: vm.items,
+                data: toRaw(vm.items),
                 minSpareRows: vm.maxRow,
                 rowHeaders: true,
                 height: 'auto',
@@ -126,11 +128,12 @@
                 ],
                 comments: true,
                 licenseKey: 'non-commercial-and-evaluation', // for non-commercial use only
+                themeName: 'ht-theme-classic', // Handsontable >= 16 wajib tema; CSS di view/body.html
                 search: false
               });
   
               var searchField = document.getElementById('q');
-              Handsontable.dom.addEvent(searchField, 'keyup', function(event) {
+              if (searchField) Handsontable.dom.addEvent(searchField, 'keyup', function(event) {
                   const search = vm.hot.getPlugin('search');
                   const result = search.query(this.value); // array result
                   vm.hot.render();
@@ -192,7 +195,7 @@
               this.loading = false;
           })
           .then(res => {
-              var data = res.data;
+              var data = res && res.data;
               if (data) {
                   let notif = 'Webgrid berhasil.';
                   this.openNotif(notif);

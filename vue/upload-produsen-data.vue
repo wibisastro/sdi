@@ -146,7 +146,7 @@ module.exports  = {
             })
         },
         removeUploadedFile(index) {
-            vm = this;
+            const vm = this;
             const config = {
                 headers: {
                     'Content-Type': 'multipart/form-data'
@@ -200,7 +200,7 @@ module.exports  = {
 
             const formData = new FormData();
 
-            vm = this;
+            const vm = this;
             const config = {
                 onUploadProgress: function(event) {
                     var progress = Math.round( (event.loaded * 100) / event.total );

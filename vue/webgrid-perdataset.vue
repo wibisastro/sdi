@@ -17,6 +17,8 @@
     </template>
   
     <script>
+  
+    import { toRaw } from 'vue'
     module.exports = {
       name: "webgrid-perdataset",
       props: {
@@ -38,8 +40,6 @@
         return {
           loading: false,
           uuid: '',
-          container: null,
-          hot: null,
           items: [],
           maxRow: 0,
           xHeader: this.header,
@@ -86,6 +86,8 @@
           }
         },
         loadWebgrid(){
+          // Vue 3: this.hot & this.container sengaja TIDAK di data() (bukan Proxy reaktif); uuid berganti tiap simpan -> matikan instance lama
+          if (this.hot) { try { this.hot.destroy(); } catch (e) {} this.hot = null; }
           this.container = document.getElementById(this.uuid);
 
           const dynamicColumns = this.xHeader.map((_, index) => ({
@@ -98,9 +100,9 @@
           width[0] = 50;
           width[1] = 200;
 
-          vm = this;
+          const vm = this;
           this.hot = new Handsontable(this.container, {
-            data: vm.xList,
+            data: toRaw(vm.xList),
             minSpareRows: vm.maxRow,
             rowHeaders: true,
             height: 'auto',
@@ -120,6 +122,7 @@
             },
             comments: true,
             licenseKey: 'non-commercial-and-evaluation', // for non-commercial use only
+            themeName: 'ht-theme-classic', // Handsontable >= 16 wajib tema; CSS di view/body.html
             search: false,
             cells(row, col, prop) {
               const cellProperties = {};
@@ -184,7 +187,7 @@
               this.loading = false;
           })
           .then(res => {
-              var data = res.data;
+              var data = res && res.data;
               this.loadData();
               if (data) {
                   this.openNotif(data.notification);

@@ -9,7 +9,7 @@
 
     <!-- SDI: CSS -->
     <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/select2.min.css" />
-    <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/sdi.css?v=staging-2026-09-13b" />
+    <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/sdi.css?v=staging-2026-09-14" />
 
     <!-- SDI: jQuery + select2 (dipakai select2-tags.vue; framework sendiri sudah bebas jQuery) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -30,6 +30,13 @@
     <!-- SDI: SheetJS (import/export xlsx) + HyperFormula (formula Handsontable; Handsontable sendiri dimuat cubeHead) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hyperformula/dist/hyperformula.full.min.js"></script>
+
+    <!-- SDI: CSS Handsontable. cubeHead memuat JS Handsontable tanpa pin (CDN = 18.x) tetapi masih menautkan
+         dist/handsontable.full.min.css yang DIHAPUS sejak v16 (404 -> grid tanpa styling). Sejak v16 wajib
+         CSS dasar + tema; komponen webgrid-*.vue memakai themeName: 'ht-theme-classic' (tampilan legacy).
+         Sengaja tanpa pin agar versinya selalu sama dengan JS dari cubeHead. -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable/styles/handsontable.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable/styles/ht-theme-classic.min.css" />
 
     <!-- SDI: Google Maps — loader (index.min.js = @googlemaps/js-api-loader, dipakai map-wilayah/spatial-map)
          + Maps API. Kunci di bawah warisan Kukar: batasi referrer / ganti sebelum publik (rencana §11). -->
