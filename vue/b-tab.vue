@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <div class="tab-pane" :class="{ active: isActive }" v-show="isActive" role="tabpanel"><slot></slot></div>
 </template>
@@ -12,3 +11,4 @@ export default {
   unmounted() { if (this.bTabs) this.bTabs.unregister(this) },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

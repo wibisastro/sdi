@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <input type="file" class="form-control" :multiple="multiple" :disabled="disabled" :accept="accept" :required="required" @change="onChange" />
 </template>
@@ -16,3 +15,4 @@ export default {
   },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

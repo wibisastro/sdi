@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <li class="list-group-item"
     :class="[variant ? 'list-group-item-' + variant : '', button || href ? 'list-group-item-action' : '', active ? 'active' : '', disabled ? 'disabled' : '']"
@@ -14,3 +13,4 @@ export default {
   emits: ['click'],
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

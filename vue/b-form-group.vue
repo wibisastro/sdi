@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <div class="mb-3" :id="id">
     <label v-if="label" class="form-label" :for="labelFor">{{ label }}</label>
@@ -13,3 +12,4 @@ export default {
   props: { id: String, label: String, labelFor: String, description: String, invalidFeedback: String, state: { default: null } },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

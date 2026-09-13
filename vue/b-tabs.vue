@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <div>
     <ul class="nav nav-tabs" :class="{ 'nav-pills': pills, 'nav-fill': fill, 'nav-justified': justified }" role="tablist">
@@ -38,3 +37,4 @@ export default {
   },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

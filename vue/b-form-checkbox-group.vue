@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <div>
     <div v-for="(opt, i) in normalized" :key="i" class="form-check" :class="stacked ? '' : 'form-check-inline'">
@@ -33,3 +32,4 @@ export default {
   },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

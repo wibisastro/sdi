@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <div :class="{ 'table-responsive': responsive }" :style="stickyHeader ? { maxHeight: typeof stickyHeader === 'string' ? stickyHeader : '300px', overflowY: 'auto' } : null">
     <table class="table" :class="{ 'table-striped': striped, 'table-hover': hover, 'table-bordered': bordered || outlined, 'table-sm': small }">
@@ -54,3 +53,4 @@ export default {
   },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->

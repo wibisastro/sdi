@@ -1,4 +1,3 @@
-<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
 <template>
   <nav v-if="pages > 1">
     <ul class="pagination" :class="[size ? 'pagination-' + size : '', align === 'center' ? 'justify-content-center' : '', align === 'right' ? 'justify-content-end' : '']">
@@ -33,3 +32,4 @@ export default {
   },
 }
 </script>
+<!-- Shim kompat bootstrap-vue (rencana/sdi-staging.md §3c). Hapus bila bv.js framework sudah menutup tag ini. -->
