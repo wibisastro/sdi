@@ -332,9 +332,51 @@ class index extends \Gov2lib\crudHandler {
         return $permission;
     }
 
+    /**
+     * Sinkronkan userRole sesi dengan sumber SDI: superuser.xml (checkSuperuser) → tabel member (DSN master).
+     * Framework hanya membaca member.role saat cookie belum punya `id` dan checkSuperuser() di
+     * handleAuthorization() tidak di-sesSave, sehingga role basi bertahan di cookie dan halaman
+     * authenticate('public') tidak pernah menaikkannya (#10801). Dipanggil di konstruktor index.php,
+     * autoFillTagging() (konstruktor 20+ controller) dan getKonteks(). Mengembalikan role efektif ('' bila tanpa akun).
+     */
+    public static function syncRole(): string
+    {
+        global $self, $doc;
+        static $done = null;
+        if ($done !== null) { return $done; }
+
+        $accountId = $self->ses->val['account_id'] ?? null;
+        if (!$accountId) { return $done = ''; }
+
+        $role = '';
+        try {
+            $su = $self->ses->checkSuperuser();
+            if ($su) {
+                $role = (string) $su;
+            } else {
+                $member = $self->ses->memberRead($accountId);
+                $role = (string) ($member['role'] ?? '');
+                if (!empty($member['id']) && empty($self->ses->val['id'])) {
+                    $self->ses->val['id'] = $member['id'];
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('sdi syncRole: ' . $e->getMessage());
+            return $done = (string) ($self->ses->val['userRole'] ?? '');
+        }
+
+        if ($role !== '' && $role !== (string) ($self->ses->val['userRole'] ?? '')) {
+            $self->ses->val['userRole'] = $role;
+            $self->ses->sesSave($self->ses->val);
+            if (isset($doc)) { $doc->body['_SESSION'] = (array) $self->ses->val; }
+        }
+        return $done = ($role !== '' ? $role : (string) ($self->ses->val['userRole'] ?? ''));
+    }
+
     public static function autoFillTagging(){
         global $self;
 
+        self::syncRole();
         $fn = new index();
 
         $opdMember = $fn->getTaggingOpd();
@@ -434,18 +476,18 @@ class index extends \Gov2lib\crudHandler {
             ];
         }
 
-        $role = (string) ($self->ses->val['userRole'] ?? '');
-        // Halaman ini authenticate('public') → handleAuthorization()/checkSuperuser()
-        // tak jalan, jadi userRole tak dinaikkan dari superuser.xml. Konsultasi
-        // checkSuperuser() langsung agar penguji webmaster staging (superuser.xml)
-        // membuka panel walau di jalur public (#10801; maksud dev #25322).
-        if ($su = $self->ses->checkSuperuser()) {
-            $role = (string) $su;
-        }
+        // Role disinkronkan + disimpan ke cookie (bukan hanya di memori): panel Wilayah/Instansi
+        // framework membaca userRole dari cookie di endpoint-nya sendiri (gov2option/gov2wilayah).
+        $role = self::syncRole();
+        if ($role === '') { $role = (string) ($self->ses->val['userRole'] ?? ''); }
+
+        // kabupaten portal — dipakai pemilih wilayah inline sdi-konteks (role terkunci) sebagai akar drill
+        $kab = ($wilayah && ($wilayah['level_label'] ?? '') === 'kabupaten') ? $wilayah : $this->getKabupatenPortal();
 
         return [
             'wilayah'         => $wilayah ?: null,
             'wilayah_parent'  => $parent,
+            'wilayah_kab'     => $kab ?: null,
             'wilayah_sumber'  => $sumber,
             'instansi'        => $instansi,
             // sama dengan gerbang `locked` panel framework (gov2option getUnitKerjaConfig / gov2wilayah getWilayahConfig)

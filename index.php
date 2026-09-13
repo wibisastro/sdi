@@ -13,8 +13,12 @@ class index extends \Gov2lib\api {
         
         $self->scrollInterval=300;
 
-        if ($self->ses->val['account_id'] && $self->ses->val['userRole'] != 'webmaster') {
-            ModelIndex::autoFillTagging();
+        if ($self->ses->val['account_id']) {
+            // role dari superuser.xml / member SDI disimpan ke cookie walau halaman public (#10801)
+            $role = ModelIndex::syncRole();
+            if ($role != 'webmaster') {
+                ModelIndex::autoFillTagging();
+            }
         }
         $this->pathUrl = '/var/www/owncloud/data/wibi/files/gov2/doksdi';
         $this->pathUrlProd = '/var/www/sdi/doksdi';
