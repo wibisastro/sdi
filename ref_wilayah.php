@@ -72,8 +72,8 @@ class ref_wilayah extends \Gov2lib\api {
         //     }
         // }
 
-        $self->ses->val["wilayah_id"] = $id;
-        $self->ses->sesSave($self->ses->val);
+        // Dulu menulis $self->ses->val['wilayah_id'] = $id (kab portal). Dihapus: kunci itu kini milik
+        // panel Wilayah framework (gov2wilayah/sidepanel.php) dan dibaca index/konteks.
 
         $response=$self->getBreadcrumb("INDONESIA");
         if ($response[sizeof($response)-1]['level'] < $level) {

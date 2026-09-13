@@ -353,6 +353,10 @@ class index extends \Gov2lib\crudHandler {
                     $self->ses->val['portal_nama'] = $kementerian['nama'];
                     $self->ses->val['opd'] = $kementerian['portal'];
                     $self->ses->val['is_tagging_opd'] = true;
+                    // kunci framework (topbar #topbarUnitKerja / panel Instansi membaca unit_nama, unit_id)
+                    $self->ses->val['unit_id'] = $kementerian['id'];
+                    $self->ses->val['unit_nama'] = $kementerian['nama'];
+                    $self->ses->val['unit_parent_id'] = 0;
                     $self->ses->sesSave($self->ses->val);
                 }
     
@@ -369,6 +373,7 @@ class index extends \Gov2lib\crudHandler {
     
                 $self->ses->val['unit_id'] = null;
                 $self->ses->val['unit_nama'] = null;
+                $self->ses->val['unit_parent_id'] = null;
                 $self->ses->val['opd_id'] = null;
                 $self->ses->val['opd'] = null;
                 $self->ses->val['portal_nama'] = null;
@@ -378,6 +383,87 @@ class index extends \Gov2lib\crudHandler {
                 $self->ses->sesSave($self->ses->val);
             }
         }
+    }
+
+    /**
+     * Konteks halaman untuk komponen sdi-konteks.vue / field-opd.vue.
+     * Wilayah  : _SESSION['wilayah_id'] (di-set panel Wilayah framework, apps/gov2wilayah/sidepanel.php);
+     *            bila kosong → kabupaten portal (config domain id = id wilayah; fallback kode_kab / kabupaten pertama di view).
+     * Instansi : _SESSION['opd_id'] (+unit_nama) — di-set panel Instansi framework (gov2option changePortal)
+     *            atau autoFillTagging() untuk member ber-tagging OPD.
+     * Bentuk baris wilayah = baris tabel wilayah (id, parent_id, level, level_label, nama) → dipakai ulang
+     * sebagai payload event `lastLevel` legacy (switchTable di loadTable model).
+     */
+    function getKonteks(): array
+    {
+        global $self, $config;
+
+        $wilayah = null;
+        $parent  = null;
+        $sumber  = 'default';
+        $wilayahId = (int) ($self->ses->val['wilayah_id'] ?? 0);
+        if ($wilayahId) {
+            $wilayah = $this->getWilayah($wilayahId);
+            if ($wilayah) { $sumber = 'panel'; }
+        }
+        if (!$wilayah) {
+            $wilayah = $this->getKabupatenPortal();
+        }
+        if ($wilayah && !empty($wilayah['parent_id'])) {
+            $parent = $this->getWilayah((int) $wilayah['parent_id']) ?: null;
+        }
+
+        $instansi = null;
+        $opdId = (int) ($self->ses->val['opd_id'] ?? 0);
+        if ($opdId) {
+            $nama = trim((string) ($self->ses->val['unit_nama'] ?? ''));
+            if ($nama === '') { $nama = trim((string) ($self->ses->val['portal_nama'] ?? '')); }
+            $portal = (string) ($self->ses->val['opd'] ?? '');
+            if ($nama === '' || $portal === '') {
+                $row = $this->get_kementerian(['id' => $opdId]);
+                if ($row) {
+                    $nama = $nama !== '' ? $nama : (string) $row['nama'];
+                    $portal = $portal !== '' ? $portal : (string) $row['portal'];
+                }
+            }
+            $instansi = [
+                'id'       => $opdId,
+                'nama'     => $nama,
+                'portal'   => $portal,
+                'tagging'  => !empty($self->ses->val['is_tagging_opd']),
+            ];
+        }
+
+        $role = (string) ($self->ses->val['userRole'] ?? '');
+
+        return [
+            'wilayah'         => $wilayah ?: null,
+            'wilayah_parent'  => $parent,
+            'wilayah_sumber'  => $sumber,
+            'instansi'        => $instansi,
+            // sama dengan gerbang `locked` panel framework (gov2option getUnitKerjaConfig / gov2wilayah getWilayahConfig)
+            'locked'          => ($role === '' || $role === 'member'),
+            'role'            => $role,
+        ];
+    }
+
+    /** Kabupaten portal: config domain id (id wilayah), toleran bila diisi kode BPS (mis. 3529), lalu kabupaten pertama di view. */
+    function getKabupatenPortal(): ?array
+    {
+        global $config;
+        $attrId = trim((string) ($config->domain->attr['id'] ?? ''));
+        $fields = "id, parent_id, level, level_label, nama";
+        try {
+            if ($attrId !== '') {
+                $row = \DB::queryFirstRow("SELECT {$fields} FROM {$this->tbl->wilayah} WHERE level_label='kabupaten' AND (id=%i OR kode_kab=%s) LIMIT 1", (int) $attrId, $attrId);
+                if ($row) { return $row; }
+            }
+            $row = \DB::queryFirstRow("SELECT {$fields} FROM {$this->tbl->wilayah} WHERE level_label='kabupaten' ORDER BY id LIMIT 1");
+            return $row ?: null;
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+        }
+        return null;
     }
 
     function getListDownload($id){

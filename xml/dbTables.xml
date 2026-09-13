@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <list>
     <table name="kementerian">kementerian</table>
+    <!-- view atas kementerian (perangkat/staging/patch_topbar_instansi_wilayah.sql) — dibaca panel Instansi framework -->
+    <table name="instansi">instansi</table>
     <table name="member">member</table>
     <!-- <table name="ref_unitkerja_service">ref_unitkerja_service</table> -->
     <table name="ref_puskesmas">ref_puskesmas</table>

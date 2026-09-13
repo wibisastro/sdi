@@ -266,6 +266,15 @@ class index extends \Gov2lib\api {
         return $doc->responseGet($data);
     }
 
+    /**
+     * Konteks Wilayah + Instansi dari sesi (pengganti widget.vue "Pilih wilayah" & field-opd select2).
+     * Dipakai vue/sdi-konteks.vue dan vue/field-opd.vue. Lihat rencana/sdi-topbar-wilayah-instansi.md.
+     */
+    function konteks(){
+        global $self, $doc;
+        return $doc->responseGet($self->getKonteks());
+    }
+
     function getListConfig(){
         global $self;
 
