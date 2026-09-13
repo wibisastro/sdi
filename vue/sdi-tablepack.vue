@@ -960,7 +960,7 @@
                 }
                 axios.get(url)
                     .then(response => this.loadTags(response.data))
-                    .catch(error => eventBus.$emit('openNotif',error.response.data));
+                    .catch(error => eventBus.$emit('openNotif',sdiErr(error)));
             },
             showLink: function (source_id) {
                 var isShow=true;
@@ -1065,7 +1065,7 @@
                 }
                 axios.get(url,config)
                     .then(response => this.loadTaggedData(response.data,otherTag))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             loadTaggedData: function(data,otherTag) {
                 var _tags=Array.from(Object.keys(data), k=>data[k]);
@@ -1222,7 +1222,7 @@
                         }
                     })
                     .catch(err => {
-                        eventBus.$emit('openNotif', err.response.data);
+                        eventBus.$emit('openNotif', sdiErr(err));
                     })
                 }
             },
@@ -1256,7 +1256,7 @@
                             eventBus.$emit('openNotif', notif);
                         }
                     })
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             del: function (id) {
                 eventBus.$emit('onInstance', this.instance);
@@ -1331,7 +1331,7 @@
                         }
                     })
                     .catch(error => {
-                        eventBus.$emit('openNotif', error.response.data);
+                        eventBus.$emit('openNotif', sdiErr(error));
                         this.loadingPage = false;
                     });
                     
@@ -1387,7 +1387,7 @@
                     }
                 })
                 .catch(err => {
-                    eventBus.$emit('openNotif', err.response.data);
+                    eventBus.$emit('openNotif', sdiErr(err));
                 });
             },
             getTotalRecord: function(id) {
@@ -1399,7 +1399,7 @@
                 // if (!localStorage[`count_${this.instance}`] || localStorage[`count_${this.instance}`] === 'false') {
                 axios.get(url)
                     .then(response => this.onGetTotalRecordDone(response.data))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
                 // }
             },
             onGetTotalRecordDone: function(data) {
@@ -1426,7 +1426,7 @@
 
                 axios.get(this.getUrl+'/children/'+id)
                     .then(response => eventBus.$emit('setLevel',response.data['level']))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
                 this.gotoPage(1);
                 eventBus.$emit('setCurrentPage',1);
 
@@ -1477,8 +1477,8 @@
                                 if (error) {
                                     if (error.hasOwnProperty('response')) {
                                         if (error.response.hasOwnProperty('data')) {
-                                            if (error.response.data.hasOwnProperty('class') && error.response.data.hasOwnProperty('callback')) {
-                                                eventBus.$emit('openNotif', error.response.data);   
+                                            if (sdiErr(error).hasOwnProperty('class') && sdiErr(error).hasOwnProperty('callback')) {
+                                                eventBus.$emit('openNotif', sdiErr(error));   
                                             }
                                         }
                                     }

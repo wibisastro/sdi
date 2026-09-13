@@ -94,7 +94,7 @@
                                     this.nama = response.data.nama;
                                 }
                             })
-                            .catch(err => eventBus.$emit('openNotif', err.response.data))
+                            .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
                     }
                 }
             },

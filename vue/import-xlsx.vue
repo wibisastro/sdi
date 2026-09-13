@@ -172,7 +172,7 @@ module.exports = {
           }
       })
       .catch(e => {
-        e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', e.response.data) : console.log(e);
+        e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', sdiErr(e)) : console.log(e);
       })
     },
     generate(workbook){
@@ -218,7 +218,7 @@ module.exports = {
                 }
             })
             .catch(e => {
-              e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', e.response.data) : console.log(e);
+              e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', sdiErr(e)) : console.log(e);
             })
         }
     },
@@ -284,7 +284,7 @@ module.exports = {
                 }
             })
             .catch(e => {
-              e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', e.response.data) : console.log(e);
+              e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', sdiErr(e)) : console.log(e);
             })
         }
     },
@@ -347,7 +347,7 @@ module.exports = {
                 }
             })
             .catch(e => {
-              e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', e.response.data) : console.log(e);
+              e.response.hasOwnProperty('data') ? eventBus.$emit('openNotif', sdiErr(e)) : console.log(e);
             })
         }
     }

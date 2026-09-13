@@ -129,7 +129,7 @@
 
                 axios.get(url)
                     .then(response => this.loadData(response.data))
-                    .catch(error =>  eventBus.$emit('openNotif',error.response.data));
+                    .catch(error =>  eventBus.$emit('openNotif',sdiErr(error)));
             },
             unSetTag: function(data) {
                 this.setTag('unSetTag',this.source_id,0,data);

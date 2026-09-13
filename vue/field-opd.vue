@@ -86,7 +86,7 @@
                             this.proses = true;
                         }
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data))
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
             },
             emitChain: function (obj) {
                 try {

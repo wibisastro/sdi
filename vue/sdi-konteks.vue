@@ -118,7 +118,7 @@ module.exports = {
                 })
                 .catch(err => {
                     this.loaded = true;
-                    if (err.response && err.response.data) { eventBus.$emit('openNotif', err.response.data); }
+                    if (err.response && sdiErr(err)) { eventBus.$emit('openNotif', sdiErr(err)); }
                 });
         },
         // Payload kompatibel dua konsumen legacy sekaligus:
@@ -179,7 +179,7 @@ module.exports = {
                 + '&parent_id=' + (row.parent_id || 0);
             axios.get(url)
                 .then(function () { self.setTopbarWilayah(row.nama); self.pickLoading = false; self.load(); })
-                .catch(function (e) { self.pickLoading = false; if (e.response && e.response.data) { eventBus.$emit('openNotif', e.response.data); } });
+                .catch(function (e) { self.pickLoading = false; if (e.response && sdiErr(e)) { eventBus.$emit('openNotif', sdiErr(e)); } });
         },
         resetToKab() {
             var self = this;

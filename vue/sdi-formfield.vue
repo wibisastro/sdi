@@ -130,6 +130,7 @@
                                   v-if="form.errors.has(val.name)">
                             </span>
                         </div>
+                        </template>
 
                         <div class="form-group">
                             <hr>
@@ -142,7 +143,6 @@
                                 </button>
                             </div>
                         </div>
-                        </template>
                     </form>
                 </div>
             </div>
@@ -224,7 +224,8 @@ module.exports  = {
             this.toggleForm();
         },
         scrollTo: function () {
-            this.$scrollTo('#myForm', '500', this.options);
+            // vue-scrollto (Vue 2) tidak dimuat di Vue 3; $scrollTo disediakan sdi-compat.js (scrollIntoView)
+            if (typeof this.$scrollTo === 'function') { this.$scrollTo('#myForm', 500, this.options); }
         },
         toggleForm: function (form) {
             this.isOpen = form;
@@ -411,7 +412,7 @@ module.exports  = {
 
         axios.get(this.fieldUrl)
             .then(response => this.setFields(response.data))
-            .catch(error => console.log(error.response.data));
+            .catch(error => console.log(sdiErr(error)));
 
         eventBus.$on('refreshPath', this.setParentId);
         eventBus.$on('setLevel', this.setLevel);
@@ -461,7 +462,7 @@ module.exports  = {
                 this.fields = [];
                 axios.get(`${this.fieldUrl}/${this.onInstance}`)
                     .then(response => {this.setFields(response.data)})
-                    .catch(error => eventBus.$emit('openNotif', error.response.data));
+                    .catch(error => eventBus.$emit('openNotif', sdiErr(error)));
             }
         },
         form: function () {

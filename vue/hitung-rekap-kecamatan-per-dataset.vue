@@ -71,7 +71,7 @@
                     }
                 })
                 .catch(err => {
-                    eventBus.$emit('openNotif', err.response.data);
+                    eventBus.$emit('openNotif', sdiErr(err));
                     this.reset();
                 })
         },

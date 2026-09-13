@@ -188,7 +188,7 @@
   
           axios.post(this.postUrl, payload)
           .catch(e => {
-              this.openNotif(e.response.data.notification, e.response.data.class);
+              this.openNotif(sdiErr(e).notification, sdiErr(e).class);
               this.loading = false;
           })
           .then(res => {

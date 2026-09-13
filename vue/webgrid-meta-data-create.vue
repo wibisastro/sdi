@@ -257,7 +257,7 @@
   
           axios.post(this.postUrl, payload)
           .catch(e => {
-              this.openNotif(e.response.data.notification, e.response.data.class);
+              this.openNotif(sdiErr(e).notification, sdiErr(e).class);
               this.loading = false;
           })
           .then(res => {
@@ -287,7 +287,7 @@
                     this.loadWebgrid();
                     this.loading = false;
                 })
-                .catch(err => eventBus.$emit('openNotif', err.response.data));
+                .catch(err => eventBus.$emit('openNotif', sdiErr(err)));
         }
       },
       mounted(){

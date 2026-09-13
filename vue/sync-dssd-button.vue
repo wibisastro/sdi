@@ -35,7 +35,7 @@ module.exports = {
                     eventBus.$emit('openNotif', {
                         class: 'success',
                         callback: 'infoSnackbar',
-                        notification: err.response.data?.message
+                        notification: sdiErr(err)?.message
                     });
                     this.loading = false;
                 });

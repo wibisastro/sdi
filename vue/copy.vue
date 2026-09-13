@@ -59,7 +59,7 @@ module.exports = {
                     }
                 })
                 .catch(err => {
-                    eventBus.$emit('openNotif', err.response.data);
+                    eventBus.$emit('openNotif', sdiErr(err));
                 });
         },
         copy: async function(){
@@ -99,7 +99,7 @@ module.exports = {
                 // this.reset();
             })
             .catch(err => {
-                eventBus.$emit('openNotif', err.response.data);
+                eventBus.$emit('openNotif', sdiErr(err));
                 // this.reset();
             })
         },

@@ -40,8 +40,8 @@
                     })
                     .catch(e => {
                         if (e.hasOwnProperty('response')) {
-                            if (e.response.hasOwnProperty('data') && e.response.data.hasOwnProperty('class')) {
-                                eventBus.$emit('openNotif', e.response.data);
+                            if (e.response.hasOwnProperty('data') && sdiErr(e).hasOwnProperty('class')) {
+                                eventBus.$emit('openNotif', sdiErr(e));
                             }
                         }
                         console.log(e);

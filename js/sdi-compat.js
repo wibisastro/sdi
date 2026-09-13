@@ -161,8 +161,22 @@
       app.config.globalProperties.$bvModal = bvModal;
       app.config.globalProperties.$createElement = createElementCompat;
       app.config.globalProperties.$window = window;
+      // vue-scrollto (Vue 2) -> scrollIntoView; tanda tangan $scrollTo(target, duration, options) dipertahankan
+      app.config.globalProperties.$scrollTo = function (target, duration, options) {
+        try {
+          var el = typeof target === 'string' ? document.querySelector(target) : target;
+          if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        } catch (e) {}
+      };
     }
     return vm;
+  };
+  // Normalisasi error di .catch(): error axios punya .response.data, error JS biasa (TypeError di .then)
+  // tidak -> legacy `err.response.data` melempar "reading 'data'" dan menutupi error aslinya.
+  window.sdiErr = function (e) {
+    if (e && e.response && typeof e.response.data !== 'undefined') { return e.response.data; }
+    if (e && e.message) { console.error('[sdi]', e); }
+    return { class: 'danger', callback: 'infoSnackbar', notification: (e && e.message) ? e.message : String(e) };
   };
   window.sdiCompat = { directives: directives, bvModal: bvModal, createElement: createElementCompat };
 })();

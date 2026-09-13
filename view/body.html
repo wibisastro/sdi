@@ -9,7 +9,7 @@
 
     <!-- SDI: CSS -->
     <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/select2.min.css" />
-    <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/sdi.css?v=staging-2026-09-13" />
+    <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/sdi.css?v=staging-2026-09-13b" />
 
     <!-- SDI: jQuery + select2 (dipakai select2-tags.vue; framework sendiri sudah bebas jQuery) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -39,5 +39,5 @@
 
 {# Dieksekusi setelah dist/main.js, sebelum phpvb.createPageApp() dipanggil cubeLayout. #}
 {% block customVueLoader %}
-    <script src="{{ webroot }}/{{ pageID }}/js/sdi-compat.js?v=staging-2026-09-13"></script>
+    <script src="{{ webroot }}/{{ pageID }}/js/sdi-compat.js?v=staging-2026-09-13b"></script>
 {% endblock %}

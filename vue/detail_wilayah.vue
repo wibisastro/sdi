@@ -122,7 +122,7 @@
                 this.loading = false;
             })
             .catch(err => {
-                eventBus.$emit('openNotif', err.response.data);
+                eventBus.$emit('openNotif', sdiErr(err));
                 this.expandedRows.splice(index, 1);
                 this.loading = false;
             })

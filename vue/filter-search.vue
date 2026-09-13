@@ -137,7 +137,7 @@
                         eventBus.$emit(`refreshData${this.instance}`, -1);
                         this.loading = false;
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data))
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
             },
             search: function(){
                 this.loading = true;
@@ -181,7 +181,7 @@
                             });
                         }
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data))
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
             },
             loadUrusan: function () {
                 axios.get('/sdi/metadata/getUrusanKategori')
@@ -195,7 +195,7 @@
                             });
                         }
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data))
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
             }
         },
         created () {

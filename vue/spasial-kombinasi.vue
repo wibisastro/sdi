@@ -67,7 +67,7 @@
                             this.proses = true;
                         }
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data))
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
             },
             save: function(){
                 this.loading = true;
@@ -91,7 +91,7 @@
                     this.loading = false;
                 })
                 .catch(e => {
-                    eventBus.$emit('openNotif', e.response.data);
+                    eventBus.$emit('openNotif', sdiErr(e));
                     this.isOpen = false;
                 })
             },

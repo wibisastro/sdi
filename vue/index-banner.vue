@@ -71,7 +71,7 @@ module.exports = {
                 this.bgPosition = data.bgPosition ?? '100% 50%';
 			}
 		})
-		.catch(err => eventBus.$emit('openNotif', err.response.data));
+		.catch(err => eventBus.$emit('openNotif', sdiErr(err)));
 	}
     },
     created() {

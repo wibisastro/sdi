@@ -269,8 +269,8 @@
           .catch(e => {
               if (e.hasOwnProperty('response')) {
                   if (e.hasOwnProperty('data')) {
-                      if (e.response.data.hasOwnProperty('class')) {
-                          this.openNotif(e.response.data.notification, e.response.data.class)
+                      if (sdiErr(e).hasOwnProperty('class')) {
+                          this.openNotif(sdiErr(e).notification, sdiErr(e).class)
                       }
                   }
               } else {
@@ -315,7 +315,7 @@
                       this.loadWebgrid();
                     }
                 })
-                .catch(err => eventBus.$emit('openNotif', err.response.data));
+                .catch(err => eventBus.$emit('openNotif', sdiErr(err)));
         }
       },
       mounted(){

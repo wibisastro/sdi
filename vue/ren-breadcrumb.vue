@@ -77,7 +77,7 @@ module.exports = {
             eventBus.$emit('printUrl' + this.urlListener, printUrl);
             axios.get(url)
                 .then(response => this.loadData(response.data))
-                .catch(error => this.onGetDataFail(error.response.data));
+                .catch(error => this.onGetDataFail(sdiErr(error)));
         },
         onGetDataFail: function (data) {
             eventBus.$emit('openNotif', data);

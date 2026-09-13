@@ -66,7 +66,7 @@ module.exports  = {
                         this.listSidebar = data;
                     }
                 })
-                .catch(err => eventBus.$emit('openNotif', err.response.data));
+                .catch(err => eventBus.$emit('openNotif', sdiErr(err)));
         },
         setLayer: function(detail){
             var checked = null;

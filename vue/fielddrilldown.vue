@@ -244,7 +244,7 @@
                 }
                 axios.get(url)
                     .then(response => this.loadTags(response.data))
-                    .catch(error => eventBus.$emit('openNotif',error.response.data));
+                    .catch(error => eventBus.$emit('openNotif',sdiErr(error)));
             },
             showLink: function (source_id) {
                 var isShow=true;
@@ -350,7 +350,7 @@
                 }
                 axios.get(url,config)
                     .then(response => this.loadTaggedData(response.data,otherTag))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             loadTaggedData: function(data,otherTag) {
                 var _tags=Array.from(Object.keys(data), k=>data[k]);
@@ -439,7 +439,7 @@
             edit: function (id) {
                 axios.get(this.getUrl+'/edit/'+parseInt(id))
                     .then(response => eventBus.$emit('dataEdit',response.data))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             del: function (id) {
                 eventBus.$emit('dataDel',parseInt(id));
@@ -466,7 +466,7 @@
                 this.sayUrl(url);
                 axios.get(url)
                     .then(response => this.loadData(response.data))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             getTotalRecord: function(id) {
                 if (this.recursive) {url=this.getUrl+'/count/'+id;}
@@ -478,7 +478,7 @@
                         // console.log(response.data);
                         eventBus.$emit('setTotalRecord',response.data);
                     })
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             getChildren: function (id, row={}) {
                 if (row.hasOwnProperty('nama') && row.nama.length > 0 || this.clickableCol.length)
@@ -535,7 +535,7 @@
                   eventBus.$emit('refreshPath'+this.instance,id);
                   axios.get(this.getUrl+'/children/'+parseInt(id))
                       .then(response => eventBus.$emit('setLevel',response.data['level']))
-                      .catch(error => this.onGetDataFail(error.response.data));
+                      .catch(error => this.onGetDataFail(sdiErr(error)));
 //        eventBus.$emit('toggleForm',false);
                   this.gotoPage(1);
                   eventBus.$emit('setCurrentPage',1);

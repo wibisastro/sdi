@@ -78,7 +78,7 @@
                             });
                         }
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data));
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)));
                 
                 this.statistik();
             },
@@ -98,7 +98,7 @@
                             this.proses = true;
                         }
                     })
-                    .catch(err => eventBus.$emit('openNotif', err.response.data));
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)));
             },
             save: function(){
                 if(!this.radius || !this.id || !this.statistikId){
@@ -137,7 +137,7 @@
                     }
                 })
                 .catch(e => {
-                    eventBus.$emit('openNotif', e.response.data);
+                    eventBus.$emit('openNotif', sdiErr(e));
                     this.isOpen = false;
                 })
             },

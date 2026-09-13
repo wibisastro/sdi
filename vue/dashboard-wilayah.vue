@@ -95,7 +95,7 @@
                     }
                 })
                 .catch(err => {
-                    eventBus.$emit('openNotif', err.response.data);
+                    eventBus.$emit('openNotif', sdiErr(err));
                 })
         },
         getDatasetKecamatan: function(){
@@ -114,7 +114,7 @@
                     this.loadingKec = false;
                 })
                 .catch(err => {
-                    eventBus.$emit('openNotif', err.response.data);
+                    eventBus.$emit('openNotif', sdiErr(err));
                     this.loadingKec = false;
                 })
         },

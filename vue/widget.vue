@@ -134,7 +134,7 @@ module.exports = {
             this.wilayah = 0;
             axios.get(url)
                 .then(response => this.loadData(response.data))
-                .catch(error => this.onGetDataFail(error.response.data));
+                .catch(error => this.onGetDataFail(sdiErr(error)));
         },
         loadData: function(data) {
             if (data) {
@@ -150,7 +150,7 @@ module.exports = {
             if (typeof data !== 'undefined') {
                 axios.get(this.getUrl+'/listWilayah/1/-1')
                     .then(response => this.loadList(response.data))
-                    .catch(error => this.onGetDataFail(error.response.data));
+                    .catch(error => this.onGetDataFail(sdiErr(error)));
             }
         },
         loadList: function(data) {
