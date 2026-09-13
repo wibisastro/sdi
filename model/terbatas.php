@@ -47,7 +47,7 @@ class terbatas extends \Gov2lib\crudHandler
                     WHERE parent.nama LIKE '%Tahun%' ORDER BY nama ASC";
         $rOptions = \DB::query($qOptions);
 
-        $column = [id,nama,sifat, satuan,referensi];
+        $column = ['id', 'nama', 'sifat', 'satuan', 'referensi'];
         foreach($rOptions as $key => $value){
             array_push($column, $value['nama']);
         }

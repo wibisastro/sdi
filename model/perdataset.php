@@ -54,7 +54,7 @@ class perdataset extends \Gov2lib\crudHandler {
             $readonly = false;
         }
 
-        $column = [id,nama, satuan];
+        $column = ['id', 'nama', 'satuan'];
         foreach($rOptions as $key => $value){
             array_push($column, $value['nama']);
         }
