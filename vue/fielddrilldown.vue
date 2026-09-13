@@ -462,7 +462,7 @@
                 this.setParent(id);
                 if (this.parent) {url=this.getUrl+'/table/'+this.scroll+'/'+this.parent;}
                 else if (this.recursive) {url=this.getUrl+'/table/'+this.scroll+'/0';}
-                else {url=this.getUrl+'/table/'+this.scroll+'/';}
+                else {url=this.getUrl+'/table/'+this.scroll+'/0';} // /0: trailing slash di-301 Apache -> route {cmd}[/{id}] -> scroll null (500)
                 this.sayUrl(url);
                 axios.get(url)
                     .then(response => this.loadData(response.data))
@@ -470,7 +470,7 @@
             },
             getTotalRecord: function(id) {
                 if (this.recursive) {url=this.getUrl+'/count/'+id;}
-                else {url=this.getUrl+'/count';}
+                else {url=this.getUrl+'/count/0';} // /0: crudHandler::getCount(int) tolak null
                 axios.get(url)
                     .then(response =>
                     {

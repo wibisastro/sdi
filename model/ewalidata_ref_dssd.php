@@ -62,7 +62,7 @@ class ewalidata_ref_dssd extends basemodel
 
     public function browse($vars)
     {
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
 
         $query = "SELECT * FROM {$this->tbl->table} 
             ORDER BY kodeindikator desc LIMIT {$limit}";

@@ -1291,12 +1291,12 @@
                 if (this.isTable2) {
                     if (this.parent) {url=this.getUrl+'/table2/'+this.scroll+'/'+this.parent;}
                     else if (this.recursive) {url=this.getUrl+'/table2/'+this.scroll+'/0';}
-                    else {url=this.getUrl+'/table2/'+this.scroll+'/';}
+                    else {url=this.getUrl+'/table2/'+this.scroll+'/0';}
                 }
                 else {
                     if (this.parent) {url=this.getUrl+'/table/'+this.scroll+'/'+this.parent;}
                     else if (this.recursive) {url=this.getUrl+'/table/'+this.scroll+'/0';}
-                    else {url=this.getUrl+'/table/'+this.scroll+'/';}
+                    else {url=this.getUrl+'/table/'+this.scroll+'/0';} // /0: trailing slash di-301 Apache -> route {cmd}[/{id}] -> scroll null (500)
                 }
 
                 if (this.crudPermission) {
@@ -1393,7 +1393,7 @@
             getTotalRecord: function(id) {
                 let url;
                 if (this.recursive) {url=this.getUrl+'/count/'+id;}
-                else {url=this.getUrl+'/count';}
+                else {url=this.getUrl+'/count/0';} // /0: crudHandler::getCount(int) tolak null
                 this.sayUrl(url,'count');
 
                 // if (!localStorage[`count_${this.instance}`] || localStorage[`count_${this.instance}`] === 'false') {

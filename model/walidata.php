@@ -106,7 +106,7 @@ class walidata extends \Gov2lib\crudHandler
     function browse($vars) {
         global $uri,$config,$self, $scriptID;
 
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         $dsnId = (int) $this->dsn_id;
         $dsn = (string) $this->dsn;
         $activeYear = $this->opt->getActiveYear();

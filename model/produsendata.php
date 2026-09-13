@@ -147,7 +147,7 @@ class produsendata extends \Gov2lib\crudHandler
         global $uri,$config,$self, $scriptID;
 
         $activeYear = $this->opt->getActiveYear();
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         $dsnId = (int) $this->dsn_id;
         $wilayahId = $this->setRememberId($vars['id']);
         $wilayah = $this->getWilayah($wilayahId);

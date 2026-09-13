@@ -88,7 +88,7 @@ class datamember extends \Gov2lib\crudHandler
     function count($id) {
         global $uri, $self;
 
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         try {
             $where = '';
             if($self->ses->val['is_tagging_opd'] || $self->ses->val['change_portal'] == 1){

@@ -79,7 +79,7 @@ class koderef extends \Gov2lib\api {
 
     function count ($vars) {
         global $self;
-        $response=$self->getCount($vars['id']);
+        $response=$self->getCount((int)($vars['id'] ?? 0));
         return $response;
     }
 

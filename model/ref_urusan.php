@@ -83,7 +83,7 @@ class ref_urusan extends \Gov2lib\crudHandler
 
         $id = intval($this->ses->val["{$this->className}_id"]);
 
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         $where = new \WhereClause('and');
 
         $result = [];

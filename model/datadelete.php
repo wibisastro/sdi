@@ -47,7 +47,7 @@ class datadelete extends \Gov2lib\crudHandler
     {
         global $self;
 
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
 
         $dsnId = (int) $this->dsn_id;
         $dsn = (string) $this->dsn;

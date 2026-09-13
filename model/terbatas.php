@@ -128,7 +128,7 @@ class terbatas extends \Gov2lib\crudHandler
     function browse($vars) {
         global $uri,$config,$self, $scriptID;
 
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         $parentId = $this->setRememberId($vars['id']);
         $activeYear = $self->opt->getActiveYear();
         $role = $self->ses->val['userRole'];
@@ -259,7 +259,7 @@ class terbatas extends \Gov2lib\crudHandler
     // function browse($vars) {
     //     global $uri,$config,$self, $scriptID;
 
-    //     $limit = $this->scroll($vars['scroll']);
+    //     $limit = $this->scroll((int)($vars['scroll'] ?? 1));
     //     $parentId = $this->setRememberId($vars['id']);
     //     $activeYear = $self->opt->getActiveYear();
     //     $role = $self->ses->val['userRole'];

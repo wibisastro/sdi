@@ -82,7 +82,7 @@ class klasifikasidata extends \Gov2lib\crudHandler
         global $self;
 
         $id = intval($this->ses->val["{$this->className}_id"]);
-        $limit = $this->scroll($vars['scroll']);
+        $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         $dsnId = (int) $this->dsn_id;
 
         $where = "";
@@ -115,7 +115,7 @@ class klasifikasidata extends \Gov2lib\crudHandler
 
         $where = "";
         if($dsnId){
-            $where = "WHEERE opd_id={$dsnId}";
+            $where = "WHERE opd_id={$dsnId}";
         }
 
         $q = "SELECT COUNT(*) as totalRecord
