@@ -44,7 +44,7 @@ class index extends \Gov2lib\crudHandler {
         $rOptions = $this->getOptionsTahun();
         $kabId = trim($config->domain->attr['id']);
 
-        $column = [id,nama, satuan];
+        $column = ['id', 'nama', 'satuan'];
         foreach($rOptions as $key => $value){
             array_push($column, $value['nama']);
         }

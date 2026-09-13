@@ -168,7 +168,10 @@ class produsendata extends \Gov2lib\api {
         return $doc->responseGet($list);
     }
 
-    function getData ($vars)
+    // Semula getData(); di-rename karena bentrok (case-insensitive) dengan
+    // Gov2lib\api::getdata() yang ditambah upgrade framework v5.1.x (#10631/#10632).
+    // Pemanggil frontend (webgrid-produsen-data.vue) diperbarui ke /webgridData/.
+    function webgridData ($vars)
     {
         global $self, $doc;
 

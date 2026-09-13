@@ -252,7 +252,7 @@
             })
         },
         loadData(){
-          axios.get(`${this.postUrl}/getData/` + this.wilayahData.id)
+          axios.get(`${this.postUrl}/webgridData/` + this.wilayahData.id)
               .then(response => {
                   if (response.data) {
                       var data = response.data;

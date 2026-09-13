@@ -347,7 +347,11 @@ class terbuka extends \Gov2lib\api {
         die();
     }
 
-    function getData(){
+    // Semula getData(); di-rename karena bentrok (case-insensitive) dengan
+    // Gov2lib\api::getdata() bawaan framework v5.1.x. Memanggil model getData()
+    // (aman: model extends crudHandler, tanpa parent getdata). Tanpa pemanggil
+    // frontend aktif (komponen <snapshot get-url="terbuka"> dikomentari di view).
+    function dataAll(){
         global $self, $doc;
 
         $result = $self->getData();
