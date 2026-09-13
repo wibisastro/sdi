@@ -1,0 +1,153 @@
+<div>
+	<sdi-formfield
+		:action="action"
+        {% if _SESSION[className ~ '_id'] %}
+			:parent_id="{{ _SESSION[className ~ '_id'] }}"
+		{% endif %}
+		:field-url="fieldurl"
+		:default-level="defaultLevel"
+		:multiple-form="true">
+	</sdi-formfield>
+</div>
+
+<widget
+    :is-horizontal="true"
+    path-url="ref_wilayah/breadcrumb"
+    get-url="ref_wilayah"
+    instance="ref_wilayah"
+    zero-level-label="NASIONAL"
+    :max-level="4"
+    :valid-level="{level: '4', level_label:'kelurahan'}">
+</widget>
+
+
+<sdi-tablepack
+    title="Kabupaten"
+    :is-active="is_rekapkab"
+    get-url="instance_rekapkab"
+    post-url="instance_rekapkab"
+    :columns="[
+        'puskesmas',
+        'kecamatan',
+        'ditimbang',
+        'diukur_tb',
+        'diukur_tb_bb',
+        'stunting',
+        'wasting',
+        'underweight',
+        'stunting_percent',
+        'wasting_percent',
+        'underweight_percent'
+    ]"
+    :custom-column-names="{
+        diukur_tb:'Diukur TB',
+        diukur_tb_bb:'Diukur TB dan BB',
+        stunting_percent:'Stunting %',
+        wasting_percent:'Wasting %',
+        underweight_percent:'Underweight %'
+    }"
+    :is-total="[
+        '',
+        '',
+        'ditimbang',
+        'diukur_tb',
+        'diukur_tb_bb',
+        'stunting',
+        'wasting',
+        'underweight',
+        'stunting_percent',
+        'wasting_percent',
+        'underweight_percent'
+    ]"
+    instance="rekapkab"
+    :filter-key="searchQueryrekapkab"
+    :item-per-page="itemPerPagerekapkab"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true">
+</sdi-tablepack>
+
+<div class="row">
+	<div class="col-md-12">
+        <button v-if="is_webgrid" class="btn btn-primary" @click="setRekapKec">Browse</button>
+        <button v-if="is_rekapkec" class="btn btn-primary" @click="setWebgrid">Input</button>
+    </div>
+</div>
+
+<sdi-tablepack
+    title="Kecamatan"
+    :is-active="is_rekapkec"
+    get-url="instance_rekapkec"
+    post-url="instance_rekapkec"
+    :columns="[
+        'puskesmas',
+        'kelurahan',
+        'balita_diukur_tb',
+        'balita_sangat_pendek',
+        'balita_pendek',
+        'jumlah_stunting',
+        'stunting_percent',
+        'balita_diukur_tb_bb',
+        'wasting',
+        'wasting_percent',
+        'ditimbang',
+        'underweight',
+        'underweight_percent'
+    ]"
+    :custom-column-names="{
+        balita_diukur_tb:'Jumlah Balita Diukur TB',
+        balita_sangat_pendek: 'Balita Sangat Pendek',
+        balita_pendek: 'Balita Pendek',
+        stunting_percent: 'Stunting %',
+        balita_diukur_tb_bb: 'Jumlah Balita diukur TB/BB',
+        wasting_percent: 'Wasting %',
+        underweight_percent: 'Underweight %'
+    }"
+    :is-total="[
+        '',
+        '',
+        'balita_diukur_tb',
+        'balita_sangat_pendek',
+        'balita_pendek',
+        'jumlah_stunting',
+        'stunting_percent',
+        'balita_diukur_tb_bb',
+        'wasting',
+        'wasting_percent',
+        'ditimbang',
+        'underweight',
+        'underweight_percent'
+    ]"
+    instance="rekapkec"
+    :filter-key="searchQueryrekapkec"
+    :item-per-page="itemPerPagerekapkec"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true">
+</sdi-tablepack>
+<webgrid-stunting
+    v-if="is_webgrid"
+    :wilayah-data="wilayah_data"
+    post-url="{{className}}">
+</webgrid-stunting>
+
+<sdi-tablepack
+    title="Kelurahan"
+    :is-active="is_rekapkel"
+    get-url="instance_rekapkel"
+    post-url="instance_rekapkel"
+    :columns="['','nik', 'name','status']"
+    :custom-column-names="{
+        name: 'Nama'
+    }"
+    instance="rekapkel"
+    :filter-key="searchQueryrekapkel"
+    :item-per-page="itemPerPagerekapkel"
+    :drillup="false"
+    :is-form-status="true"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :is-collapsible-row="true">
+</sdi-tablepack>

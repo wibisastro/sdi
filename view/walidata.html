@@ -1,0 +1,99 @@
+<div>
+	<sdi-formfield
+		:action="action"
+        {% if _SESSION[className ~ '_id'] %}
+			:parent_id="{{ _SESSION[className ~ '_id'] }}"
+		{% endif %}
+		:field-url="fieldurl"
+		:default-level="defaultLevel"
+		:multiple-form="true">
+	</sdi-formfield>
+</div>
+
+<widget
+    :is-horizontal="true"
+    path-url="ref_wilayah/breadcrumb"
+    get-url="ref_wilayah"
+    instance="ref_wilayah"
+    zero-level-label="NASIONAL"
+    :max-level="4"
+    :valid-level="{level: '4', level_label:'kelurahan'}">
+</widget>
+
+<sdi-tablepack
+    title="Kabupaten"
+    :is-active="is_rekapkab"
+    get-url="instance_walidata_kab"
+    post-url="instance_walidata_kab"
+    :columns="['id','nama','nilai','opd','satuan','status','telaah']"
+    :custom-column-names="{
+        nama: 'Dataset',
+        nilai: 'Data'
+    }"
+    instance="walidata_kab"
+    :filter-key="searchQuerywalidata_kab"
+    :item-per-page="itemPerPagewalidata_kab"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :approval="approval"
+    url-approval="instance_walidata_kab"
+    :is-column-telaah="true"
+    :is-get-data="false"
+    is-type-approval="walidata">
+</sdi-tablepack>
+
+<sdi-tablepack
+    title="Kecamatan"
+    :is-active="is_rekapkec"
+    get-url="instance_walidata_kec"
+    post-url="instance_walidata_kec"
+    :columns="['id','nama','nilai','opd','satuan','status','telaah']"
+    :custom-column-names="{
+        nama: 'Dataset',
+        nilai: 'Data'
+    }"
+    instance="walidata_kec"
+    :filter-key="searchQuerywalidata_kec"
+    :item-per-page="itemPerPagewalidata_kec"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :approval="approval"
+    url-approval="instance_walidata_kec"
+    :is-column-telaah="true"
+    :is-get-data="false"
+    is-type-approval="walidata">
+</sdi-tablepack>
+
+<sdi-tablepack
+    title="Kelurahan/Desa"
+    :is-active="is_rekapkel"
+    get-url="instance_walidata_kel"
+    post-url="instance_walidata_kel"
+    :columns="['id','nama','nilai','opd','satuan','status','telaah']"
+    :custom-column-names="{
+        nama: 'Dataset',
+        nilai: 'Data'
+    }"
+    instance="walidata_kel"
+    :filter-key="searchQuerywalidata_kel"
+    :item-per-page="itemPerPagewalidata_kel"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :approval="approval"
+    url-approval="instance_walidata_kel"
+    :is-column-telaah="true"
+    :is-get-data="false"
+    is-type-approval="walidata">
+</sdi-tablepack>

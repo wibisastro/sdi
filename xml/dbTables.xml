@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+    <table name="kementerian">kementerian</table>
+    <table name="member">member</table>
+    <!-- <table name="ref_unitkerja_service">ref_unitkerja_service</table> -->
+    <table name="ref_puskesmas">ref_puskesmas</table>
+
+    <table name="meta_data">meta_data</table>
+    <table name="klasifikasi_data">klasifikasi_data</table>
+    <table name="kode_referensi">kode_referensi</table>
+    <table name="daftar_data">daftar_data</table>
+    <table name="interop_data">interop_data</table>
+    <table name="standar_data">standar_data</table>
+    <table name="sekretariat">sekretariat</table>
+    <table name="ref_satuan">ref_satuan</table>
+    <table name="ref_referensi">ref_referensi</table>
+
+    <table name="puskesmas">puskesmas</table>
+    <table name="desa">desa</table>
+    <table name="stunting">stunting</table>
+    <table name="stunting2">stunting2</table>
+    <table name="p3ke_bnba">p3ke_bnba</table>
+    <table name="p3ke_keluarga">p3ke_keluarga</table>
+    
+    <table name="wilayah">wilayah</table>
+    <table name="tagging_opdmember">tagging_opdmember</table>
+    <table name="tagging_wilayahmember">tagging_wilayahmember</table>
+    <table name="tagging_datamember">tagging_datamember</table>
+    <table name="dataset">dataset</table>
+    <table name="chart_dashboard">chart_dashboard</table>
+    <table name="options">options</table>
+    <table name="daftar_data_new">daftar_data_new</table>
+
+    <table name="telaah_daftar_data">telaah_daftar_data</table>
+    <table name="telaah_pembina_data">telaah_pembina_data</table>
+    <table name="status_daftar_data">status_daftar_data</table>
+    <table name="status_pembina_data">status_pembina_data</table>
+    <table name="ref_urusan">ref_urusan</table>
+    <table name="dataset_snapshot">dataset_snapshot</table>
+    <table name="sifat_data">sifat_data</table>
+
+    <table name="dssd_ref">dssd_ref</table>
+    <table name="dssd">dssd</table>
+    <table name="dssd_final">dssd_final</table>
+    <table name="history_dataset">history_dataset</table>
+    <table name="history_daftar_data">history_daftar_data</table>
+    <table name="history_ewalidata">history_ewalidata</table>
+
+    <table name="view_status">view_status</table>
+    <table name="view_dataset">view_dataset</table>
+    <table name="view_data">view_data</table>
+    <table name="view_dataset_status">view_dataset_status</table>
+    <table name="chatgpt">chatgpt</table>
+</list>

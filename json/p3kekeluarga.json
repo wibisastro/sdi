@@ -1,0 +1,422 @@
+[
+    {
+        "name": "cmd",
+        "value": "",
+        "label": "Submit"
+    },{
+        "name": "id",
+        "value": "",
+        "label": "ID",
+        "placeholder": "Nomor ID",
+        "disabled": "true"
+    },{
+        "name": "kode_dagri",
+        "value": "",
+        "label": "Kode Kemdagri",
+        "placeholder": "Masukan Kode Kemdagri",
+        "required": "true",
+        "error_message": "Kode Kemdagri wajib diisi",
+        "type": "number"
+    },{
+        "name": "desil_kesejahteraan",
+        "value": "",
+        "label": "Desil Kesejahteraan",
+        "placeholder": "Masukan Desil Kesejahteraan",
+        "required": "true",
+        "error_message": "Desil Kesejahteraan wajib diisi",
+        "type": "number"
+    },{
+        "name": "persentil",
+        "value": "",
+        "label": "Persentil",
+        "placeholder": "Masukan Persentil",
+        "required": "true",
+        "error_message": "Persentil wajib diisi",
+        "type": "number"
+    },{
+        "name": "prioritas_verval",
+        "value": "",
+        "label": "Prioritas Verval",
+        "required": "true",
+        "error_message": "Prioritas Verval harus dipilih",
+        "type": "select",
+        "options": {
+            "Normal":"Normal",
+            "NIK Duplikat":"NIK Duplikat"
+        }
+    },{
+        "name": "pemutakhiran",
+        "value": "",
+        "label": "Tahun Pemutakhiran",
+        "placeholder": "Masukan Tahun Pemutakhiran",
+        "required": "true",
+        "error_message": "Tahun Pemutakhiran wajib diisi",
+        "type": "number",
+        "maxlength": 4
+    },{
+        "name": "nik",
+        "value": "",
+        "label": "NIK",
+        "placeholder": "Masukan NIK",
+        "required": "true",
+        "error_message": "NIK wajib diisi"
+    },{
+        "name": "nama",
+        "value": "",
+        "label": "Nama",
+        "placeholder": "Masukan Nama",
+        "required": "true",
+        "error_message": "Nama wajib diisi"
+    },{
+        "name": "nik_padan_kemdagri",
+        "value": "",
+        "label": "NIK KK Padan Kemdagri",
+        "required": "true",
+        "error_message": "NIK KK Padan Kemdagri harus dipilih",
+        "type": "select",
+        "options": {
+            "Padan":"Padan",
+            "Tidak Padan":"Tidak Padan"
+        }
+    },{
+        "name": "tgl_lahir",
+        "value": "",
+        "label": "Tanggal Lahir",
+        "placeholder": "Masukan Tanggal Lahir",
+        "required": "true",
+        "error_message": "Tanggal Lahir wajib diisi",
+        "type": "date"
+    },{
+        "name": "jenis_kelamin",
+        "value": "",
+        "label": "Jenis Kelamin",
+        "required": "true",
+        "error_message": "Jenis Kelamin harus dipilih",
+        "type": "select",
+        "options": {
+            "Laki - Laki":"Laki - Laki",
+            "Perempuan":"Perempuan"
+        }
+    },{
+        "name": "alamat",
+        "value": "",
+        "label": "Alamat",
+        "placeholder": "Masukan Alamat",
+        "required": "true",
+        "error_message": "Alamat wajib diisi",
+        "type": "textarea"
+    },{
+        "name": "status_kawin",
+        "value": "",
+        "label": "Status Kawin",
+        "required": "true",
+        "error_message": "Status Kawin harus dipilih",
+        "type": "select",
+        "options": {
+            "Kawin":"Kawin",
+            "Belum Kawin":"Belum Kawin",
+            "Cerai Mati":"Cerai Mati"
+        }
+    },{
+        "name": "pekerjaan",
+        "value": "",
+        "label": "Pekerjaan",
+        "required": "true",
+        "error_message": "Pekerjaan harus dipilih",
+        "type": "select",
+        "options": {
+            "Tidak/Belum Bekerja":"Tidak/Belum Bekerja",
+            "Wiraswasta":"Wiraswasta",
+            "Pekerja Lepas":"Pekerja Lepas",
+            "Pegawai Swasta":"Pegawai Swasta",
+            "Petani":"Petani",
+            "Pedagang":"Pedagang",
+            "Pensiunan":"Pensiunan",
+            "Nelayan":"Nelayan",
+            "PNS/TNI/Polri":"PNS/TNI/Polri"
+        }
+    },{
+        "name": "status_pekerjaan",
+        "value": "",
+        "label": "Status Pekerjaan",
+        "required": "true",
+        "error_message": "Status Pekerjaan harus dipilih",
+        "type": "select",
+        "options": {
+            "Kosong":"Kosong",
+            "Pekerja Bebas":"Pekerja Bebas",
+            "Buruh/Karyawan/Pegawai":"Buruh/Karyawan/Pegawai",
+            "Berusaha Sendiri":"Berusaha Sendiri",
+            "Berusaha dibantu Buruh Tetap/Dibayar":"Berusaha dibantu Buruh Tetap/Dibayar",
+            "Pekerja Keluarga/Tidak Dibayar":"Pekerja Keluarga/Tidak Dibayar"
+        }
+    },{
+        "name": "pendidikan",
+        "value": "",
+        "label": "Pendidikan",
+        "required": "true",
+        "error_message": "Pendidikan harus dipilih",
+        "type": "select",
+        "options": {
+            "Tidak/Belum Sekolah":"Tidak/Belum Sekolah",
+            "Masih SD/Sederajat":"Masih SD/Sederajat",
+            "Tamat SD/Sederajat":"Tamat SD/Sederajat",
+            "Masih SLTP/Sederajat":"Masih SLTP/Sederajat",
+            "Tamat SLTP/Sederajat":"Tamat SLTP/Sederajat",
+            "Masih SLTA/Sederajat":"Masih SLTA/Sederajat",
+            "Tamat SLTA/Sederajat":"Tamat SLTA/Sederajat"
+        }
+    },{
+        "name": "kepemilikan_rumah",
+        "value": "",
+        "label": "Kepemilikan Rumah",
+        "required": "true",
+        "error_message": "Kepemilikan Rumah harus dipilih",
+        "type": "select",
+        "options": {
+            "Milik Sendiri":"Milik Sendiri",
+            "Bebas Sewa/Menumpang":"Bebas Sewa/Menumpang",
+            "Kontrak/Sewa":"Kontrak/Sewa",
+            "Dinas":"Dinas",
+            "Lainnya":"Lainnya"
+        }
+    },{
+        "name": "memiliki_simpanan",
+        "value": "",
+        "label": "Memiliki Simpanan Uang/Perhiasan/Ternak/Lainnya",
+        "required": "true",
+        "error_message": "Memiliki Simpanan Uang/Perhiasan/Ternak/Lainnya harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "jenis_atap",
+        "value": "",
+        "label": "Jenis Atap",
+        "required": "true",
+        "error_message": "Jenis Atap harus dipilih",
+        "type": "select",
+        "options": {
+            "Asbes/Seng":"Asbes/Seng",
+            "Kayu/Sirap":"Kayu/Sirap",
+            "Genteng":"Genteng",
+            "Beton":"Beton",
+            "Lainnya":"Lainnya"
+        }
+    },{
+        "name": "kualitas_atap",
+        "value": "",
+        "label": "Kualitas Atap",
+        "required": "true",
+        "error_message": "Kualitas Atap harus dipilih",
+        "type": "select",
+        "options": {
+            "Kosong":"Kosong",
+            "Bagus/Kualitas Tinggi":"Bagus/Kualitas Tinggi",
+            "Jelek/Kualitas Rendah":"Jelek/Kualitas Rendah"
+        }
+    },{
+        "name": "jenis_dinding",
+        "value": "",
+        "label": "Jenis Dinding",
+        "required": "true",
+        "error_message": "Jenis Dinding harus dipilih",
+        "type": "select",
+        "options": {
+            "Lainnya":"Lainnya",
+            "Kayu/Papan":"Kayu/Papan",
+            "Seng":"Seng",
+            "Tembok":"Tembok"
+        }
+    },{
+        "name": "kualitas_dinding",
+        "value": "",
+        "label": "Kualitas Dinding",
+        "required": "true",
+        "error_message": "Kualitas Dinding harus dipilih",
+        "type": "select",
+        "options": {
+            "Kosong":"Kosong",
+            "Bagus/Kualitas Tinggi":"Bagus/Kualitas Tinggi",
+            "Jelek/Kualitas Rendah":"Jelek/Kualitas Rendah"
+        }
+    },{
+        "name": "jenis_lantai",
+        "value": "",
+        "label": "Jenis Lantai",
+        "required": "true",
+        "error_message": "Jenis Lantai harus dipilih",
+        "type": "select",
+        "options": {
+            "Kayu/Papan":"Kayu/Papan",
+            "Semen":"Semen",
+            "Keramik/Granit/Marmer/Ubin/Tegel/Teraso":"Keramik/Granit/Marmer/Ubin/Tegel/Teraso"
+        }
+    },{
+        "name": "kualitas_lantai",
+        "value": "",
+        "label": "Kualitas Lantai",
+        "required": "true",
+        "error_message": "Kualitas Lantai harus dipilih",
+        "type": "select",
+        "options": {
+            "Kosong":"Kosong",
+            "Bagus/Kualitas Tinggi":"Bagus/Kualitas Tinggi",
+            "Jelek/Kualitas Rendah":"Jelek/Kualitas Rendah"
+        }
+    },{
+        "name": "sumber_penerangan",
+        "value": "",
+        "label": "Sumber Penerangan",
+        "required": "true",
+        "error_message": "Sumber Penerangan harus dipilih",
+        "type": "select",
+        "options": {
+            "Listrik PLN meteran":"Listrik PLN meteran",
+            "Listrik PLN non meteran":"Listrik PLN non meteran",
+            "Listrik non-PLN":"Listrik non-PLN",
+            "Bukan listrik":"Bukan listrik"
+        }
+    },{
+        "name": "daya_listrik",
+        "value": "",
+        "label": "Daya Listrik Terpasang",
+        "required": "true",
+        "error_message": "Daya Listrik Terpasang harus dipilih",
+        "type": "select",
+        "options": {
+            "Kosong":"Kosong",
+            "> 900 watt":"> 900 watt",
+            "=< 900 watt":"=< 900 watt"
+        }
+    },{
+        "name": "bahan_bakar",
+        "value": "",
+        "label": "Bahan Bakar Memasak",
+        "required": "true",
+        "error_message": "Bahan Bakar Memasak harus dipilih",
+        "type": "select",
+        "options": {
+            "Arang/Kayu":"Arang/Kayu",
+            "Listrik/Gas":"Listrik/Gas"
+        }
+    },{
+        "name": "sumber_air_minum",
+        "value": "",
+        "label": "Sumber Air Minum",
+        "required": "true",
+        "error_message": "Sumber Air Minum harus dipilih",
+        "type": "select",
+        "options": {
+            "Air Permukaan (Sungai, Danau, dll)":"Air Permukaan (Sungai, Danau, dll)",
+            "Sumur Terlindung":"Sumur Terlindung",
+            "Sumur Tidak Terlindung":"Sumur Tidak Terlindung",
+            "Sumur Bor":"Sumur Bor",
+            "Air Kemasan/Isi Ulang":"Air Kemasan/Isi Ulang",
+            "Lainnya":"Lainnya"
+        }
+    },{
+        "name": "fasilitas_bab",
+        "value": "",
+        "label": "Memiliki Fasilitas BAB",
+        "required": "true",
+        "error_message": "Memiliki Fasilitas BAB harus dipilih",
+        "type": "select",
+        "options": {
+            "Milik sendiri":"Milik sendiri",
+            "Umum/Bersama":"Umum/Bersama",
+            "Lainnya":"Lainnya"
+        }
+    },{
+        "name": "resiko_stunting",
+        "value": "",
+        "label": "Resiko Stunting",
+        "required": "true",
+        "error_message": "Resiko Stunting harus dipilih",
+        "type": "select",
+        "options": {
+            "Bukan Target Sasaran":"Bukan Target Sasaran",
+            "Tidak Beresiko Stunting":"Tidak Beresiko Stunting",
+            "Beresiko Stunting":"Beresiko Stunting"
+        }
+    },{
+        "name": "bpnt",
+        "value": "",
+        "label": "Penerima BPNT",
+        "required": "true",
+        "error_message": "Penerima BPNT harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "bpum",
+        "value": "",
+        "label": "Penerima BPUM",
+        "required": "true",
+        "error_message": "Penerima BPUM harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "bst",
+        "value": "",
+        "label": "Penerima BST",
+        "required": "true",
+        "error_message": "Penerima BST harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "pkh",
+        "value": "",
+        "label": "Penerima PKH",
+        "required": "true",
+        "error_message": "Penerima PKH harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "sembako",
+        "value": "",
+        "label": "Penerima Sembako",
+        "required": "true",
+        "error_message": "Penerima Sembako harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "prakerja",
+        "value": "",
+        "label": "Penerima Prakerja",
+        "required": "true",
+        "error_message": "Penerima Prakerja harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "kur",
+        "value": "",
+        "label": "Penerima KUR",
+        "required": "true",
+        "error_message": "Penerima KUR harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    }
+    ]

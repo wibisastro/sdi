@@ -1,0 +1,283 @@
+[
+    {
+        "name": "cmd",
+        "value": "",
+        "label": "Submit"
+    },{
+        "name": "id",
+        "value": "",
+        "label": "ID",
+        "placeholder": "Nomor ID",
+        "disabled": "true"
+    },{
+        "name": "individu_id",
+        "value": "",
+        "label": "ID Individu",
+        "placeholder": "Masukan ID Individu",
+        "required": "true",
+        "error_message": "ID Individu wajib diisi",
+        "type": "number"
+    },{
+        "name": "kode_dagri",
+        "value": "",
+        "label": "Kode Kemdagri",
+        "placeholder": "Masukan Kode Kemdagri",
+        "required": "true",
+        "error_message": "Kode Kemdagri wajib diisi",
+        "type": "number"
+    },{
+        "name": "desil_kesejahteraan",
+        "value": "",
+        "label": "Desil Kesejahteraan",
+        "placeholder": "Masukan Desil Kesejahteraan",
+        "required": "true",
+        "error_message": "Desil Kesejahteraan wajib diisi",
+        "type": "number"
+    },{
+        "name": "persentil",
+        "value": "",
+        "label": "Persentil",
+        "placeholder": "Masukan Persentil",
+        "required": "true",
+        "error_message": "Persentil wajib diisi",
+        "type": "number"
+    },{
+        "name": "prioritas_verval",
+        "value": "",
+        "label": "Prioritas Verval",
+        "required": "true",
+        "error_message": "Prioritas Verval harus dipilih",
+        "type": "select",
+        "options": {
+            "Normal":"Normal",
+            "NIK Duplikat":"NIK Duplikat"
+        }
+    },{
+        "name": "pemutakhiran",
+        "value": "",
+        "label": "Tahun Pemutakhiran",
+        "placeholder": "Masukan Tahun Pemutakhiran",
+        "required": "true",
+        "error_message": "Tahun Pemutakhiran wajib diisi",
+        "type": "number",
+        "maxlength": 4
+    },{
+        "name": "padan_dukcapil",
+        "value": "",
+        "label": "Padan Dukcapil",
+        "required": "true",
+        "error_message": "Padan Dukcapil harus dipilih",
+        "type": "select",
+        "options": {
+            "Padan":"Padan",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "nik",
+        "value": "",
+        "label": "NIK",
+        "placeholder": "Masukan NIK",
+        "required": "true",
+        "error_message": "NIK wajib diisi"
+    },{
+        "name": "nama",
+        "value": "",
+        "label": "Nama",
+        "placeholder": "Masukan Nama",
+        "required": "true",
+        "error_message": "Nama wajib diisi"
+    },{
+        "name": "tgl_lahir",
+        "value": "",
+        "label": "Tanggal Lahir",
+        "placeholder": "Masukan Tanggal Lahir",
+        "required": "true",
+        "error_message": "Tanggal Lahir wajib diisi",
+        "type": "date"
+    },{
+        "name": "jenis_kelamin",
+        "value": "",
+        "label": "Jenis Kelamin",
+        "required": "true",
+        "error_message": "Jenis Kelamin harus dipilih",
+        "type": "select",
+        "options": {
+            "Laki - Laki":"Laki - Laki",
+            "Perempuan":"Perempuan"
+        }
+    },{
+        "name": "alamat",
+        "value": "",
+        "label": "Alamat",
+        "placeholder": "Masukan Alamat",
+        "required": "true",
+        "error_message": "Alamat wajib diisi",
+        "type": "textarea"
+    },{
+        "name": "hubungan_kk",
+        "value": "",
+        "label": "Hubungan KK",
+        "required": "true",
+        "error_message": "Hubungan KK harus dipilih",
+        "type": "select",
+        "options": {
+            "Anak":"Anak",
+            "Kepala Keluarga":"Kepala Keluarga",
+            "Istri/Suami":"Istri/Suami"
+        }
+    },{
+        "name": "status_kawin",
+        "value": "",
+        "label": "Status Kawin",
+        "required": "true",
+        "error_message": "Status Kawin harus dipilih",
+        "type": "select",
+        "options": {
+            "Kawin":"Kawin",
+            "Belum Kawin":"Belum Kawin",
+            "Cerai Mati":"Cerai Mati"
+        }
+    },{
+        "name": "pekerjaan",
+        "value": "",
+        "label": "Pekerjaan",
+        "required": "true",
+        "error_message": "Pekerjaan harus dipilih",
+        "type": "select",
+        "options": {
+            "Tidak/Belum Bekerja":"Tidak/Belum Bekerja",
+            "Wiraswasta":"Wiraswasta",
+            "Pekerja Lepas":"Pekerja Lepas",
+            "Pegawai Swasta":"Pegawai Swasta",
+            "Petani":"Petani",
+            "Pedagang":"Pedagang",
+            "Pensiunan":"Pensiunan",
+            "Nelayan":"Nelayan",
+            "PNS/TNI/Polri":"PNS/TNI/Polri"
+        }
+    },{
+        "name": "status_pekerjaan",
+        "value": "",
+        "label": "Status Pekerjaan",
+        "required": "true",
+        "error_message": "Status Pekerjaan harus dipilih",
+        "type": "select",
+        "options": {
+            "Kosong":"Kosong",
+            "Pekerja Bebas":"Pekerja Bebas",
+            "Buruh/Karyawan/Pegawai":"Buruh/Karyawan/Pegawai",
+            "Berusaha Sendiri":"Berusaha Sendiri",
+            "Berusaha dibantu Buruh Tetap/Dibayar":"Berusaha dibantu Buruh Tetap/Dibayar",
+            "Pekerja Keluarga/Tidak Dibayar":"Pekerja Keluarga/Tidak Dibayar"
+        }
+    },{
+        "name": "pendidikan",
+        "value": "",
+        "label": "Pendidikan",
+        "required": "true",
+        "error_message": "Pendidikan harus dipilih",
+        "type": "select",
+        "options": {
+            "Tidak/Belum Sekolah":"Tidak/Belum Sekolah",
+            "Masih SD/Sederajat":"Masih SD/Sederajat",
+            "Tamat SD/Sederajat":"Tamat SD/Sederajat",
+            "Masih SLTP/Sederajat":"Masih SLTP/Sederajat",
+            "Tamat SLTP/Sederajat":"Tamat SLTP/Sederajat",
+            "Masih SLTA/Sederajat":"Masih SLTA/Sederajat",
+            "Tamat SLTA/Sederajat":"Tamat SLTA/Sederajat"
+        }
+    },{
+        "name": "usia",
+        "value": "",
+        "label": "Usia",
+        "placeholder": "Masukan Usia",
+        "required": "true",
+        "error_message": "Usia wajib diisi",
+        "type": "number"
+    },{
+        "name": "kelompok_usia",
+        "value": "",
+        "label": "Kelompok Usia",
+        "placeholder": "Masukan Kelompok Usia",
+        "required": "true",
+        "error_message": "Kelompok Usia wajib diisi",
+        "type": "textarea"
+    },{
+        "name": "bpnt",
+        "value": "",
+        "label": "Penerima BPNT",
+        "required": "true",
+        "error_message": "Penerima BPNT harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "bpum",
+        "value": "",
+        "label": "Penerima BPUM",
+        "required": "true",
+        "error_message": "Penerima BPUM harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "bst",
+        "value": "",
+        "label": "Penerima BST",
+        "required": "true",
+        "error_message": "Penerima BST harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "pkh",
+        "value": "",
+        "label": "Penerima PKH",
+        "required": "true",
+        "error_message": "Penerima PKH harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "sembako",
+        "value": "",
+        "label": "Penerima Sembako",
+        "required": "true",
+        "error_message": "Penerima Sembako harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "prakerja",
+        "value": "",
+        "label": "Penerima Prakerja",
+        "required": "true",
+        "error_message": "Penerima Prakerja harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    },{
+        "name": "kur",
+        "value": "",
+        "label": "Penerima KUR",
+        "required": "true",
+        "error_message": "Penerima KUR harus dipilih",
+        "type": "select",
+        "options": {
+            "Ya":"Ya",
+            "Tidak":"Tidak"
+        }
+    }
+    ]

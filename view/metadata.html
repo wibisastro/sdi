@@ -1,0 +1,64 @@
+<div>
+	<sdi-formfield
+		:action="action"
+        {% if _SESSION[className ~ '_id'] %}
+			:parent_id="{{ _SESSION[className ~ '_id'] }}"
+		{% endif %}
+		:field-url="fieldurl"
+		:default-level="defaultLevel"
+		:multiple-form="true">
+	</sdi-formfield>
+</div>
+
+<gov2tablerows></gov2tablerows>
+<br>
+<div class="row">
+	<div class="col-md-12">
+        <button v-if="is_webgrid && !is_readonly" class="btn btn-primary" @click="setDataset">Browse</button>
+        <button v-if="is_dataset && !is_readonly" class="btn btn-primary" @click="setWebgridCreate">Tambah Webgrid</button>
+        <button v-if="is_dataset && !is_readonly" class="btn btn-primary" @click="setWebgridEdit">Edit Webgrid</button>
+		<b-button v-if="is_dataset" v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
+		<a v-if="is_dataset && is_list_delete" href="datadelete" class="btn btn-primary">Daftar Data Terhapus</a>
+    </div>
+</div>
+<br>
+<div class="row" v-if="is_dataset">
+	<div class="col-md-12">
+		<sdi-tablepack
+				:is-active="true"
+				get-url="metadata"
+				post-url="metadata"
+				:columns="['id','kodeindikator','nama','type','satuan','opd']"
+                :custom-column-names="{
+                    nama: 'DATASET'
+                }"
+				:filter-key="searchQuery"
+				:item-per-page="itemPerPage"
+				:drillup="false"
+				:interval="interval"
+				:recursive="false"
+				:readonly="is_readonly"
+				:is-bulk-approval="false"
+				:scroll-interval="scrollInterval"
+				:is-collapsible-row="true"
+				:is-search="false"
+				:is-filter-search="true"
+				:is-spasial="true">
+		</sdi-tablepack>
+	</div>
+</div>
+<spasial-kombinasi></spasial-kombinasi>
+<spasial-lingkaran></spasial-lingkaran>
+<spasial-tematik></spasial-tematik>
+
+<webgrid-meta-data-create
+    v-if="is_webgrid && type == 'create'"
+	:type="type"
+    post-url="{{className}}">
+</webgrid-meta-data-create>
+
+<webgrid-meta-data-edit
+    v-if="is_webgrid && type == 'edit'"
+	:type="type"
+    post-url="{{className}}">
+</webgrid-meta-data-edit>

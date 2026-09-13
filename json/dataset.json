@@ -1,0 +1,63 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "opd_id",
+    "value": "",
+    "label": "Organisasi Perangkat Daerah",
+    "error_message": "Organisasi Perangkat Daerah wajib dipilih",
+    "type": "gov2component",
+    "required": "true"
+},{
+    "name": "daftar_data_id",
+    "value": "",
+    "label": "Nama Data",
+    "placeholder": "Masukan Nama Data",
+    "error_message": "Nama Data wajib diisi",
+    "required": "true",
+    "type": "gov2component"
+},{
+    "name": "nilai",
+    "value": "",
+    "label": "Nilai",
+    "placeholder": "Masukan Nilai",
+    "error_message": "Nilai wajib diisi",
+    "required": "true",
+    "type": "number"
+},{
+    "name": "periode",
+    "value": "",
+    "label": "Periode",
+    "placeholder": "Masukan Periode",
+    "error_message": "Periode wajib diisi",
+    "required": "true"
+},{
+    "name": "jenis",
+    "value": "",
+    "label": "Jenis",
+    "required": "true",
+    "error_message": "Jenis harus dipilih",
+    "type": "select",
+    "options": {
+        "statistik":"Statistik",
+        "spasial":"Spasial"
+    }
+},{
+    "name": "type",
+    "value": "",
+    "label": "Type",
+    "required": "true",
+    "error_message": "Type harus dipilih",
+    "type": "select",
+    "options": {
+        "angka":"Angka",
+        "formula":"Formula"
+    }
+}]

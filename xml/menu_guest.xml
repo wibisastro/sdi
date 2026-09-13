@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mainmenu>
+	<menu>
+		<caption>Dataset</caption>
+		<url>/sdi/terbuka</url>
+		<icon>fa fa-book</icon>
+	</menu>
+	<menu>
+		<caption>Kelembagaan SDI</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Walidata</caption>
+			<url>/sdi/walidata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Sekretariat</caption>
+			<url>/sdi/sekretariat</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>OPD</caption>
+			<url>/sdi/opd</url>
+			<icon>fa fa-table</icon>
+		</menu>
+        <menu>
+			<caption>Forum</caption>
+			<url>/sdi/forumdata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Produsen</caption>
+			<url>/sdi/produsendata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+</mainmenu>

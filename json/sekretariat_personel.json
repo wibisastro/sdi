@@ -1,0 +1,29 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "personel",
+    "value": "",
+    "label": "Personel",
+    "placeholder": "Masukan Personel",
+    "required": "true",
+    "error_message": "Personel wajib diisi"
+},{
+    "name": "level",
+    "value": "level",
+    "label": "Level",
+    "placeholder": "Level",
+    "error_message": "Pilih Level",
+    "options": {
+        "1":"pic",
+        "2":"personel"
+    },
+    "type": "hidden"
+}]

@@ -1,0 +1,25 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "nama_klasifikasi",
+    "value": "",
+    "label": "Nama",
+    "placeholder": "Masukan Nama",
+    "required": "true",
+    "error_message": "Nama wajib diisi"
+},{
+    "name": "keterangan",
+    "value": "",
+    "label": "Keterangan",
+    "placeholder": "Masukan Keterangan",
+    "error_message": "Keterangan wajib diisi",
+    "type": "textarea"
+}]

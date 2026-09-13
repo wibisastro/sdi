@@ -1,0 +1,209 @@
+<div>
+	<sdi-formfield
+		:action="action"
+        {% if _SESSION[className ~ '_id'] %}
+			:parent_id="{{ _SESSION[className ~ '_id'] }}"
+		{% endif %}
+		:field-url="fieldurl"
+		:default-level="defaultLevel"
+		:multiple-form="true">
+	</sdi-formfield>
+</div>
+
+<widget
+    :is-horizontal="true"
+    path-url="wilayah/breadcrumb"
+    get-url="wilayah"
+    instance="wilayah"
+    zero-level-label="NASIONAL"
+    :max-level="4"
+    :valid-level="{level: '4', level_label:'kelurahan'}">
+</widget>
+
+
+<sdi-tablepack
+    title="Kabupaten"
+    :is-active="is_rekapkab"
+    get-url="instance_p3kekeluarga_kab"
+    post-url="instance_p3kekeluarga_kab"
+    :headers='[
+        {caption:""},
+        {caption:""},
+        {colspan:14,caption:"PENERIMA"}
+    ]'
+    :headers2='[
+        {caption:""},
+        {caption:""},
+        {colspan:2,caption:"BPNT"},
+        {colspan:2,caption:"BPUM"},
+        {colspan:2,caption:"BST"},
+        {colspan:2,caption:"PKH"},
+        {colspan:2,caption:"SEMBAKO"},
+        {colspan:2,caption:"PRAKERJA"},
+        {colspan:2,caption:"KUR"}
+    ]'
+    :columns="[
+        'kecamatan',
+        'bpnt_ya',
+        'bpnt_tidak',
+        'bpum_ya',
+        'bpum_tidak',
+        'bst_ya',
+        'bst_tidak',
+        'pkh_ya',
+        'pkh_tidak',
+        'sembako_ya',
+        'sembako_tidak',
+        'prakerja_ya',
+        'prakerja_tidak',
+        'kur_ya',
+        'kur_tidak'
+    ]"
+    :custom-column-names="{
+        bpnt_ya: 'Ya',
+        bpnt_tidak: 'Tidak',
+        bpum_ya: 'Ya',
+        bpum_tidak: 'Tidak',
+        bst_ya: 'Ya',
+        bst_tidak: 'Tidak',
+        pkh_ya: 'Ya',
+        pkh_tidak: 'Tidak',
+        sembako_ya: 'Ya',
+        sembako_tidak: 'Tidak',
+        prakerja_ya: 'Ya',
+        prakerja_tidak: 'Tidak',
+        kur_ya: 'Ya',
+        kur_tidak: 'Tidak'
+    }"
+    :is-total="[
+        '',
+        'bpnt_ya',
+        'bpnt_tidak',
+        'bpum_ya',
+        'bpum_tidak',
+        'bst_ya',
+        'bst_tidak',
+        'pkh_ya',
+        'pkh_tidak',
+        'sembako_ya',
+        'sembako_tidak',
+        'prakerja_ya',
+        'prakerja_tidak',
+        'kur_ya',
+        'kur_tidak'
+    ]"
+    instance="p3kekeluarga_kab"
+    :filter-key="searchQueryp3kekeluarga_kab"
+    :item-per-page="itemPerPagep3kekeluarga_kab"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true">
+</sdi-tablepack>
+
+<sdi-tablepack
+    title="Kecamatan"
+    :is-active="is_rekapkec"
+    get-url="instance_p3kekeluarga_kec"
+    post-url="instance_p3kekeluarga_kec"
+    :headers='[
+        {caption:""},
+        {caption:""},
+        {colspan:14,caption:"PENERIMA"}
+    ]'
+    :headers2='[
+        {caption:""},
+        {caption:""},
+        {colspan:2,caption:"BPNT"},
+        {colspan:2,caption:"BPUM"},
+        {colspan:2,caption:"BST"},
+        {colspan:2,caption:"PKH"},
+        {colspan:2,caption:"SEMBAKO"},
+        {colspan:2,caption:"PRAKERJA"},
+        {colspan:2,caption:"KUR"}
+    ]'
+    :columns="[
+        'kelurahan',
+        'bpnt_ya',
+        'bpnt_tidak',
+        'bpum_ya',
+        'bpum_tidak',
+        'bst_ya',
+        'bst_tidak',
+        'pkh_ya',
+        'pkh_tidak',
+        'sembako_ya',
+        'sembako_tidak',
+        'prakerja_ya',
+        'prakerja_tidak',
+        'kur_ya',
+        'kur_tidak'
+    ]"
+    :custom-column-names="{
+        bpnt_ya: 'Ya',
+        bpnt_tidak: 'Tidak',
+        bpum_ya: 'Ya',
+        bpum_tidak: 'Tidak',
+        bst_ya: 'Ya',
+        bst_tidak: 'Tidak',
+        pkh_ya: 'Ya',
+        pkh_tidak: 'Tidak',
+        sembako_ya: 'Ya',
+        sembako_tidak: 'Tidak',
+        prakerja_ya: 'Ya',
+        prakerja_tidak: 'Tidak',
+        kur_ya: 'Ya',
+        kur_tidak: 'Tidak'
+    }"
+    :is-total="[
+        '',
+        'bpnt_ya',
+        'bpnt_tidak',
+        'bpum_ya',
+        'bpum_tidak',
+        'bst_ya',
+        'bst_tidak',
+        'pkh_ya',
+        'pkh_tidak',
+        'sembako_ya',
+        'sembako_tidak',
+        'prakerja_ya',
+        'prakerja_tidak',
+        'kur_ya',
+        'kur_tidak'
+    ]"
+    instance="p3kekeluarga_kec"
+    :filter-key="searchQueryp3kekeluarga_kec"
+    :item-per-page="itemPerPagep3kekeluarga_kec"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true">
+</sdi-tablepack>
+
+<div class="row">
+	<div class="col-md-12">
+        <button v-if="is_webgrid" class="btn btn-primary" @click="setRekapKec">Browse</button>
+        <button v-if="is_rekapkel" class="btn btn-primary" @click="setWebgrid">Input</button>
+    </div>
+</div>
+
+<sdi-tablepack
+    title="Kelurahan"
+    :is-active="is_rekapkel"
+    get-url="instance_p3kekeluarga_kel"
+    post-url="instance_p3kekeluarga_kel"
+    :columns="['','nik', 'nama']"
+    instance="p3kekeluarga_kel"
+    :filter-key="searchQueryp3kekeluarga_kel"
+    :item-per-page="itemPerPagep3kekeluarga_kel"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :is-collapsible-row="true">
+</sdi-tablepack>
+
+<webgrid-p3ke-keluarga
+    v-if="is_webgrid"
+    post-url="{{className}}">
+</webgrid-p3ke-keluarga>

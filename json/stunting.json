@@ -1,0 +1,191 @@
+[
+{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "nik",
+    "value": "",
+    "label": "NIK",
+    "placeholder": "Masukan NIK",
+    "required": "true",
+    "error_message": "NIK wajib diisi"
+},{
+    "name": "name",
+    "value": "",
+    "label": "Nama",
+    "placeholder": "Masukan Nama",
+    "required": "true",
+    "error_message": "Nama wajib diisi"
+},{
+    "name": "jk",
+    "value": "",
+    "label": "Jenis Kelamin",
+    "required": "true",
+    "error_message": "Jenis Kelamin harus dipilih",
+    "type": "select",
+    "options": {
+        "L":"Laki - Laki",
+        "P":"Perempuan"
+    }
+},{
+    "name": "tgl_lahir",
+    "value": "",
+    "label": "Tanggal Lahir",
+    "required": "true",
+    "error_message": "Tanggal Lahir harus dipilih",
+    "type": "date"
+},{
+    "name": "bb_lahir",
+    "value": "",
+    "label": "BB Lahir",
+    "placeholder": "Masukan BB Lahir",
+    "required": "true",
+    "error_message": "BB Lahir wajib diisi",
+    "type": "number"
+},{
+    "name": "tb_lahir",
+    "value": "",
+    "label": "TB Lahir",
+    "placeholder": "Masukan TB Lahir",
+    "required": "true",
+    "error_message": "TB Lahir wajib diisi",
+    "type": "number"
+},{
+    "name": "nama_ortu",
+    "value": "",
+    "label": "Nama Ortu",
+    "placeholder": "Masukan Nama Ortu",
+    "required": "true",
+    "error_message": "Nama Ortu wajib diisi"
+},{
+    "name": "prov",
+    "value": "",
+    "label": "Provinsi",
+    "placeholder": "Masukan Provinsi",
+    "required": "true",
+    "error_message": "Provinsi wajib diisi"
+},{
+    "name": "kota",
+    "value": "",
+    "label": "Kota",
+    "placeholder": "Masukan Kota",
+    "required": "true",
+    "error_message": "Kota wajib diisi"
+},{
+    "name": "kec",
+    "value": "",
+    "label": "Kecamatan",
+    "placeholder": "Masukan Kecamatan",
+    "required": "true",
+    "error_message": "Kecamatan wajib diisi"
+},{
+    "name": "puskesmas",
+    "value": "",
+    "label": "Puskesmas",
+    "placeholder": "Masukan Puskesmas",
+    "required": "true",
+    "error_message": "Puskesmas wajib diisi"
+},{
+    "name": "desa",
+    "value": "",
+    "label": "Desa",
+    "placeholder": "Masukan Desa",
+    "required": "true",
+    "error_message": "Desa wajib diisi"
+},{
+    "name": "posyandu",
+    "value": "",
+    "label": "Posyandu",
+    "placeholder": "Masukan Posyandu",
+    "required": "true",
+    "error_message": "Posyandu wajib diisi"
+},{
+    "name": "rt",
+    "value": "",
+    "label": "RT",
+    "placeholder": "Masukan RT",
+    "required": "true",
+    "error_message": "RT wajib diisi"
+},{
+    "name": "rw",
+    "value": "",
+    "label": "RW",
+    "placeholder": "Masukan RW",
+    "required": "true",
+    "error_message": "RW wajib diisi"
+},{
+    "name": "alamat",
+    "value": "",
+    "label": "Alamat",
+    "placeholder": "Masukan Alamat",
+    "required": "true",
+    "error_message": "Alamat wajib diisi",
+    "type": "textarea"
+},{
+    "name": "usia_saat_ukur",
+    "value": "",
+    "label": "Usia Saat Ukur",
+    "placeholder": "Masukan Usia Saat Ukur",
+    "required": "true",
+    "error_message": "Usia Saat Ukur wajib diisi"
+},{
+    "name": "tanggal_pengukuran",
+    "value": "",
+    "label": "Tanggal Pengukuran",
+    "placeholder": "Masukan Tanggal Pengukuran",
+    "required": "true",
+    "error_message": "Tanggal Pengukuran wajib diisi",
+    "type": "date"
+},{
+    "name": "berat",
+    "value": "",
+    "label": "Berat",
+    "placeholder": "Masukan Berat",
+    "required": "true",
+    "error_message": "Berat wajib diisi",
+    "type": "number"
+},{
+    "name": "tinggi",
+    "value": "",
+    "label": "Tinggi",
+    "placeholder": "Masukan Tinggi",
+    "required": "true",
+    "error_message": "Tinggi wajib diisi",
+    "type": "number"
+},{
+    "name": "bb_u",
+    "value": "",
+    "label": "BB/U",
+    "placeholder": "Masukan BB/U",
+    "required": "true",
+    "error_message": "BB/U wajib diisi"
+},{
+    "name": "tb_u",
+    "value": "",
+    "label": "TB/U",
+    "placeholder": "Masukan TB/U",
+    "required": "true",
+    "error_message": "TB/U wajib diisi"
+},{
+    "name": "bb_tb",
+    "value": "",
+    "label": "BB/TB",
+    "placeholder": "Masukan BB/TB",
+    "required": "true",
+    "error_message": "BB/TB wajib diisi"
+},{
+    "name": "naik_bb",
+    "value": "",
+    "label": "Naik BB",
+    "placeholder": "Masukan Naik BB",
+    "required": "true",
+    "error_message": "Naik BB wajib diisi"
+}
+]

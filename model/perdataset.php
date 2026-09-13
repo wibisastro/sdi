@@ -1,0 +1,844 @@
+<?php namespace App\sdi\model;
+
+use DB;
+
+class perdataset extends \Gov2lib\crudHandler {
+	function __construct () {
+	    global $config, $doc;
+		$this->templateDir=__DIR__."/../view";
+        $path=explode("\\",__CLASS__);
+        $this->className=$path[sizeof($path)-1];
+		$this->controller=__DIR__."/../".$this->className.".php";
+        try {
+            $cookies = $doc->envRead($_COOKIE['Gov2Session']);
+            $this->dsn = $cookies['opd'];
+            $this->dsn_id = $cookies['opd_id'];
+        } catch (\Exception $e) {
+            $this->dsn = $cookies['opd'];
+            $this->dsn_id = $cookies['opd_id'];
+        }
+        parent::__construct(trim($config->domain->attr['dsn']));
+        $this->tbl->table=$this->tbl->daftar_data;
+        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->member=$this->tbl->member;
+        $this->tbl->sifat_data=$this->tbl->sifat_data;
+        $this->tbl->ref_satuan=$this->tbl->ref_satuan;
+        $this->tbl->ref_referensi=$this->tbl->ref_referensi;
+        $this->tbl->ref_urusan=$this->tbl->ref_urusan;
+        $this->tbl->tagging_datamember=$this->tbl->tagging_datamember;
+        $this->tbl->tagging_opdmember = $this->tbl->tagging_opdmember;
+        $this->tbl->tagging_wilayahmember = $this->tbl->tagging_wilayahmember;
+        $this->tbl->dataset = $this->tbl->dataset;
+        $this->tbl->wilayah = $this->tbl->wilayah;
+        $this->tbl->options=$this->tbl->options;
+        $this->tbl->dataset_snapshot=$this->tbl->dataset_snapshot;
+        $this->tbl->history_dataset=$this->tbl->history_dataset;
+        $this->tbl->status_daftar_data=$this->tbl->status_daftar_data;
+	}
+
+    function loadTable (): void
+    {
+        global $self, $doc;
+        $role = $self->ses->val['userRole'];
+        $profile = $self->ses->val['nama_profile'];
+        $rOptions = $this->getOptionsTahun();
+
+        $taggingOpd = $self->ses->val['data_tagging_opd'];
+
+        $readonly = true;
+        if(!empty($taggingOpd) && $taggingOpd['portal'] == 'bps'){
+            $readonly = false;
+        }
+
+        if(empty($taggingOpd)){
+            $readonly = false;
+        }
+
+        $column = [id,nama, satuan];
+        foreach($rOptions as $key => $value){
+            array_push($column, $value['nama']);
+        }
+
+        //---gov2pagination
+        $GLOBALS['vueData']['itemPerPage'] = 50;
+        $GLOBALS['vueData']['interval'] = array(50, 100);
+        $GLOBALS['vueData']['scrollInterval'] = $this->scrollInterval;
+
+        $GLOBALS['vueData']['isShow'] = $self->ses->val['account_id'] ? true : false;
+        $GLOBALS['vueData']['columns'] = $column;
+        $GLOBALS['vueData']['is_table'] = true;
+        $GLOBALS['vueData']['is_webgrid'] = false;
+        $GLOBALS['vueData']['is_input'] = true;
+
+        $GLOBALS['vueMethods'] .= '
+            setWebgrid: function(){
+                this.is_webgrid = true;
+                this.is_table = false;
+            },
+            setTable: function(){
+                this.is_webgrid = false;
+                this.is_table = true;
+                eventBus.$emit("refreshData", 0);
+            },';
+    }
+
+    function browse ($scroll): array
+    {
+        global $self, $config;
+
+        $limit = $this->scroll($scroll);
+
+        $dsnId = (int) $this->dsn_id;
+        $dsn = (string) $this->dsn;
+        $wilayahId = trim($config->domain->attr['id']);
+
+        $getColumnTahun = $this->getOptionsTahun();
+
+        $_response = [];
+
+        $where = "";
+        if($dsnId){
+            $where = "parent.opd_id = {$dsnId} AND";
+        }
+
+        // if($self->ses->val['is_tagging_opd'] && ($dsn == 'bps' || $dsn == 'diskominfo')){
+        //     $where = "";
+        // }
+
+        $search = $this->searchField();
+
+        $q = "SELECT parent.id, parent.nama, parent.jenis, kl.nama as opd, satuan.nama as satuan
+                FROM {$this->tbl->table} parent
+                LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
+                WHERE {$where} %l LIMIT $limit";
+
+        try {
+            $result = \DB::query($q, $search);
+            $ids = array_column($result, 'id');
+
+            $dataset = $this->fetchDataset($ids, 'kabupaten', $wilayahId);
+
+            $_response = [];
+            foreach ($result AS $key=>$val) {
+                $id = $val['id'];
+                $_response[$key]=$val;
+
+                $val['wilayah_id'] = $wilayahId;
+
+                $arrTahun = [];
+                foreach($getColumnTahun as $i => $x){
+                    $tahun = $x['nama'];
+
+                    $searchDataset = array_filter($dataset[$id], function($x) use ($tahun) {
+                        return $x['periode_tahun'] == $tahun;
+                    });
+
+                    $nilai = null;
+                    if($searchDataset){
+                        $foundDataset = reset($searchDataset);
+                        $nilai = $foundDataset['nilai'];
+                    }
+
+                    $arrTahun[$tahun] = $nilai;
+                }
+
+                $_response[$key] = $val + $arrTahun;
+            }
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+        }
+        return $_response;
+    }
+
+    function fetchDataset($ids, $wilayahLevel, $wilayahId=null, $wilayahParentId=null) {
+        $ids = implode(',', array_map('intval', $ids));
+        
+        $where = "";
+        if($wilayahLevel == 'kelurahan'){
+            if($wilayahParentId){
+                $where = "AND kec_id={$wilayahParentId}";
+            }
+        }else if($wilayahLevel == 'kabupaten'){
+            if($wilayahId){
+                $where = "AND kab_id={$wilayahId}";
+            }
+        }
+
+        $query = "SELECT * FROM {$this->tbl->dataset} WHERE daftar_data_id IN ({$ids}) AND level_label = '{$wilayahLevel}' {$where}";
+    
+        $result = \DB::query($query);
+        $groupedResult = [];
+        foreach ($result as $row) {
+            $groupedResult[$row['daftar_data_id']][] = $row;
+        }
+        return $groupedResult;
+    }
+
+    public function getOptionsTahun(){
+        global $doc, $self, $config;
+
+        $response = [];
+        try {
+            $query = "SELECT child.nama
+                    FROM {$this->tbl->options} parent
+                    JOIN {$this->tbl->options} child ON child.parent_id = parent.id
+                    WHERE parent.nama LIKE '%Tahun%' ORDER BY nama ASC";
+            $response = \DB::query($query);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $response;
+    }
+
+    function getCounts ()
+    {
+        global $self;
+
+        $dsnId = (int) $this->dsn_id;
+        $dsn = (string) $this->dsn;
+
+        $result = [];
+
+        $where = "";
+        if($dsnId){
+            $where = "parent.opd_id={$dsnId} AND";
+        }
+
+        // if($self->ses->val['is_tagging_opd'] && $dsn == 'bps'){
+        //     $where = "";
+        // }
+
+        $search = $this->searchField();
+
+        $q = "SELECT COUNT(*) as totalRecord
+                FROM {$this->tbl->table} parent WHERE {$where} %l";
+
+        try {
+            $result = \DB::queryFirstRow($q, $search);
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+        }
+        return $result;
+    }
+
+    function searchField(){
+        global $self;
+
+        $search = new \WhereClause('or');
+        if($_SESSION['search_referensi']){
+            foreach($_SESSION['search_referensi'] as $x){
+                $id = $x;
+                $search->add("parent.referensi_id LIKE '%{$id}%' ");
+            }
+        }
+
+        if($_SESSION['search_type']){
+            foreach($_SESSION['search_type'] as $x){
+                $type = $x;
+                $search->add("parent.type = '{$type}'");
+            }
+        }
+
+        if($_SESSION['search_keyword']){
+            $nama = trim($_SESSION['search_keyword']);
+            $search->add("parent.nama LIKE '%{$nama}%'");
+        }
+
+        return $search;
+    }
+
+    public function getDetail($id){
+        global $doc, $self;
+
+        $response = [];
+        try {
+            $_query ="SELECT parent.jadwal_rilis, parent.periode, parent.referensi_id,
+                        parent.type, parent.formula, parent.cara_hitung,
+                        parent.jenis, urusan.nama as urusan,
+                        kd.sifat, member.fullname as member,
+                        pertumbuhan.nama as pertumbuhan,
+                        parent.created_at as tanggal_buat
+                        FROM {$this->tbl->table} parent
+                        JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
+                        LEFT JOIN {$this->tbl->member} member ON member.account_id = parent.created_by
+                        LEFT JOIN {$this->tbl->table} pertumbuhan ON pertumbuhan.id = parent.pertumbuhan_id
+                        LEFT JOIN {$this->tbl->ref_urusan} urusan ON urusan.id = parent.urusan_id
+                        WHERE parent.id=%i";
+            $_response = \DB::queryFirstRow($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    public function getDatasetSnapshotByWilayah($id, $wilayahId, $wilayahLevel){
+        global $self;
+
+        $_response = null;
+        try {
+            $_query ="SELECT * FROM {$this->tbl->dataset_snapshot} WHERE daftar_data_id=%i and wilayah_id=%i and level_label=%s";
+            $_response = \DB::queryFirstRow($_query, $id, $wilayahId, $wilayahLevel);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getListKecamatan(){
+        global $doc, $self, $config;
+
+        $response = [];
+        try {
+            $_query ="SELECT id, nama, level_label FROM {$this->tbl->wilayah} WHERE parent_id = %i AND level_label='kecamatan'";
+            $response = \DB::query($_query, trim($config->domain->attr['id']));
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $response;
+    }
+
+    function getListKelurahan($wilayahId){
+        global $doc, $self, $config;
+
+        $response = [];
+        try {
+            $_query ="SELECT id, nama, level_label FROM {$this->tbl->wilayah} WHERE parent_id = %i AND level_label='kelurahan'";
+            $response = \DB::query($_query, $wilayahId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $response;
+    }
+
+    function getReferensiById($id){
+        global $doc, $self;
+
+        try {
+            $_query ="SELECT * FROM {$this->tbl->ref_referensi} WHERE id=%i";
+            $_response = \DB::queryFirstRow($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getWilayahById($id){
+        global $doc, $self;
+
+        try {
+            $_query ="SELECT * FROM {$this->tbl->wilayah} WHERE id=%i";
+            $_response = \DB::queryFirstRow($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function resaveDataset($id, $wilayahId, $wilayahParentId, $wilayahLevel, $nilai, $tahun, $type=null, $idDataset=null){
+        global $self;
+
+        $accountId = $self->ses->val['account_id'];
+
+        $response = [];
+        try{
+            $angka = is_numeric($nilai) ? $nilai : null;
+
+            $param = [
+                'daftar_data_id' => $id,
+                'level_label' => $wilayahLevel,
+                'nilai' => $angka,
+                'periode_tahun' => $tahun
+            ];
+
+            $where = "";
+            if($wilayahLevel == 'kecamatan'){
+                $param['kec_id'] = $wilayahId;
+
+                $where = " AND kec_id={$wilayahId}";
+            }else if($wilayahLevel == 'kelurahan'){
+                $param['kec_id'] = $wilayahParentId;
+                $param['kel_id'] = $wilayahId;
+
+                $where = " AND kec_id={$wilayahParentId} AND kel_id={$wilayahId}";
+            }else{
+                $param['kab_id'] = $wilayahId;
+                $where = " AND kab_id={$wilayahId}";
+            }
+
+            if ($type == 'update'){
+                $param['modify_at'] = new \DateTime();
+                $param['modify_by'] = $accountId;
+
+                \DB::update($this->tbl->dataset, $param, 'id=%i', $idDataset);
+            }
+
+            if($type == 'insert'){
+                $param['created_at'] = new \DateTime();
+                $param['created_by'] = $accountId;
+
+                \DB::insert($this->tbl->dataset, $param);
+            }
+
+            $response = array(
+                'class'         => 'success',
+                'callback'      => 'infoSnackbar',
+                'notification'  => 'Dataset Berhasil disimpan'
+            );
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+            $response = array(
+                'class'         => 'error',
+                'callback'      => 'infoSnackbar',
+                'notification'  => $e->getMessage()
+            );
+        }
+        
+        return $response;
+    }
+
+    // function resaveSnapshot($id, $wilayahId, $wilayahLevel, $nilai){
+    //     global $self;
+
+    //     $accountId = $self->ses->val['account_id'];
+
+    //     $response = [];
+    //     try{
+    //         $nilai = json_encode($nilai);
+
+    //         $param = [
+    //             'daftar_data_id' => $id,
+    //             'wilayah_id' => $wilayahId,
+    //             'level_label' => $wilayahLevel,
+    //             'tahun' => $nilai,
+    //             'created_by' => $accountId
+    //         ];
+
+    //         $qExists = "SELECT * FROM {$this->tbl->dataset_snapshot}
+    //                     WHERE daftar_data_id=%i
+    //                         AND level_label=%s 
+    //                         AND wilayah_id=%i";
+    //         $exists = \DB::queryFirstRow($qExists, $id, $wilayahLevel, $wilayahId);
+    //         if($exists){
+    //             \DB::update($this->tbl->dataset_snapshot, $param, 'id=%i', $exists['id']);
+    //         }else{
+    //             \DB::insert($this->tbl->dataset_snapshot, $param);
+    //         }
+
+    //         $response = array(
+    //             'class'         => 'success',
+    //             'callback'      => 'infoSnackbar',
+    //             'notification'  => 'Nilai Berhasil disimpan'
+    //         );
+    //     } catch (\MeekroDBException $e) {
+    //         $this->exceptionHandler($e->getMessage());
+    //         $response = array(
+    //             'class'         => 'error',
+    //             'callback'      => 'infoSnackbar',
+    //             'notification'  => $e->getMessage()
+    //         );
+    //     }
+
+    //     return $response;
+    // }
+
+    function generateHistoryDataset ($id, $wilayahId, $wilayahLevel, $nilai, $tahun) {
+        global $uri, $self, $config;
+
+        $account_id = $self->ses->val['account_id'];
+
+        $_response = [];
+        try {
+            $param = [
+                'daftar_data_id' => $id,
+                'wilayah_id' => $wilayahId,
+                'level_label' => $wilayahLevel,
+                'nilai' => $nilai,
+                'created_by' => $account_id,
+                'created_at' => new \DateTime(),
+                'periode_tahun' => $tahun,
+            ];
+
+            \DB::insert($this->tbl->history_dataset, $param);
+        } catch (\MeekroDBException $e) {
+            $message = sprintf("%s - ID %s: %s", $e->getMessage(), $id, $uri);
+            $this->exceptionHandler($message);
+        }
+        return $_response;
+    }
+
+    public function getDatasetByWilayah($id, $wilayahId, $wilayahLevel){
+        global $self;
+
+        $_response = null;
+        try {
+            if($wilayahLevel == 'kelurahan'){
+                $where = "AND kel_id={$wilayahId}";
+            }else if($wilayahLevel == 'kecamatan'){
+                $where = "AND kec_id={$wilayahId}";
+            }else{
+                $where = "AND kab_id={$wilayahId}";
+            }
+
+            $_query ="SELECT * FROM {$this->tbl->dataset} WHERE daftar_data_id=%i and level_label=%s {$where}";
+            $_response = \DB::query($_query, $id, $wilayahLevel);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    public function getStatusByWilayah($id, $wilayahId, $wilayahLevel){
+        global $self;
+
+        $_response = null;
+        try {
+            $_query ="SELECT * FROM {$this->tbl->status_daftar_data} WHERE daftar_data_id=%i AND wilayah_id=%i AND level_label=%s";
+            $_response = \DB::query($_query, $id, $wilayahId, $wilayahLevel);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getKecamatan()
+    {
+        global $doc, $config;
+
+        $kabId = $config->domain->attr['id'];
+
+        $_response = null;
+        $query = "SELECT id, nama, level_label FROM {$this->tbl->wilayah} WHERE parent_id=%i and level_label='kecamatan'";
+
+        try {
+            $_response = \DB::query($query, $kabId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+            $_response['error'] = $doc->response('danger', 'infoSnackbar');
+        }
+        return $_response;
+    }
+
+    function getKelurahan($kecId)
+    {
+        global $doc, $config;
+
+        $_response = null;
+        $query = "SELECT id, nama, level_label FROM {$this->tbl->wilayah} WHERE parent_id=%i and level_label='kelurahan'";
+
+        try {
+            $_response = \DB::query($query, $kecId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+            $_response['error'] = $doc->response('danger', 'infoSnackbar');
+        }
+        return $_response;
+    }
+
+    function hitungAkumulasiKecamatan ($id, $wilayahId, $tahun) {
+        global $self;
+
+        $qNilai ="SELECT SUM(nilai) as total FROM {$this->tbl->dataset}
+                    WHERE daftar_data_id=%i 
+                        AND kec_id=%i
+                        AND nilai IS NOT NULL 
+                        AND nilai != '' 
+                        AND level_label = 'kelurahan' 
+                        AND periode_tahun = {$tahun}";
+
+        $totalNilai = \DB::queryFirstRow($qNilai, $id, $wilayahId);
+
+        $result = $totalNilai['total'] ?? null;
+
+        return $result;
+    }
+
+    function hitungAkumulasiKabupaten ($id, $tahun) {
+        global $self;
+
+        $qNilai ="SELECT SUM(nilai) as total FROM {$this->tbl->dataset}
+                    WHERE daftar_data_id=%i 
+                        AND nilai IS NOT NULL 
+                        AND nilai != '' 
+                        AND level_label = 'kecamatan' 
+                        AND periode_tahun = {$tahun}";
+
+        $totalNilai = \DB::queryFirstRow($qNilai, $id);
+
+        $result = $totalNilai['total'] ?? null;
+
+        return $result;
+    }
+
+    function hitungRekapKecamatan($id, $wilayahId){
+        global $self;
+
+        $wilayah = $this->getWilayahById($wilayahId);
+
+        $response = [];
+        try {
+            $listTahun = $this->getOptionsTahun();
+            $listStatus = $this->getStatusByWilayah($id, $wilayahId, $wilayah['level_label']);
+
+            foreach($listTahun as $key => $value){
+                $tahun = $value['nama'];
+
+                $searchStatus = array_filter($listStatus, function($x) use ($tahun) {
+                    return $x['periode_tahun'] == $tahun;
+                });
+                $foundStatus = reset($searchStatus);
+                $status = $foundStatus['nama'];
+
+                if($status != 'approved'){
+                    $nilai = $this->hitungAkumulasiKecamatan($id, $wilayahId, $tahun);
+                    
+                    $exists = \DB::queryFirstRow("SELECT id, nilai
+                                                FROM {$this->tbl->dataset}
+                                                WHERE daftar_data_id=%i 
+                                                    AND kec_id=%i
+                                                    AND level_label=%s 
+                                                    AND periode_tahun='{$tahun}'",
+                                            $id, $wilayahId, 'kecamatan');
+                    $nilaiKec = $exists['nilai'] ?? null;
+                    
+                    $angka = $nilai > 0 ? $nilai : $nilaiKec;
+                    
+                    if($nilaiKec != $nilai){
+                        $this->generateHistoryDataset($id, $wilayahId, 'kecamatan', $nilaiKec, $tahun);
+                    }
+                    
+                    if(!empty($exists)){
+                        if($nilaiKec != $nilai){
+                            $this->resaveDataset($id, $wilayahId, null, 'kecamatan', $angka, $tahun, 'update', $exists['id']);
+                        }
+                    }
+
+                    if(empty($exists)){
+                        $this->resaveDataset($id, $wilayahId, null, 'kecamatan', $angka, $tahun, 'insert');
+                    }
+                }
+            }
+
+            $response = [
+                'class' => 'success',
+                'callback' => 'infoSnackbar',
+                'notification' => sprintf("Hitung Rekap Kecamatan %s Selesai !", $wilayah['nama'])
+            ];
+        } catch (\MeekroDBException $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }catch (\Exception $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }
+
+        return $response;
+    }
+
+    function hitungRekapKabupaten($id){
+        global $self, $config;
+
+        $wilayahId = trim($config->domain->attr['id']);
+
+        $response = [];
+        try {
+            $listTahun = $this->getOptionsTahun();
+            $listStatus = $this->getStatusByWilayah($id, $wilayahId, 'kabupaten');
+
+            foreach($listTahun as $key => $value){
+                $tahun = $value['nama'];
+
+                $searchStatus = array_filter($listStatus, function($x) use ($tahun) {
+                    return $x['periode_tahun'] == $tahun;
+                });
+                $foundStatus = reset($searchStatus);
+                $status = $foundStatus['nama'];
+
+                if($status != 'approved'){
+                    $nilai = $this->hitungAkumulasiKabupaten($id, $tahun);
+
+                    $exists = \DB::queryFirstRow("SELECT id, nilai
+                                                FROM {$this->tbl->dataset}
+                                                WHERE daftar_data_id=%i 
+                                                    AND kab_id=%i
+                                                    AND level_label=%s 
+                                                    AND periode_tahun='{$tahun}'",
+                                            $id, $wilayahId, 'kabupaten');
+                    $nilaiKab = $exists['nilai'] ?? null;
+
+                    $angka = $nilai > 0 ? $nilai : $nilaiKab;
+
+                    if($nilaiKec != $nilai){
+                        $this->generateHistoryDataset($id, $wilayahId, 'kabupaten', $nilaiKab, $tahun);
+                    }
+
+                    if(!empty($exists)){
+                        if($nilaiKab != $nilai){
+                            $this->resaveDataset($id, $wilayahId, 0, 'kabupaten', $angka, $tahun, 'update', $exists['id']);
+                        }
+                    }
+                    
+                    if(empty($exists)){
+                        $this->resaveDataset($id, $wilayahId, 0, 'kabupaten', $angka, $tahun, 'insert');
+                    }
+                }
+            }
+
+            $response = [
+                'class' => 'success',
+                'callback' => 'infoSnackbar',
+                'notification' => "Hitung Rekap Kabupaten Selesai !"
+            ];
+        } catch (\MeekroDBException $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }catch (\Exception $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }
+
+        return $response;
+    }
+
+    function getAllWilayah(){
+        global $doc, $config;
+
+        $kabId = trim($config->domain->attr['id']);
+        $_response = [];
+        try {
+            $query = "SELECT id, parent_id, level_label, nama FROM {$this->tbl->wilayah} WHERE kabupaten_id=%i";
+            $_response = \DB::query($query, $kabId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+            $_response['error'] = $doc->response('danger', 'infoSnackbar');
+        }
+        return $_response;
+    }
+
+    function getDaftarData($id){
+        global $doc, $self;
+
+        try {
+            $_query ="SELECT parent.id, parent.nama, satuan.nama as satuan
+                    FROM {$this->tbl->daftar_data} parent
+                    LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
+                    WHERE parent.id=%i";
+            $_response = \DB::queryFirstRow($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getListDownload($id){
+        global $self;
+
+        $kecamatan = $this->getKecamatan();
+        $listTahun = $this->getOptionsTahun();
+        $datasetKecamatan = $this->fetchDataset([$id], 'kecamatan');
+
+        $list = [];
+        foreach($kecamatan as $value){
+            $kecId = $value['id'];
+            $kecLevel = $value['level_label'];
+
+            $arrColumnKec = [];
+            foreach($listTahun as $i => $x){
+                $tahun = $x['nama'];
+                
+                $searchDataset = array_filter($datasetKecamatan[$id], function($x) use ($kecId, $kecLevel, $tahun) {
+                    return $x['kec_id'] == $kecId && $x['level_label'] == $kecLevel && $x['periode_tahun'] == $tahun;
+                });
+                
+                $nilai = null;
+                if($searchDataset){
+                    $foundDataset = reset($searchDataset);
+                    $nilai = $foundDataset['nilai'];
+                }
+
+                $arrColumnKec[$tahun] = $nilai;
+            }
+
+            $listKec = [
+                'kecamatan' => $value['nama'],
+                'kelurahan' => null
+            ];
+
+            $list[] = $listKec + $arrColumnKec;
+
+            $kelurahan = $this->getKelurahan($value['id']);
+            $datasetKelurahan = $this->fetchDataset([$id], 'kelurahan', null, $kecId);
+
+            foreach($kelurahan as $xKel){
+                $kelId = $xKel['id'];
+                $kelLevel = $xKel['level_label'];
+
+                $arrColumnKel = [];
+                foreach($listTahun as $i => $x){
+                    $tahun = $x['nama'];
+
+                    $searchDataset = array_filter($datasetKelurahan[$id], function($x) use ($kelId, $kelLevel, $tahun) {
+                        return $x['kel_id'] == $kelId && $x['level_label'] == $kelLevel && $x['periode_tahun'] == $tahun;
+                    });
+                    
+                    $nilai = null;
+                    if($searchDataset){
+                        $foundDataset = reset($searchDataset);
+                        $nilai = $foundDataset['nilai'];
+                    }
+
+                    $arrColumnKel[$tahun] = $nilai;
+                }
+
+                $listKel = [
+                    'kecamatan' => null,
+                    'kelurahan' => $xKel['nama']
+                ];
+    
+                $list[] = $listKel + $arrColumnKel;
+            }
+        }
+
+        return $list;
+    }
+
+    function getData($scroll){
+        global $doc, $self;
+
+        $dsnId = (int) $this->dsn_id;
+        $dsn = (string) $this->dsn;
+        $wilayahId = trim($config->domain->attr['id']);
+        $limit = $this->scroll($scroll);
+
+        $_response = [];
+
+        try {
+            $where = "";
+            if($dsnId){
+                $where = "WHERE opd_id = {$dsnId}";
+            }
+
+            // if($self->ses->val['is_tagging_opd'] && ($dsn == 'bps' || $dsn == 'diskominfo')){
+            //     $where = "";
+            // }
+
+            $_query ="SELECT id, opd_id, nama FROM {$this->tbl->daftar_data} {$where} LIMIT $limit";
+            $_response = \DB::query($_query);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+}

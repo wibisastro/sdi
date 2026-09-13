@@ -1,0 +1,174 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "sifat",
+    "value": "",
+    "label": "Klasifikasi",
+    "required": "true",
+    "error_message": "Klasifikasi harus dipilih",
+    "type": "select",
+    "options": {
+        "Tertutup":"Tertutup",
+        "Terbatas":"Terbatas",
+        "Terbuka":"Terbuka"
+    }
+},{
+    "name": "pengertian",
+    "value": "",
+    "label": "Pengertian",
+    "placeholder": "Masukan Pengertian",
+    "error_message": "Pengertian wajib diisi",
+    "required": "true",
+    "type": "textarea"
+},{
+    "name": "hak_akses",
+    "value": "",
+    "label": "Hak Akses",
+    "placeholder": "Masukan Hak Akses",
+    "error_message": "Hak Akses wajib diisi",
+    "required": "true",
+    "type": "textarea"
+},{
+    "name": "kepala",
+    "value": "",
+    "label": "Kepala",
+    "required": "true",
+    "error_message": "Kepala harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "deputi",
+    "value": "",
+    "label": "Deputi",
+    "required": "true",
+    "error_message": "Deputi harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "direktur",
+    "value": "",
+    "label": "Direktur",
+    "required": "true",
+    "error_message": "Direktur harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "kasubdit",
+    "value": "",
+    "label": "Kasubdit",
+    "required": "true",
+    "error_message": "Kasubdit harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "kabag",
+    "value": "",
+    "label": "Kabag",
+    "required": "true",
+    "error_message": "Kabag harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "pegawai",
+    "value": "",
+    "label": "Pegawai",
+    "required": "true",
+    "error_message": "Pegawai harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "pengawas_internal",
+    "value": "",
+    "label": "Pengawas Internal",
+    "required": "true",
+    "error_message": "Pengawas Internal harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "auditor_eksternal",
+    "value": "",
+    "label": "Auditor Eksternal",
+    "required": "true",
+    "error_message": "Auditor Eksternal harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+},{
+    "name": "penegak_hukum",
+    "value": "",
+    "label": "Penegak Hukum",
+    "required": "true",
+    "error_message": "Penegak Hukum harus dipilih",
+    "type": "select",
+    "options": {
+        "v":"(v) Memiliki Hak Akses",
+        "A":"(A) Dengan Izin dan, jika diperlukan, dengan batasan waktu",
+        "B":"(B) Dengan Izin dan dengan batasan waktu",
+        "C":"(C) Dengan Izin berdasarkan surat permintaan resmi",
+        "D":"(D) Dengan Izin dan sesuai kewenangan",
+        "E":"(E) Dengan Izin"
+    }
+}]

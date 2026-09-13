@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mainmenu>
+	<menu>
+		<caption>Sekretariat</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/dashboardsecre</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Petugas</caption>
+			<url>/sdi/sekretariat</url>
+			<icon>fa fa-users</icon>
+        </menu>
+		<menu>
+			<caption>OPD</caption>
+			<url>/sdi/opdmember</url>
+			<icon>fa fa-tags</icon>
+			<tab>1</tab>
+		</menu>
+		<menu>
+			<caption>Wilayah</caption>
+			<url>/sdi/wilayahmember</url>
+			<icon>fa fa-tags</icon>
+			<tab>1</tab>
+		</menu>
+		<menu>
+			<caption>Data</caption>
+			<url>/sdi/datamember</url>
+			<icon>fa fa-tags</icon>
+			<tab>1</tab>
+		</menu>
+		<menu>
+			<caption>OPD</caption>
+			<url>/sdi/opd</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Forum</caption>
+			<url>/sdi/forumdata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Wilayah</caption>
+			<url>/sdi/ref_wilayah</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+    <menu>
+		<caption>Perencanaan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/dashboardplanning</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Daftar</caption>
+			<url>/sdi/daftardata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Klasifikasi</caption>
+			<url>/sdi/klasifikasidata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Standar</caption>
+			<url>/sdi/standardata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Metadata</caption>
+			<url>/sdi/metadata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Interop</caption>
+			<url>/sdi/interopdata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Data Dasar</caption>
+		<icon>fa fa-list-ul</icon>
+        </menu>
+		<!-- <menu>
+			<caption>Kode</caption>
+			<url>/sdi/koderef</url>
+			<icon>fa fa-table</icon>
+			<tab>1</tab>
+		</menu> -->
+		<menu>
+			<caption>Satuan</caption>
+			<url>/sdi/ref_satuan</url>
+			<icon>fa fa-table</icon>
+			<tab>1</tab>
+		</menu>
+		<menu>
+			<caption>Referensi</caption>
+			<url>/sdi/ref_referensi</url>
+			<icon>fa fa-table</icon>
+			<tab>1</tab>
+		</menu>
+		<menu>
+			<caption>Urusan</caption>
+			<url>/sdi/ref_urusan</url>
+			<icon>fa fa-table</icon>
+			<tab>1</tab>
+		</menu>
+		<menu>
+			<caption>Sifatdata</caption>
+			<url>/sdi/sifatdata</url>
+			<icon>fa fa-table</icon>
+			<tab>1</tab>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pengumpulan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/dashboardcollecting</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Per Wilayah</caption>
+			<url>/sdi/produsendata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Per Dataset</caption>
+			<url>/sdi/perdataset</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pemeriksaan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/dashboardverval</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Sektoral</caption>
+			<url>/sdi/walidata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Metadata</caption>
+			<url>/sdi/pembinadata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Spasial</caption>
+			<url>/sdi/pembinaspasial</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Penyebarluasan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/dashboardpublished</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Terbuka</caption>
+			<url>/sdi/terbuka</url>
+			<icon>fa fa-book</icon>
+		</menu>
+		<menu>
+			<caption>Terbatas</caption>
+			<url>/sdi/terbatas</url>
+			<icon>fa fa-book</icon>
+		</menu>
+		<menu>
+			<caption>Tertutup</caption>
+			<url>/sdi/tertutup</url>
+			<icon>fa fa-book</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pemanfaatan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Analisis</caption>
+			<url>/sdi/analisis</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>IKU</caption>
+			<url>/sdi/analisis/index/IKU</url>
+			<icon>fa fa-list</icon>
+		</menu>
+		<menu>
+			<caption>IPM-IP</caption>
+			<url>/sdi/analisis/index/IPM-IP</url>
+			<icon>fa fa-list</icon>
+		</menu>
+		<menu>
+			<caption>e-Walidata</caption>
+			<url>/sdi/analisis/index/e-Walidata</url>
+			<icon>fa fa-list</icon>
+		</menu>
+		<menu>
+			<caption>PE-PDRB</caption>
+			<url>/sdi/analisis/index/PE-PDRB</url>
+			<icon>fa fa-list</icon>
+		</menu>
+		<menu>
+			<caption>PK-KAPT</caption>
+			<url>/sdi/analisis/index/PK-KAPT</url>
+			<icon>fa fa-list</icon>
+		</menu>
+		<menu>
+			<caption>IKS-STAB</caption>
+			<url>/sdi/analisis/index/IKS-STAB</url>
+			<icon>fa fa-list</icon>
+		</menu>
+		<!-- <menu>
+			<caption>Dataset</caption>
+			<url>/sdi/dataset</url>
+			<icon>fa fa-table</icon>
+		</menu> -->
+	</menu>
+</mainmenu>

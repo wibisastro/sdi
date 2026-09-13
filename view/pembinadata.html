@@ -1,0 +1,24 @@
+<div class="row">
+	<div class="col-md-12">
+		<sdi-tablepack
+            :is-active="true"
+            get-url="pembinadata"
+            post-url="pembinadata"
+            :columns="['nama','satuan','jenis','opd','status','telaah']"
+            :custom-column-names="{
+                nama: 'Dataset',
+                opd: 'Produsen Data'
+            }"
+            :filter-key="searchQuery"
+            :item-per-page="itemPerPage"
+            :drillup="false"
+            :interval="interval"
+            :is-bulk-approval="false"
+            :scroll-interval="scrollInterval"
+			:is-collapsible-row="true"
+            :readonly="readonly"
+            :approval="true"
+            :is-column-telaah="true">
+		</sdi-tablepack>
+	</div>
+</div>

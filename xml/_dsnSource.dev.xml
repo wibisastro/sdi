@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEMPLATE (prefix "_" agar tidak kena gitignore dsn*.xml).
+     Di server: salin menjadi dsnSource.{STAGE}.xml, isi kredensial nyata; JANGAN di-commit.
+     DB app = dump sdi_kukarkab (rencana/sdi-staging.md §5). Entri <name> = SERVER_NAME (attr dsn domain), fallback master. -->
+<list>
+    <dsn>
+        <name>master</name>
+        <host>localhost</host>
+        <user>USER_DB</user>
+        <pass>PASSWORD_DB</pass>
+        <db>sdi_kukarkab</db>
+        <port>3306</port>
+    </dsn>
+    <dsn>
+        <name>sumenepkab.gov3.id</name>
+        <host>localhost</host>
+        <user>USER_DB</user>
+        <pass>PASSWORD_DB</pass>
+        <db>sdi_kukarkab</db>
+        <port>3306</port>
+    </dsn>
+</list>

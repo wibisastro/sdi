@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<userroles>
+    <role>
+        <name>Pengguna Data</name>
+        <level>member</level>
+        <data>0</data>
+        <opd>0</opd>
+        <wilayah>0</wilayah>
+    </role>
+    <role>
+        <name>Produsen Data OPD</name>
+        <level>member</level>
+        <data>0</data>
+        <opd>1</opd>
+        <wilayah>0</wilayah>
+    </role>
+    <role>
+        <name>Produsen Data UPTD</name>
+        <level>member</level>
+        <data>1</data>
+        <opd>1</opd>
+        <wilayah>0</wilayah>
+    </role>
+    <role>
+        <name>Produsen Data Wilayah</name>
+        <level>member</level>
+        <data>0</data>
+        <opd>1</opd>
+        <wilayah>1</wilayah>
+    </role>
+    <role>
+        <name>Produsen Data UPTD Wilayah</name>
+        <level>member</level>
+        <data>1</data>
+        <opd>0</opd>
+        <wilayah>1</wilayah>
+    </role>
+    <role>
+        <name>Produsen Data Tematik</name>
+        <level>member</level>
+        <data>1</data>
+        <opd>0</opd>
+        <wilayah>0</wilayah>
+    </role>
+    <role>
+        <name>Walidata Pendukung</name>
+        <level>admin</level>
+        <data>0</data>
+        <opd>1</opd>
+        <wilayah>0</wilayah>
+        <opd_id>0</opd_id>
+    </role>
+    <role>
+        <name>Walidata Daerah</name>
+        <level>admin</level>
+        <data>0</data>
+        <opd>0</opd>
+        <wilayah>0</wilayah>
+        <opd_id>14</opd_id>
+    </role>
+    <role>
+        <name>Pembina Data</name>
+        <level>admin</level>
+        <data>0</data>
+        <opd>1</opd>
+        <wilayah>0</wilayah>
+        <opd_id>7</opd_id>
+    </role>
+    <role>
+        <name>Pembina Data</name>
+        <level>admin</level>
+        <data>0</data>
+        <opd>1</opd>
+        <wilayah>0</wilayah>
+        <opd_id>42</opd_id>
+    </role>
+    <role>
+        <name>Pengguna Data Spasial</name>
+        <level>admin</level>
+        <data>0</data>
+        <opd>1</opd>
+        <wilayah>0</wilayah>
+        <opd_id>28</opd_id>
+    </role>
+</userroles>

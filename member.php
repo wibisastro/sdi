@@ -1,0 +1,44 @@
+<?php namespace App\sdi;
+use Gov2lib\api;
+class member  extends api{
+    function __construct () {
+        global $self;
+        $self->takeAll("components");
+        $self->scrollInterval=100;
+        parent::__construct();
+    }
+
+    function index () {
+        global $self,$doc;
+        $self->gov2nav->setCustomNav();
+        $doc->body("pageTitle",'Member');
+        $self->loadTable();
+        $self->content();
+    }
+
+    function count($vars)
+    {
+        global $self, $doc, $scriptID;
+        $_id = $self->setRememberId($vars['id']);
+        $data = $self->getCount($_id);
+        return $doc->responseGet($data);
+    }
+
+    function table ($vars) {
+        global $self, $doc, $scriptID;
+        $data = $self->browse();
+        if (sizeof($data) == 0) {
+            $data = array("data" => "empty", "level" => "1");
+        }
+        return $doc->responseGet($data);
+    }
+
+    function children ($vars) {
+        global $self;
+        $_id = $self->setRememberId($vars['id']);
+        $response = $self->readLevel($_id);
+        return $response;
+    }
+}
+
+?>

@@ -1,0 +1,79 @@
+<widget
+    :is-horizontal="true"
+    path-url="ref_wilayah/breadcrumb"
+    get-url="ref_wilayah"
+    instance="ref_wilayah"
+    zero-level-label="NASIONAL"
+    :max-level="4"
+    :valid-level="{level: '4', level_label:'kelurahan'}">
+</widget>
+<br>
+<div class="row">
+	<div class="col-md-12">
+		<b-button v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
+    </div>
+</div>
+<br>
+<sdi-tablepack
+    title="Kabupaten"
+    :is-active="is_rekapkab"
+    get-url="instance_terbuka_kab"
+    post-url="instance_terbuka_kab"
+    :columns="columns"
+    instance="terbuka_kab"
+    :filter-key="searchQueryterbuka_kab"
+    :item-per-page="itemPerPageterbuka_kab"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :scroll-interval="scrollInterval"
+    :readonly="true"
+    :is-collapsible-row="true"
+    :is-search="false"
+    :is-filter-search="true"
+    :is-get-data="false">
+</sdi-tablepack>
+<!-- <snapshot v-if="is_rekapkab" get-url="terbuka" instance="terbuka_kab"></snapshot> -->
+
+<sdi-tablepack
+    title="Kecamatan"
+    :is-active="is_rekapkec"
+    get-url="instance_terbuka_kec"
+    post-url="instance_terbuka_kec"
+    :columns="columns"
+    instance="terbuka_kec"
+    :filter-key="searchQueryterbuka_kec"
+    :item-per-page="itemPerPageterbuka_kec"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :scroll-interval="scrollInterval"
+    :readonly="true"
+    :is-collapsible-row="true"
+    :is-get-data="false">
+</sdi-tablepack>
+
+<sdi-tablepack
+    title="Kelurahan/Desa"
+    :is-active="is_rekapkel"
+    get-url="instance_terbuka_kel"
+    post-url="instance_terbuka_kel"
+    :columns="columns"
+    instance="terbuka_kel"
+    :filter-key="searchQueryterbuka_kel"
+    :item-per-page="itemPerPageterbuka_kel"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false" 
+    :scroll-interval="scrollInterval"
+    :readonly="true"
+    :is-collapsible-row="true"
+    :is-get-data="false">
+</sdi-tablepack>
+
+<b-row class="mb-3">
+	<b-col>
+		<btn-download get-mvc="terbuka" :buttons="[{cmd: 'xlsAll', label:'Semua'}, {cmd: 'xlsPerPage', label:'Per Page'}]" label="Download XLS" float="float-end"></btn-download>
+        <btn-download get-mvc="terbuka" :buttons="[{cmd: 'csvAll', label:'Semua'}, {cmd: 'csvPerPage', label:'Per Page'}]" label="Download CSV" float="float-end"></btn-download>
+	</b-col>
+</b-row>

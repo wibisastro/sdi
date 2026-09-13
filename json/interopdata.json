@@ -1,0 +1,72 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "meta_data_id",
+    "value": "",
+    "label": "Meta Data",
+    "placeholder": "Masukan Meta Data",
+    "error_message": "Meta Data wajib diisi",
+    "required": "true",
+    "type": "gov2component"
+},{
+    "name": "protocol",
+    "value": "",
+    "label": "Protocol",
+    "required": "true",
+    "error_message": "Protocol harus dipilih",
+    "type": "select",
+    "options": {
+        "http":"Http",
+        "ftp":"Ftp",
+        "soap": "Soap"
+    }
+},{
+    "name": "data_endpoint",
+    "value": "",
+    "label": "Data Endpoint",
+    "placeholder": "Masukan Data Endpoint",
+    "error_message": "Data Endpoint wajib diisi",
+    "required": "true"
+},{
+    "name": "authtentication",
+    "value": "Ya",
+    "checked": "true",
+    "unchecked": "false",
+    "label": "Authtentication",
+    "type": "checkbox"
+},{
+    "name": "authorization_endpoint",
+    "value": "",
+    "label": "Authtentication Endpoint",
+    "placeholder": "Masukan Authtentication Endpoint",
+    "error_message": "Authtentication Endpoint wajib diisi",
+    "required": "true"
+},{
+    "name": "format",
+    "value": "",
+    "label": "Format",
+    "required": "true",
+    "error_message": "Format harus dipilih",
+    "type": "select",
+    "options": {
+        "csv":"Csv",
+        "json":"Json",
+        "xml": "Xml"
+    }
+},{
+    "name": "size",
+    "value": "",
+    "label": "Size",
+    "placeholder": "Masukan Size",
+    "error_message": "Size wajib diisi",
+    "required": "true",
+    "maxlength": "8"
+}]

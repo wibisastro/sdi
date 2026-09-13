@@ -1,0 +1,123 @@
+<widget
+    :is-horizontal="true"
+    path-url="ref_wilayah/breadcrumb"
+    get-url="ref_wilayah"
+    instance="ref_wilayah"
+    zero-level-label="NASIONAL"
+    :max-level="4"
+    :valid-level="{level: '4', level_label:'kelurahan'}">
+</widget>
+
+<sdi-tablepack
+    title="Rekap Kabupaten"
+    :is-active="is_rekapkab"
+    get-url="instance_produsendata_kab"
+    post-url="instance_produsendata_kab"
+    :columns="['id','nama', 'nilai','satuan','referensi']"
+    :custom-column-names="{
+        nilai: 'Data'
+    }"
+    instance="produsendata_kab"
+    :filter-key="searchQueryprodusendata_kab"
+    :item-per-page="itemPerPageprodusendata_kab"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :is-produsen-data="isProdusenData"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :is-get-data="false"
+    :is-hitung-rekap="is_rekapkab && is_hitung_rekap">
+</sdi-tablepack>
+<hitung-rekap-kelurahan v-if="is_rekapkab && is_hitung_rekap" get-url="produsendata"></hitung-rekap-kelurahan>
+<!-- <hitung-rekap-kecamatan v-if="is_rekapkab && is_hitung_rekap" get-url="produsendata"></hitung-rekap-kecamatan> -->
+<hitung-rekap-data-kabupaten v-if="is_rekapkab && is_hitung_rekap" get-url="produsendata"></hitung-rekap-data-kabupaten>
+<!-- <hitung-rekap-kabupaten v-if="is_rekapkab && is_hitung_rekap" get-url="produsendata"></hitung-rekap-kabupaten> -->
+<!-- <hitung-rekap v-if="is_rekapkab && is_hitung_rekap" get-url="produsendata"></hitung-rekap> -->
+
+<sdi-tablepack
+    title="Rekap Kecamatan"
+    :is-active="is_rekapkec"
+    get-url="instance_produsendata_kec"
+    post-url="instance_produsendata_kec"
+    :columns="['id','nama', 'nilai','satuan','referensi']"
+    :custom-column-names="{
+        nilai: 'Data'
+    }"
+    instance="produsendata_kec"
+    :filter-key="searchQueryprodusendata_kec"
+    :item-per-page="itemPerPageprodusendata_kec"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :is-get-data="false"
+    :is-produsen-data="isProdusenData"
+    :is-hitung-rekap-kec="is_rekapkec && is_hitung_rekap">
+</sdi-tablepack>
+<hitung-rekap-data-kecamatan v-if="is_rekapkec && is_hitung_rekap" get-url="produsendata"></hitung-rekap-data-kecamatan>
+
+<div class="row" v-if="is_hitung_rekap">
+	<div class="col-md-12">
+        <button v-if="is_webgrid" class="btn btn-primary" @click="setRekapKec">Browse</button>
+        <button v-if="is_rekapkel" class="btn btn-primary" @click="setWebgrid">Edit Webgrid</button>
+    </div>
+</div>
+<br>
+<sdi-tablepack
+    title="Kelurahan/Desa"
+    :is-active="is_rekapkel"
+    get-url="instance_produsendata_kel"
+    post-url="instance_produsendata_kel"
+    :columns="['id','nama', 'nilai','satuan','referensi']"
+    :custom-column-names="{
+        nilai: 'Data'
+    }"
+    instance="produsendata_kel"
+    :filter-key="searchQueryprodusendata_kel"
+    :item-per-page="itemPerPageprodusendata_kel"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false" 
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :is-get-data="false"
+    :is-produsen-data="isProdusenData">
+</sdi-tablepack>
+
+<b-row class="mb-3" v-if="!is_webgrid && is_download">
+	<b-col>
+        <btn-download
+			get-mvc="produsendata"
+			:buttons="{cmd: 'xls', label:'Download Xls'}">
+		</btn-download>
+	</b-col>
+</b-row>
+<!-- <b-row class="mb-3" v-if="!is_webgrid">
+	<b-col>
+		<btn-download
+			get-mvc="produsendata"
+			:buttons="[
+				{cmd: 'xlsAll', label:'Semua'},
+				{cmd: 'xlsPerPage', label:'Per Page'}
+			]" 
+			label="Download XLS" float="float-end">
+		</btn-download>
+		<btn-download
+			get-mvc="produsendata"
+			:buttons="[
+				{cmd: 'csvAll', label:'Semua'},
+				{cmd: 'csvPerPage', label:'Per Page'}
+			]" 
+			label="Download CSV" float="float-end">
+		</btn-download>
+	</b-col>
+</b-row> -->
+<webgrid-produsen-data v-if="is_webgrid && is_hitung_rekap" post-url="{{className}}" :wilayah-data="wilayah_data"></webgrid-produsen-data>
+<upload-produsen-data></upload-produsen-data>
+<pop-up-map :api-key="api_key_map"></pop-up-map>
+<history get-url="produsendata"></history>

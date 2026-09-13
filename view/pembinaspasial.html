@@ -1,0 +1,103 @@
+<div>
+	<sdi-formfield
+		:action="action"
+        {% if _SESSION[className ~ '_id'] %}
+			:parent_id="{{ _SESSION[className ~ '_id'] }}"
+		{% endif %}
+		:field-url="fieldurl"
+		:default-level="defaultLevel"
+		:multiple-form="true">
+	</sdi-formfield>
+</div>
+
+<widget
+    :is-horizontal="true"
+    path-url="ref_wilayah/breadcrumb"
+    get-url="ref_wilayah"
+    instance="ref_wilayah"
+    zero-level-label="NASIONAL"
+    :max-level="4"
+    :valid-level="{level: '4', level_label:'kelurahan'}">
+</widget>
+
+<sdi-tablepack
+    title="Kabupaten"
+    :is-active="is_rekapkab"
+    get-url="instance_pembinaspasial_kab"
+    post-url="instance_pembinaspasial_kab"
+    :columns="['id','nama','opd','satuan','status','telaah']"
+    :custom-column-names="{
+        nama: 'Dataset'
+    }"
+    instance="pembinaspasial_kab"
+    :filter-key="searchQuerypembinaspasial_kab"
+    :item-per-page="itemPerPagepembinaspasial_kab"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :approval="approval"
+    url-approval="instance_pembinaspasial_kab"
+    :is-column-telaah="true"
+    :is-get-data="false"
+    is-type-approval="walidata"
+    :is-produsen-data="true"
+    :is-upload-spasial="false">
+</sdi-tablepack>
+
+<sdi-tablepack
+    title="Kecamatan"
+    :is-active="is_rekapkec"
+    get-url="instance_pembinaspasial_kec"
+    post-url="instance_pembinaspasial_kec"
+    :columns="['id','nama','opd','satuan','status','telaah']"
+    :custom-column-names="{
+        nama: 'Dataset'
+    }"
+    instance="pembinaspasial_kec"
+    :filter-key="searchQuerypembinaspasial_kec"
+    :item-per-page="itemPerPagepembinaspasial_kec"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :approval="approval"
+    url-approval="instance_pembinaspasial_kec"
+    :is-column-telaah="true"
+    :is-get-data="false"
+    is-type-approval="walidata"
+    :is-produsen-data="true"
+    :is-upload-spasial="false">
+</sdi-tablepack>
+
+<sdi-tablepack
+    title="Kelurahan/Desa"
+    :is-active="is_rekapkel"
+    get-url="instance_pembinaspasial_kel"
+    post-url="instance_pembinaspasial_kel"
+    :columns="['id','nama','opd','satuan','status','telaah']"
+    :custom-column-names="{
+        nama: 'Dataset'
+    }"
+    instance="pembinaspasial_kel"
+    :filter-key="searchQuerypembinaspasial_kel"
+    :item-per-page="itemPerPagepembinaspasial_kel"
+    :drillup="false"
+    :interval="interval"
+    :is-bulk-approval="false"
+    :readonly="true"
+    :scroll-interval="scrollInterval"
+    :is-collapsible-row="true"
+    :approval="approval"
+    url-approval="instance_pembinaspasial_kel"
+    :is-column-telaah="true"
+    :is-get-data="false"
+    is-type-approval="walidata"
+    :is-produsen-data="true"
+    :is-upload-spasial="false">
+</sdi-tablepack>
+<pop-up-map></pop-up-map>

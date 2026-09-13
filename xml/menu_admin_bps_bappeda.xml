@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mainmenu>
+	<menu>
+		<caption>Dashboard</caption>
+		<url>/sdi/dashboard</url>
+		<icon>fa fa-dashboard</icon>
+	</menu>
+	<menu>
+		<caption>Dataset</caption>
+		<url>/sdi/dataset</url>
+		<icon>fa fa-book</icon>
+	</menu>
+    <menu>
+		<caption>Prinsip SDI</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Daftar</caption>
+			<url>/sdi/daftardata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Klasifikasi</caption>
+			<url>/sdi/klasifikasidata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Standar</caption>
+			<url>/sdi/standardata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Metadata</caption>
+			<url>/sdi/metadata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Interop</caption>
+			<url>/sdi/interopdata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Kode</caption>
+			<url>/sdi/koderef</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Satuan</caption>
+			<url>/sdi/ref_satuan</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Referensi</caption>
+			<url>/sdi/ref_referensi</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Kelembagaan SDI</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Walidata</caption>
+			<url>/sdi/walidata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Sekretariat</caption>
+			<url>/sdi/sekretariat</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>OPD</caption>
+			<url>/sdi/opd</url>
+			<icon>fa fa-table</icon>
+		</menu>
+        <menu>
+			<caption>Forum</caption>
+			<url>/sdi/forumdata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Pembina</caption>
+			<url>/sdi/pembinadata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Produsen</caption>
+			<url>/sdi/produsendata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Penugasan</caption>
+		<icon>fa fa-tags</icon>
+		<menu>
+			<caption>OPD</caption>
+			<url>/sdi/opdmember</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Wilayah</caption>
+			<url>/sdi/wilayahmember</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Data</caption>
+			<url>/sdi/datamember</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+</mainmenu>

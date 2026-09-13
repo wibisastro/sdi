@@ -1,0 +1,58 @@
+<b-row>
+    <b-col cols="6">
+        <div class="main-box">
+            <ren-breadcrumb
+                    :is-active="true"
+                    :is-horizontal="true"
+                    path-url="ref_wilayah/breadcrumb"
+                    instance="wilayah">
+            </ren-breadcrumb>
+        </div>
+    </b-col>
+</b-row>
+
+<b-row>
+    <b-col cols="6">
+        <sdi-tablepack
+                :is-active="true"
+                get-url="wilayahmember"
+                post-url="wilayahmember"
+                :readonly="true"
+                :columns="['nama','level_label']"
+                :dyn-col-name="{col1:'nama',col2:'level_label'}"
+                :filter-key="searchQuerywilayah"
+                :item-per-page="itemPerPagewilayah"
+                instance="wilayah"
+                :interval="interval"
+                :recursive="true"
+                :is-bulk-approval="false"
+                :scroll-interval="scrollInterval"
+                level-end="kelurahan"
+                tag-url="wilayahmember"
+                tag-caption="fullname"
+                :tag-closeable=true
+                :is-tag-wilayah=true
+                :child-component="{instance:'member',type:'dropdown'}"
+                :show-tagging-at-level="[3,4]"
+                :tag-when="['member']"
+                :custom-column-names="{wilayahmember: 'USER'}">
+        </sdi-tablepack>
+    </b-col>
+
+    <b-col cols="6">
+        <sdi-tablepack
+                title="USER"
+                :is-active="true"
+                get-url="member"
+                :columns="['account_id','fullname','role']"
+                :filter-key="searchQuerymember"
+                :item-per-page="itemPerPagemember"
+                :interval="interval"
+                instance="member"
+                :recursive="false"
+                :readonly="true"
+                :scroll-interval="scrollInterval"
+                :is-bulk-approval="false">
+        </sdi-tablepack>
+    </b-col>
+</b-row>

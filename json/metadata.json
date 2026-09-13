@@ -1,0 +1,147 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "opd_id",
+    "value": "",
+    "label": "Produsen Data",
+    "error_message": "Produsen Data wajib dipilih",
+    "type": "gov2component",
+    "required": "true"
+},{
+    "name": "kodeindikator",
+    "value": "",
+    "label": "Kode Indikator",
+    "placeholder": "Masukan Kode Indikator"
+},{
+    "name": "nama",
+    "value": "",
+    "label": "Nama",
+    "placeholder": "Masukan Nama",
+    "required": "true",
+    "error_message": "Nama wajib diisi"
+},{
+    "name": "jenis",
+    "value": "",
+    "label": "Jenis",
+    "error_message": "Jenis wajib dipilih",
+    "type": "gov2component",
+    "required": "true"
+},{
+    "name": "jenis_spasial",
+    "value": "",
+    "label": "",
+    "error_message": "Jenis Spasial wajib dipilih",
+    "type": "gov2component"
+},{
+    "name": "referensi_id",
+    "value": "",
+    "label": "Referensi",
+    "placeholder": "Referensi",
+    "error_message": "Referensi wajib di pilih",
+    "type": "gov2component"
+},{
+    "name": "sifat_data_id",
+    "value": "",
+    "label": "Sifat Data",
+    "error_message": "Sifat Data wajib dipilih",
+    "type": "gov2component",
+    "required": "true"
+},{
+    "name": "satuan_id",
+    "value": "",
+    "label": "Satuan",
+    "error_message": "Satuan wajib dipilih",
+    "type": "gov2component"
+},{
+    "name": "type",
+    "value": "",
+    "label": "Type",
+    "error_message": "Type wajib dipilih",
+    "type": "gov2component",
+    "required": "true"
+},{
+    "name": "pertumbuhan_id",
+    "value": "",
+    "label": "",
+    "placeholder": "",
+    "type": "gov2component"
+},{
+    "name": "data_formula_id",
+    "value": "",
+    "label": "",
+    "placeholder": "",
+    "type": "gov2component"
+},{
+    "name": "formula",
+    "value": "",
+    "label": "",
+    "placeholder": "",
+    "type": "gov2component"
+},{
+    "name": "prioritas",
+    "value": "Ya",
+    "checked": "ya",
+    "unchecked": "tidak",
+    "label": "Prioritas",
+    "type": "checkbox"
+},{
+    "name": "cara_hitung",
+    "value": "",
+    "label": "Cara Hitung",
+    "placeholder": "Masukan Cara Hitung",
+    "error_message": "Cara Hitung wajib diisi",
+    "type": "textarea"
+},{
+    "name": "urusan_id",
+    "value": "",
+    "label": "Urusan",
+    "type": "gov2component"
+},{
+    "name": "periode",
+    "value": "",
+    "label": "Periode",
+    "required": "true",
+    "error_message": "Periode harus dipilih",
+    "type": "select",
+    "options": {
+        "10 tahunan":"10 Tahunan",
+        "5 tahunan":"5 Tahunan",
+        "3 tahunan":"3 Tahunan",
+        "tahunan":"Tahunan",
+        "semesteran":"Semesteran",
+        "caturwulanan":"Caturwulanan",
+        "triwulanan":"Triwulanan",
+        "bulanan":"Bulanan",
+        "mingguan":"Mingguan",
+        "harian":"Harian"
+    }
+},{
+    "name": "jadwal_rilis",
+    "value": "",
+    "label": "Jadwal Rilis",
+    "required": "true",
+    "error_message": "Jadwal Rilis harus dipilih",
+    "type": "select",
+    "options": {
+        "Januari":"Januari",
+        "Februari":"Februari",
+        "Maret":"Maret",
+        "April":"April",
+        "Mei":"Mei",
+        "Juni":"Juni",
+        "Juli":"Juli",
+        "Agustus":"Agustus",
+        "September":"September",
+        "Oktober":"Oktober",
+        "November":"November",
+        "Desember":"Desember"
+    }
+}]

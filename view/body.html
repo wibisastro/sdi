@@ -1,0 +1,43 @@
+{# Layout staging SDI — extends cubeBody.html (Cube v5.1.x) tanpa fork cubeHead.html.
+   Library tambahan dimuat SETELAH parent() supaya urutan deterministik:
+   Chart.js 3.5.1 menimpa 2.9.3 milik Cube sebelum komponen chart (semua async SFC) merender.
+   Lihat rencana/sdi-staging.md §3d. #}
+{% extends "cubeBody.html" %}
+
+{% block head %}
+    {{ parent() }}
+
+    <!-- SDI: CSS -->
+    <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/select2.min.css" />
+    <link rel="stylesheet" type="text/css" href="{{ webroot }}/{{ pageID }}/css/sdi.css?v=staging-2026-09-13" />
+
+    <!-- SDI: jQuery + select2 (dipakai select2-tags.vue; framework sendiri sudah bebas jQuery) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+    <!-- SDI: Chart.js 3 (menimpa Chart.js 2.9.3 dari cubeHead) + plugin labels utk Chart 3 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.1/chart.min.js"></script>
+    <script src="{{ webroot }}/js/chartjs-plugin-labels.min.js"></script>
+
+    <!-- SDI: Highcharts 9.3.1 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.1/highcharts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.1/modules/exporting.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.1/modules/offline-exporting.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.1/modules/export-data.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.1/modules/accessibility.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/9.3.1/modules/no-data-to-display.min.js"></script>
+
+    <!-- SDI: SheetJS (import/export xlsx) + HyperFormula (formula Handsontable; Handsontable sendiri dimuat cubeHead) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hyperformula/dist/hyperformula.full.min.js"></script>
+
+    <!-- SDI: Google Maps — loader (index.min.js = @googlemaps/js-api-loader, dipakai map-wilayah/spatial-map)
+         + Maps API. Kunci di bawah warisan Kukar: batasi referrer / ganti sebelum publik (rencana §11). -->
+    <script src="{{ webroot }}/js/index.min.js"></script>
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=KUNCI-MAPS-DIHAPUS"></script>
+{% endblock %}
+
+{# Dieksekusi setelah dist/main.js, sebelum phpvb.createPageApp() dipanggil cubeLayout. #}
+{% block customVueLoader %}
+    <script src="{{ webroot }}/{{ pageID }}/js/sdi-compat.js?v=staging-2026-09-13"></script>
+{% endblock %}

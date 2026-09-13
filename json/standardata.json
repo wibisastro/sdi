@@ -1,0 +1,61 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "standar_data_id",
+    "value": "",
+    "label": "Standar Data ID",
+    "placeholder": "Nomor Standar Data ID",
+    "type": "hidden"
+},{
+    "name": "daftar_data_id",
+    "value": "",
+    "label": "Standar Data ID",
+    "placeholder": "Nomor Standar Data ID",
+    "type": "hidden"
+},{
+    "name": "konsep_data",
+    "value": "",
+    "label": "Konsep Data",
+    "placeholder": "Masukan Konsep Data",
+    "disabled":"true"
+},{
+    "name": "definisi",
+    "value": "",
+    "label": "Definisi",
+    "placeholder": "Masukan Definisi",
+    "error_message": "Definisi wajib diisi",
+    "required": "true",
+    "type": "textarea"
+},{
+    "name": "klasifikasi",
+    "value": "",
+    "label": "Klasifikasi",
+    "placeholder": "Masukan Klasifikasi",
+    "error_message": "Klasifikasi wajib diisi",
+    "required": "true",
+    "type": "textarea"
+},{
+    "name": "ukuran",
+    "value": "",
+    "label": "Ukuran",
+    "placeholder": "Masukan Ukuran",
+    "error_message": "Ukuran wajib diisi",
+    "required": "true",
+    "type": "textarea"
+},{
+    "name": "dasar_rujukan",
+    "value": "",
+    "label": "Dasar Rujukan",
+    "placeholder": "Masukan Dasar Rujukan",
+    "error_message": "Dasar Rujukan wajib diisi",
+    "required": "true",
+    "type": "textarea"
+}]

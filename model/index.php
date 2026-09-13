@@ -1,0 +1,621 @@
+<?php namespace App\sdi\model;
+
+use DB;
+
+class index extends \Gov2lib\crudHandler {
+	function __construct () {
+	    global $config, $doc;
+		$this->templateDir=__DIR__."/../view";
+        $path=explode("\\",__CLASS__);
+        $this->className=$path[sizeof($path)-1];
+		$this->controller=__DIR__."/../".$this->className.".php";
+        try {
+            $cookies = $doc->envRead($_COOKIE['Gov2Session']);
+            $this->dsn = $cookies['opd'];
+            $this->dsn_id = $cookies['opd_id'];
+        } catch (\Exception $e) {
+            $this->dsn = $cookies['opd'];
+            $this->dsn_id = $cookies['opd_id'];
+        }
+        parent::__construct(trim($config->domain->attr['dsn']));
+        $this->tbl->table=$this->tbl->daftar_data;
+        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->member=$this->tbl->member;
+        $this->tbl->sifat_data=$this->tbl->sifat_data;
+        $this->tbl->ref_satuan=$this->tbl->ref_satuan;
+        $this->tbl->ref_referensi=$this->tbl->ref_referensi;
+        $this->tbl->ref_urusan=$this->tbl->ref_urusan;
+        $this->tbl->tagging_datamember=$this->tbl->tagging_datamember;
+        $this->tbl->tagging_opdmember = $this->tbl->tagging_opdmember;
+        $this->tbl->tagging_wilayahmember = $this->tbl->tagging_wilayahmember;
+        $this->tbl->dataset = $this->tbl->dataset;
+        $this->tbl->wilayah = $this->tbl->wilayah;
+        $this->tbl->options=$this->tbl->options;
+        $this->tbl->dataset_snapshot=$this->tbl->dataset_snapshot;
+        $this->tbl->status_daftar_data=$this->tbl->status_daftar_data;
+        $this->tbl->view_data=$this->tbl->view_data;
+        $this->tbl->view_dataset_status=$this->tbl->view_dataset_status;
+	}
+
+    function loadTable (): void
+    {
+        global $self, $config;
+        $role = $self->ses->val['userRole'];
+        $rOptions = $this->getOptionsTahun();
+        $kabId = trim($config->domain->attr['id']);
+
+        $column = [id,nama, satuan];
+        foreach($rOptions as $key => $value){
+            array_push($column, $value['nama']);
+        }
+
+        //---gov2pagination
+        $GLOBALS['vueData']['itemPerPage'] = 50;
+        $GLOBALS['vueData']['interval'] = array(50, 100, 200, 300);
+        $GLOBALS['vueData']['scrollInterval'] = $this->scrollInterval;
+
+        $GLOBALS['vueData']['isShow'] = $self->ses->val['account_id'] ? true : false;
+        $GLOBALS['vueData']['columns'] = $column;
+        $GLOBALS['vueData']['optTahun'] = $self->opt->getActiveYear();
+        $GLOBALS['vueData']['is_iframe'] = $kabId;
+    }
+
+    public function getOptionsTahun(){
+        global $doc, $self, $config;
+
+        $response = [];
+        try {
+            $query = "SELECT child.nama
+                    FROM {$this->tbl->options} parent
+                    JOIN {$this->tbl->options} child ON child.parent_id = parent.id
+                    WHERE parent.nama LIKE '%Tahun%' ORDER BY nama ASC";
+            $response = \DB::query($query);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $response;
+    }
+
+    function dependencies () {
+        global $self;
+    }
+
+    function memberRead($account_id) {
+        global $self;
+        $_result = [];
+        try {
+            $_role=$self->ses->checkSuperuser();
+            $_query="SELECT * FROM member WHERE account_id=%s";
+            $_result=\DB::queryFirstRow($_query, $account_id);
+            if (!is_array($_result)) {
+                $_id=$self->ses->insertMember();
+                $_query="SELECT * FROM member WHERE id=%i";
+                $_result=\DB::queryFirstRow($_query,$_id);
+            }
+            if ($_role) {$_result['role']=$_role;}
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+        }
+        return $_result;
+    }
+
+    function get_kementerian ($filters = [], $clause = 'and', $fields = ['*'])
+    {
+        global $uri;
+        $where = new \WhereClause($clause);
+        $result = null;
+
+        foreach($filters as $key => $val) {
+            $where->add("{$key}=%s", $val);
+        }
+
+        $select = join(',', $fields);
+
+        $q = "SELECT {$select} FROM {$this->tbl->kementerian} WHERE %l";
+
+        try {
+            $result = \DB::queryFirstRow($q, $where);
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage().':'.$uri);
+        } catch (\Exception $e) {
+            $this->exceptionHandler($e->getMessage().':'.$uri);
+        }
+        return $result;
+    }
+
+    function get_member_default ($filters = [], $clause = 'and', $fields = ['*'])
+    {
+        global $uri, $config;
+        $member = null;
+        $where = new \WhereClause($clause);
+
+        foreach($filters as $key => $val) {
+            $where->add("{$key}=%s", $val);
+        }
+
+        $select = join(',', $fields);
+
+        $q = "SELECT {$select} FROM member WHERE %l";
+
+        try {
+            $conn = new \Gov2lib\DBConnector('master');
+            $member = $conn->db->queryFirstRow($q, $where);
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage().':'.$uri);
+        } catch (\Exception $e) {
+            $this->exceptionHandler($e->getMessage().':'.$uri);
+        }
+        return $member;
+    }
+
+    function update_member (&$data)
+    {
+        global $uri, $config;
+        $affected = 0;
+        // use default Portal DB
+        $connector = new \Gov2lib\DBConnector('master');
+
+        try {
+            $connector->db->update($this->tbl->member, $data, 'id=%i', $data['id']);
+            $affected += $connector->db->affectedRows();
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage().':'.$uri);
+        } catch (\Exception $e) {
+            $this->exceptionHandler($e->getMessage().':'.$uri);
+        }
+        return $affected;
+    }
+
+    function getPortalList() {
+        $fields = "id, parent_id, nama, kode, level_label, portal";
+        $q = "SELECT {$fields}
+                FROM {$this->tbl->kementerian} WHERE level_label='eselon1'";
+        $result = [];
+
+        try {
+            $result = \DB::query($q);
+
+            $q_child = "SELECT {$fields}
+                FROM {$this->tbl->kementerian} WHERE parent_id=%i";
+            foreach ($result as $i => $row) {
+                $result[$i]['children'] = \DB::query($q_child, $row['id']);
+            }
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+        }
+        return $result;
+    }
+
+    function __getPortalList($id=62) {
+        $fields = "id, parent_id, nama, kode, level_label, portal";
+        $q = "SELECT {$fields}
+                FROM {$this->tbl->kementerian} WHERE parent_id=%i";
+        $result = [];
+
+        try {
+            $result = \DB::query($q, (int)$id);
+
+            foreach ($result as $i => $row) {
+                $result[$i]['children'] = \DB::query($q, $row['id']);
+            }
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+        }
+        return $result;
+    }
+
+    function list_unitkerja_service($filters = [], $clause = 'and', $fields = ['*']){
+        global $doc, $self;
+
+        $result = [];
+        try {
+            $select = join(',', $fields);
+
+            $_query ="SELECT {$select} FROM {$this->tbl->kementerian} WHERE parent_id != 0";
+            $result = \DB::query($_query);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $result;
+    }
+
+    // function list_unitkerja_service ($filters = [], $clause = 'and', $fields = ['*'])
+    // {
+    //     global $uri;
+    //     $result = [];
+    //     // $where = new \WhereClause($clause);
+    //     $conn = new \Gov2lib\DBConnector('master');
+
+    //     // foreach($filters as $key => $val) {
+    //     //     $where->add("{$key}=%s", $val);
+    //     // }
+
+    //     $select = join(',', $fields);
+
+    //     $q = "SELECT {$select} FROM {$this->tbl->kementerian} WHERE parent_id != 0";
+
+    //     try {
+    //         $result = $conn->db->query($q);
+    //     } catch (\MeekroDBException $e) {
+    //         $this->exceptionHandler($e->getMessage());
+    //     }
+    //     return $result;
+    // }
+
+    function getTaggingOpd(){
+        global $doc, $self;
+
+        $accountId = $self->ses->val['account_id'];
+
+        try {
+            $_query ="SELECT * FROM {$this->tbl->tagging_opdmember} WHERE account_id=%i";
+            $_response = \DB::queryFirstRow($_query, $accountId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getTaggingWilayah(){
+        global $doc, $self;
+
+        $accountId = $self->ses->val['account_id'];
+
+        try {
+            $_query ="SELECT * FROM {$this->tbl->tagging_wilayahmember} WHERE account_id=%i";
+            $_response = \DB::queryFirstRow($_query, $accountId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getTaggingData(){
+        global $doc, $self;
+
+        $accountId = $self->ses->val['account_id'];
+
+        try {
+            $_query ="SELECT * FROM {$this->tbl->tagging_datamember} WHERE account_id=%i";
+            $_response = \DB::queryFirstRow($_query, $accountId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    public static function getPermissionCrud()
+    {
+        global $self;
+
+        $role = $self->ses->val['userRole'];
+        $dsn = (string) $self->dsn;
+
+        $readonly = true;
+        $approval = false;
+        $isProdusenData = false;
+        $approvalSpasial = false;
+
+        if($role == 'guest'){
+            $readonly = true;
+            $approval = false;
+            $isProdusenData = true;
+        }else if($role == 'member'){
+            if($self->ses->val['is_tagging_opd']){
+                $readonly = false;
+                $approval = false;
+                $isProdusenData = true;
+            }else{
+                $readonly = true;
+                $approval = false;
+                $isProdusenData = true;
+            }
+        }else if($role == 'admin'){
+            if($self->ses->val['is_tagging_opd'] && ($dsn == 'putr' || $dsn == 'diskominfo')){
+                $approvalSpasial = true;
+            }else{
+                $approvalSpasial = false;
+            }
+
+            $readonly = true;
+            $approval = true;
+            $isProdusenData = true;
+        }
+
+        $permission = [
+            'readonly' => $readonly,
+            'approval' => $approval,
+            'isProdusenData' => $isProdusenData,
+            'approvalSpasial' => $approvalSpasial
+        ];
+
+        return $permission;
+    }
+
+    public static function autoFillTagging(){
+        global $self;
+
+        $fn = new index();
+
+        $opdMember = $fn->getTaggingOpd();
+        if($opdMember){
+            $self->ses->val['change_portal'] = 0;
+            $self->ses->sesSave($self->ses->val);
+        }
+
+        if($self->ses->val['change_portal'] != 1){
+            if ($opdMember) {
+                $kementerian = $fn->get_kementerian(['id' => $opdMember['opd_id']]);
+                if ($kementerian['portal'] != 'bps') {
+                    $opdId = $kementerian['id'];
+    
+                    $self->ses->val['opd_id'] = $kementerian['id'];
+                    $self->ses->val['portal_nama'] = $kementerian['nama'];
+                    $self->ses->val['opd'] = $kementerian['portal'];
+                    $self->ses->val['is_tagging_opd'] = true;
+                    $self->ses->sesSave($self->ses->val);
+                }
+    
+                $self->ses->val['data_tagging_opd'] = $kementerian;
+                $self->ses->sesSave($self->ses->val);
+            }else{
+                unset($self->ses->val['unit_id']);
+                unset($self->ses->val['unit_nama']);
+                unset($self->ses->val['opd_id']);
+                unset($self->ses->val['opd']);
+                unset($self->ses->val['portal_nama']);
+                unset($self->ses->val['is_tagging_opd']);
+                unset($self->ses->val['data_tagging_opd']);
+    
+                $self->ses->val['unit_id'] = null;
+                $self->ses->val['unit_nama'] = null;
+                $self->ses->val['opd_id'] = null;
+                $self->ses->val['opd'] = null;
+                $self->ses->val['portal_nama'] = null;
+                $self->ses->val['is_tagging_opd'] = null;
+                $self->ses->val['data_tagging_opd'] = null;
+    
+                $self->ses->sesSave($self->ses->val);
+            }
+        }
+    }
+
+    function getListDownload($id){
+        global $self;
+
+        $kecamatan = $this->getKecamatan($id);
+
+        $list = [];
+        foreach($kecamatan as $value){
+            $list[] = [
+                'kecamatan' => $value['nama'],
+                'kelurahan' => null,
+                'nilai' => $value['nilai'],
+            ];
+
+            $kelurahan = $this->getKelurahan($value['id'], $id);
+            foreach($kelurahan as $x){
+                $list[] = [
+                    'kecamatan' => null,
+                    'kelurahan' => $x['nama'],
+                    'nilai' => $x['nilai'],
+                ];
+            }
+        }
+
+        return $list;
+    }
+
+    function getDaftarData($id){
+        global $doc, $self;
+
+        try {
+            $_query ="SELECT parent.id, parent.nama, satuan.nama as satuan
+                    FROM {$this->tbl->daftar_data} parent
+                    LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
+                    WHERE parent.id=%i";
+            $_response = \DB::queryFirstRow($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getKecamatan($daftarDataId){
+        global $doc, $self, $config;
+
+        $activeYear = $self->opt->getActiveYear();
+
+        $response = [];
+        try {
+            $_query ="SELECT wilayah.id, wilayah.nama, wilayah.level_label, dataset.nilai
+                        FROM {$this->tbl->wilayah}
+                        LEFT JOIN {$this->tbl->dataset} ON
+                            dataset.kec_id = wilayah.id AND
+                            dataset.level_label = 'kecamatan' AND
+                            dataset.daftar_data_id = {$daftarDataId} AND
+                            dataset.periode_tahun = {$activeYear}
+                        WHERE wilayah.parent_id = %i AND wilayah.level_label='kecamatan'";
+            $response = \DB::query($_query, trim($config->domain->attr['id']));
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $response;
+    }
+
+    function getKelurahan($id, $daftarDataId){
+        global $doc, $self;
+
+        $activeYear = $self->opt->getActiveYear();
+        
+        $response = [];
+        try {
+            $_query ="SELECT wilayah.id, wilayah.nama, wilayah.level_label, dataset.nilai
+                        FROM {$this->tbl->wilayah}
+                        LEFT JOIN {$this->tbl->dataset} ON
+                            dataset.kel_id = wilayah.id AND
+                            dataset.level_label = 'kelurahan' AND
+                            dataset.daftar_data_id = {$daftarDataId} AND
+                            dataset.periode_tahun = {$activeYear}
+                        WHERE wilayah.parent_id = %i AND wilayah.level_label='kelurahan'";
+            $response = \DB::query($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $response;
+    }
+
+    function updateMember($param){
+        global $self;
+
+        $accountId = $self->ses->val['account_id'];
+
+        $response = [];
+        try {
+            \DB::update($this->tbl->member, $param, 'account_id=%i', $accountId);
+            $response = array(
+                'class'         => 'success',
+                'callback'      => 'infoSnackbar',
+                'notification'  => 'Member berhasil di update.'
+            );
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+            $response = array(
+                'class'         => 'error',
+                'callback'      => 'infoSnackbar',
+                'notification'  => $e->getMessage()
+            );
+        }
+
+        return $response;
+    }
+
+    function getWilayah($wilayahId)
+    {
+        global $doc;
+
+        $_response = null;
+        $query = "SELECT id, parent_id, level_label, nama FROM {$this->tbl->wilayah} WHERE id=%i";
+
+        try {
+            $_response = \DB::queryFirstRow($query, $wilayahId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+            $_response['error'] = $doc->response('danger', 'infoSnackbar');
+        }
+        return $_response;
+    }
+
+    function getWilayahParentChild($wilayahId)
+    {
+        global $doc;
+
+        $_response = null;
+
+        try {
+            $query = "SELECT kel.id as kel_id, kec.id as kec_id, kel.nama as kelurahan, kec.nama as kecamatan
+                        FROM {$this->tbl->wilayah} kel
+                        JOIN {$this->tbl->wilayah} kec ON kec.id = kel.parent_id AND kec.level_label = 'kecamatan'
+                        WHERE kel.id=%i AND kel.level_label = 'kelurahan'";
+            $_response = \DB::queryFirstRow($query, $wilayahId);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function getReferensiByIds($ids){
+        global $doc, $self;
+
+        try {
+            $_query ="SELECT * FROM {$this->tbl->ref_referensi} WHERE id IN ({$ids})";
+            $data = \DB::query($_query);
+
+            $_response = implode(',', array_column($data, 'nama'));
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
+    function bulk($opdId) {
+        global $uri,$self;
+            
+        $response = [];
+        try {
+            $listTahun = $this->getOptionsTahun();
+            
+            $query = "SELECT * FROM {$this->tbl->table} WHERE opd_id=%i";
+            $result = \DB::query($query, $opdId);
+            $ids = array_column($result, 'id');
+
+            $dataset = $this->fetchDatasetByStatus($ids);
+
+            foreach ($result AS $key=>$val) {
+                $id = $val['id'];
+
+                $response[$key]=$val;
+
+                $arrTahun = [];
+                foreach($listTahun as $i => $x){
+                    $tahun = $x['nama'];
+
+                    $searchDataset = array_filter($dataset, function($x) use ($id, $tahun) {
+                        return $x['id'] == $id && $x['periode_tahun'] == $tahun;
+                    });
+
+                    $nilai = null;
+                    if($searchDataset){
+                        $foundDataset = reset($searchDataset);
+                        $nilai = $foundDataset['nilai'];
+                    }
+
+                    $arrTahun[$tahun] = $nilai;
+                }
+
+                $response[$key] = $val + $arrTahun;
+            }
+
+        }catch (\MeekroDBException $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }catch (\Exception $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }
+
+        return $response;
+    }
+
+    function fetchDatasetByStatus($ids) {
+
+        $response = [];
+        try{
+            $ids = implode(',', array_map('intval', $ids));
+            
+            $query = "SELECT * FROM {$this->tbl->view_dataset_status} WHERE id IN ({$ids})";
+        
+            $response = \DB::query($query);
+        } catch (\MeekroDBException $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }catch (\Exception $e) {
+            $response = [
+                'class' => 'danger',
+                'callback' => 'infoSnackbar',
+                'notification' => $e->getMessage()
+            ];
+        }
+
+        return $response;
+    }
+}

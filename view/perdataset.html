@@ -1,0 +1,49 @@
+<gov2tablerows v-if="isShow && is_table"></gov2tablerows>
+<br>
+<div class="row" v-if="is_input">
+	<div class="col-md-12">
+		<!-- <b-button v-b-toggle.filter-pencarian variant="primary" v-if="isShow && is_table">Filter Pencarian</b-button> -->
+            <button v-if="is_webgrid" class="btn btn-primary" @click="setTable">Browse</button>
+            <button v-if="is_table" class="btn btn-primary" @click="setWebgrid">Input Data</button>
+    </div>
+</div>
+<br>
+<div class="row" v-if="is_table">
+	<div class="col-md-12">
+		<sdi-tablepack
+                  :is-active="is_table"
+                  get-url="perdataset"
+                  post-url="perdataset"
+                  :columns="columns"
+                  :filter-key="searchQuery"
+                  :item-per-page="itemPerPage"
+                  :drillup="false"
+                  :interval="interval"
+                  :recursive="false"
+                  :readonly="true"
+                  :is-bulk-approval="false"
+                  :scroll-interval="scrollInterval"
+                  :is-collapsible-row="true"
+                  :is-search="false"
+                  :is-filter-search="true"
+                  :is-new-header-column="true"
+                  :is-card-default="false"
+                  is-type-detail="wilayah-crud"
+                  :is-detail-pop-up="true"
+                  :is-rekap-per-data="is_input"
+                  :is-custom-toolbox="true"
+                  :is-download-xls="true">
+		</sdi-tablepack>
+	</div>
+</div>
+
+<hitung-rekap-per-dataset v-if="is_table" get-url="perdataset"></hitung-rekap-per-dataset>
+<hitung-rekap-kecamatan-per-dataset v-if="is_table" get-url="perdataset"></hitung-rekap-kecamatan-per-dataset>
+
+<webgrid-perdataset
+      v-if="is_webgrid"
+      :is-active="is_webgrid"
+      cmd="saveWebgridKabupaten"
+      post-url="perdataset"
+      :is-custom="true">
+</webgrid-perdataset>

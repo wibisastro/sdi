@@ -1,0 +1,44 @@
+<b-row>
+    <b-col cols="6">
+        <sdi-tablepack
+                :is-active="true"
+                get-url="datamember"
+                post-url="datamember"
+                :readonly="true"
+                :columns="['opd','nama']"
+                :filter-key="searchQuerydaftar_data"
+                :item-per-page="itemPerPagedaftar_data"
+                instance="daftar_data"
+                :interval="interval"
+                :recursive="false"
+                :is-bulk-approval="false"
+                :scroll-interval="scrollInterval"
+                tag-url="datamember"
+                tag-caption="fullname"
+                :tag-closeable=true
+                :is-tag-wilayah=true
+                :is-table-tagging2="true"
+                :child-component="{instance:'datamember',type:'dropdown'}"
+                :tag-when="['member']"
+                :custom-column-names="{datamember: 'USER', no_data: 'No Urut Data'}">
+        </sdi-tablepack>
+    </b-col>
+
+    <b-col cols="6">
+        <sdi-tablepack
+                title="USER"
+                :is-active="true"
+                get-url="datamember"
+                :columns="['account_id','fullname','role']"
+                :filter-key="searchQuerymember"
+                :item-per-page="itemPerPagemember"
+                :interval="interval"
+                instance="member"
+                :recursive="false"
+                :readonly="true"
+                :scroll-interval="scrollInterval"
+                :is-bulk-approval="false"
+                :is-table2="true">
+        </sdi-tablepack>
+    </b-col>
+</b-row>

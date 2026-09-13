@@ -1,0 +1,67 @@
+<div>
+	<sdi-formfield
+		:action="action"
+        {% if _SESSION[className ~ '_id'] %}
+			:parent_id="{{ _SESSION[className ~ '_id'] }}"
+		{% endif %}
+		:field-url="fieldurl"
+		:default-level="defaultLevel"
+		:multiple-form="true">
+	</sdi-formfield>
+</div>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="main-box">
+			<ren-breadcrumb
+					:is-active="true"
+					:is-horizontal="true"
+					path-url="{{ className }}/breadcrumb"
+                    instance="daftardata"
+			></ren-breadcrumb>
+		</div>
+	</div>
+</div>
+<div class="row" v-if="is_daftardata">
+	<div class="col-md-12">
+		<sdi-tablepack
+            title="Daftar Data"
+            :is-active="is_daftardata"
+            get-url="instance_daftardata"
+            post-url="instance_daftardata"
+            :columns="['id','nama']"
+            instance="daftardata"
+            :filter-key="searchQuerydaftardata"
+            :item-per-page="itemPerPagedaftardata"
+            :drillup="false"
+            :interval="interval"
+            :is-bulk-approval="false"
+            :scroll-interval="scrollInterval"
+            :is-get-data="false"
+			:recursive="true"
+			:readonly="true">
+		</sdi-tablepack>
+	</div>
+</div>
+
+<b-tabs v-if="is_klasifikasidata">
+	<b-tab title="Klasifikasi Data" active>
+        <div class="row">
+            <div class="col-md-12">
+                <sdi-tablepack
+                    title="Klasifikasi Data"
+                    :is-active="is_klasifikasidata"
+                    get-url="instance_klasifikasidata"
+                    post-url="instance_klasifikasidata"
+                    :columns="['id','nama_klasifikasi']"
+                    instance="klasifikasidata"
+                    :filter-key="searchQueryklasifikasidata"
+                    :item-per-page="itemPerPageklasifikasidata"
+                    :drillup="false"
+                    :interval="interval"
+                    :is-bulk-approval="false"
+                    :scroll-interval="scrollInterval">
+                </sdi-tablepack>
+            </div>
+        </div>
+    </b-tab>
+</b-tabs>

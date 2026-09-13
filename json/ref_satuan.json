@@ -1,0 +1,30 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "nama",
+    "value": "",
+    "label": "Nama",
+    "placeholder": "Masukan Nama",
+    "error_message": "Nama wajib diisi",
+    "required": "true"
+},{
+    "name": "rekap",
+    "value": "",
+    "label": "Rekap",
+    "required": "true",
+    "error_message": "Rekap harus dipilih",
+    "type": "select",
+    "options": {
+        "akumulasi":"Akumulasi",
+        "rata-rata":"Rata - Rata",
+        "formula":"Formula"
+    }
+}]

@@ -1,0 +1,95 @@
+
+<div class="row">
+    <div class="col-12">
+        <div class="main-box clearfix project-box emerald-box">
+            <div class="main-box-body clearfix">
+                <div class="project-box-header emerald-bg">
+                    <div class="name">
+                        <a href="/">
+                            Progress OPD
+                        </a>
+                    </div>
+                </div>
+                <div class="project-box-content">
+                    <div class="row">
+                        <div class="col-12">
+                            <dashboard-jumlah-daftar-data-status-chart></dashboard-jumlah-daftar-data-status-chart>
+                            <p><b>Status</b></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+	<div class="col-md-12">
+		<sdi-tablepack
+            title="OPD"
+            :is-active="true"
+            get-url="dashboardverval"
+            post-url="dashboardverval"
+            :columns="['title']"
+            :filter-key="searchQuery"
+            :item-per-page="itemPerPage"
+            :drillup="false"
+            :interval="interval"
+            :is-bulk-approval="false"
+            :scroll-interval="scrollInterval"
+            :readonly="true"
+            :is-dashboard="true">
+		</sdi-tablepack>
+	</div>
+</div>
+
+<!-- <div class="row">
+    <div class="col-12">
+        <div class="main-box clearfix project-box emerald-box">
+            <div class="main-box-body clearfix">
+                <div class="project-box-header emerald-bg">
+                    <div class="name">
+                        <a href="/">
+                            Progress Kecamatan
+                        </a>
+                    </div>
+                </div>
+                <div class="project-box-content">
+                    <div class="row">
+                        <div class="col-12">
+                            <dashboard-daftar-data-status-kec-chart></dashboard-daftar-data-status-kec-chart>
+                            <p><b>Status</b></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+	<div class="col-md-12">
+		<sdi-tablepack
+            title="Kecamatan"
+            :is-active="true"
+            get-url="dashboardverval"
+            post-url="dashboardverval"
+            :columns="['title']"
+            :filter-key="searchQuery"
+            :item-per-page="itemPerPage"
+            :drillup="false"
+            :interval="interval"
+            :is-bulk-approval="false"
+            :scroll-interval="scrollInterval"
+            :readonly="true"
+            :is-dashboard="true"
+            :is-table2="true">
+		</sdi-tablepack>
+	</div>
+</div> -->
+
+<table-modal
+	get-url="dashboardverval"
+    cmd="getDataDetail"
+    :per-page="10">
+</table-modal>

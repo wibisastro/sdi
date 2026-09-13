@@ -1,0 +1,19 @@
+
+<div class="row">
+	<div class="col-md-12">
+		<sdi-tablepack
+				:is-active="true"
+				get-url="member"
+				post-url="member"
+				:columns="['id','fullname','role']"
+				:filter-key="searchQuery"
+				:item-per-page="itemPerPage"
+				:drillup="false"
+				:interval="interval"
+				:recursive="false"
+				:readonly="true"
+				:is-bulk-approval="false"
+				:scroll-interval="scrollInterval">
+		</sdi-tablepack>
+	</div>
+</div>

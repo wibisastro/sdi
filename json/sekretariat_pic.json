@@ -1,0 +1,51 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "opd_id",
+    "value": "",
+    "label": "Organisasi Perangkat Daerah",
+    "error_message": "Organisasi Perangkat Daerah wajib dipilih",
+    "type": "gov2component",
+    "required": "true"
+},{
+    "name": "pic",
+    "value": "",
+    "label": "PIC",
+    "placeholder": "Masukan PIC",
+    "required": "true",
+    "error_message": "PIC wajib diisi"
+},{
+    "name": "sdi_role",
+    "value": "",
+    "label": "SDI Role",
+    "required": "true",
+    "error_message": "SDI Role harus dipilih",
+    "type": "select",
+    "options": {
+        "sekretaris":"Sekretaris",
+        "pembina_sektoral":"Pembina Sektoral",
+        "pembina_spasial":"Pembina Spasial",
+        "walidata":"Walidata",
+        "walidata_pendukung":"Walidata Pendukung",
+        "produsen":"Produsen"
+    }
+},{
+    "name": "level",
+    "value": "level",
+    "label": "Level",
+    "placeholder": "Level",
+    "error_message": "Pilih Level",
+    "options": {
+        "1":"pic",
+        "2":"personel"
+    },
+    "type": "hidden"
+}]

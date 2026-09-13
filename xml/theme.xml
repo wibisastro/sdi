@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<theme>
+    <portal>
+        <dev>sumenepkab.gov3.id</dev>
+        <prod>-</prod>
+        <logo>default.png</logo>
+        <banner>default-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Kabupaten Sumenep</organization>
+        <singkatan>Sumenep</singkatan>
+        <sizeLogo>width: 165px; height: 225px;</sizeLogo>
+        <distanceLogo>width: 60%</distanceLogo>
+    </portal>
+    <portal>
+        <dev>sdi.gov2.web.id</dev>
+        <prod>-</prod>
+        <logo>default.png</logo>
+        <banner>default-banner.jpg</banner>
+        <name>Model Portal SDI</name>
+        <organization>Working Prototype</organization>
+        <singkatan>Menu</singkatan>
+        <sizeLogo>width: 165px; height: 225px;</sizeLogo>
+        <distanceLogo>width: 60%</distanceLogo>
+    </portal>
+    <portal>
+        <dev>kukar.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>kukar.png</logo>
+        <banner>kukar-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Kabupaten Kutai Kertanegara</organization>
+        <singkatan>Kukar</singkatan>
+        <sizeLogo>width: 180px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>madina.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>mandailing-natal.png</logo>
+        <banner>mandailing-natal-banner.png</banner>
+        <name>Portal SDI</name>
+        <organization>Pantai Badaun</organization>
+        <singkatan>Madina</singkatan>
+        <sizeLogo>width: 165px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>karo.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>karo.png</logo>
+        <banner>karo-banner.jpg</banner>
+        <name>KataSada</name>
+        <organization>Gunung Sibayak</organization>
+        <singkatan>Karo</singkatan>
+        <sizeLogo>width: 263px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>medan.kota2.web.id</dev>
+        <prod>-</prod>
+        <logo>medan.png</logo>
+        <banner>medan-banner.jpg</banner>
+        <name>Medan Satu Data</name>
+        <organization>Air Terjun Sibolangit</organization>
+        <singkatan>Medan</singkatan>
+        <sizeLogo>width: 186px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>samosir.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>samosir.png</logo>
+        <banner>samosir-banner.jpg</banner>
+        <name>Sasada</name>
+        <organization>Danau Toba</organization>
+        <singkatan>Samosir</singkatan>
+        <sizeLogo>width: 193px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>nias.kab.web.id</dev>
+        <prod>sdi.niaskab.go.id</prod>
+        <logo>nias.png</logo>
+        <banner>nias-banner.jpg</banner>
+        <name>Satu Data Indonesia</name>
+        <organization>Pulau Hinako</organization>
+        <singkatan>Nias</singkatan>
+        <sizeLogo>width: 160px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>sidoarjo.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>sidoarjo.png</logo>
+        <banner>sidoarjo-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Lumpur Lapindo</organization>
+        <singkatan>Sidoarjo</singkatan>
+        <sizeLogo>width: 250px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>lamongan.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>lamongan.png</logo>
+        <banner>lamongan-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Goa Maharani</organization>
+        <singkatan>Lamongan</singkatan>
+        <sizeLogo>width: 186px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>blitar.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>blitar.png</logo>
+        <banner>blitar-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Candi Penataran</organization>
+        <singkatan>Blitar</singkatan>
+        <sizeLogo>width: 238px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>banyuwangi.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>banyuwangi.png</logo>
+        <banner>banyuwangi-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Hutan De Djawatan</organization>
+        <singkatan>Bayuwangi</singkatan>
+        <sizeLogo>width: 171px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>sumenep.kab.web.id</dev>
+        <prod>portal-data.sumenepkab.go.id</prod>
+        <logo>sumenep.png</logo>
+        <banner>sumenep-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Kantor Pemerintah Kab. Sumenep</organization>
+        <singkatan>Sumenep</singkatan>
+        <sizeLogo>width: 180px; height: 225px;</sizeLogo>
+        <bgPosition>100% 90%</bgPosition>
+    </portal>
+    <portal>
+        <dev>gowa.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>gowa.png</logo>
+        <banner>gowa-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Hutan Pinus Malino</organization>
+        <singkatan>Gowa</singkatan>
+        <sizeLogo>width: 174px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>barru.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>barru.png</logo>
+        <banner>barru-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Celebes Canyon</organization>
+        <singkatan>Barru</singkatan>
+        <sizeLogo>width: 174px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>selayar.kab.web.id</dev>
+        <prod>sdi.kepulauanselayarkab.go.id</prod>
+        <logo>selayar.png</logo>
+        <banner>selayar-banner.jpg</banner>
+        <name>PoS Data Selayar</name>
+        <organization>Portal Satu Data Kabupaten Kepulauan Selayar</organization>
+        <singkatan>Selayar</singkatan>
+        <sizeLogo>width: 242px; height: 225px;</sizeLogo>
+        <bgPosition>100% 35%</bgPosition>
+    </portal>
+    <portal>
+        <dev>lutra.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>luwu-utara.png</logo>
+        <banner>luwu-utara-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Sangkombong</organization>
+        <singkatan>Lutra</singkatan>
+        <sizeLogo>width: 187px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>makassar.kota2.web.id</dev>
+        <prod>-</prod>
+        <logo>makassar.png</logo>
+        <banner>makassar-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Pantai Losari</organization>
+        <singkatan>Makassar</singkatan>
+        <sizeLogo>width: 300px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>belu.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>belu.png</logo>
+        <banner>belu-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Kabupaten Belu</organization>
+        <singkatan>Belu</singkatan>
+        <sizeLogo>width: 200px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>mabar.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>manggarai-barat.png</logo>
+        <banner>manggarai-barat-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Pulau Padar</organization>
+        <singkatan>Mabar</singkatan>
+        <sizeLogo>width: 197px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>ttu.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>timor-tengah-utara.png</logo>
+        <banner>timor-tengah-utara-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Bukit Tuamese</organization>
+        <singkatan>TTU</singkatan>
+        <sizeLogo>width: 198px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>sumbatimur.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>sumba-timur.png</logo>
+        <banner>sumba-timur-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Bukit Tanarara</organization>
+        <singkatan>Sumba Timur</singkatan>
+        <sizeLogo>width: 188px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>saburaijua.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>sabu-raijua.png</logo>
+        <banner>sabu-raijua-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Kelabba Maja</organization>
+        <singkatan>Sabu Raijua</singkatan>
+        <sizeLogo>width: 195px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>kuburaya.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>kubu-raya.png</logo>
+        <banner>-</banner>
+        <name>Portal SDI</name>
+        <organization>Kabupaten Kubu Raya</organization>
+        <singkatan>Kubu Raya</singkatan>
+        <sizeLogo>width: 300px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>ketapang.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>ketapang.png</logo>
+        <banner>ketapang-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Bukit Batu Daya</organization>
+        <singkatan>Ketapang</singkatan>
+        <sizeLogo>width: 300px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>sambas.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>sambas.png</logo>
+        <banner>sambas-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Pantai Batu Nenek</organization>
+        <singkatan>Sambas</singkatan>
+        <sizeLogo>width: 300px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>sintang.kab.web.id</dev>
+        <prod>portal-data.sintang.go.id</prod>
+        <logo>sintang.png</logo>
+        <banner>sintang-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Bukit Kelam</organization>
+        <singkatan>Sintang</singkatan>
+        <sizeLogo>width: 300px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>melawi.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>melawi.png</logo>
+        <banner>melawi-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Bukit Matok</organization>
+        <singkatan>Melawi</singkatan>
+        <sizeLogo>width: 300px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>tangerang.kota2.web.id</dev>
+        <prod>-</prod>
+        <logo>tangerang.png</logo>
+        <banner>-</banner>
+        <name>Portal SDI</name>
+        <organization>Kota Tangerang</organization>
+        <singkatan>Tangerang</singkatan>
+        <sizeLogo>width: 174px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>pandeglang.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>pandeglang.png</logo>
+        <banner>pandeglang-banner.jpg</banner>
+        <name>Open Data</name>
+        <organization>Taman Nasional Ujung Kulon</organization>
+        <singkatan>Pandeglang</singkatan>
+        <sizeLogo>width: 191px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>lebak.kab.web.id</dev>
+        <prod>-</prod>
+        <logo>lebak.png</logo>
+        <banner>lebak-banner.jpg</banner>
+        <name>Disada</name>
+        <organization>Citorek</organization>
+        <singkatan>Lebak</singkatan>
+        <sizeLogo>width: 163px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>serang.kota2.web.id</dev>
+        <prod>-</prod>
+        <logo>serang.png</logo>
+        <banner>-</banner>
+        <name>Portal SDI</name>
+        <organization>Kota Serang</organization>
+        <singkatan>Serang</singkatan>
+        <sizeLogo>width: 317px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>cilegon.kota2.web.id</dev>
+        <prod>-</prod>
+        <logo>cilegon.png</logo>
+        <banner>cilegon-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Benteng Speelwijk</organization>
+        <singkatan>Cilegon</singkatan>
+        <sizeLogo>width: 221px; height: 225px;</sizeLogo>
+    </portal>
+    <portal>
+        <dev>sumut.prov.web.id</dev>
+        <prod>-</prod>
+        <logo>sumut.png</logo>
+        <banner>sumut-banner.jpg</banner>
+        <name>Portal SDI</name>
+        <organization>Kain Ulos</organization>
+        <singkatan>Sumut</singkatan>
+        <sizeLogo>width: 180px; height: 225px;</sizeLogo>
+    </portal>
+</theme>

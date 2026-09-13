@@ -1,0 +1,46 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "kode",
+    "value": "",
+    "label": "Kode",
+    "placeholder": "Masukan Kode",
+    "required": "true",
+    "error_message": "Kode wajib diisi"
+},{
+    "name": "referensi_arsitektur",
+    "value": "",
+    "label": "Referensi Arsitektur",
+    "error_message": "Referensi Arsitektur wajib diisi",
+    "required": "true",
+    "placeholder": "Masukan Referensi Arsitektur",
+    "type": "textarea"
+},{
+    "name": "deskripsi_referensi",
+    "value": "",
+    "label": "Deskripsi Referensi",
+    "error_message": "Deskripsi Referensi wajib diisi",
+    "required": "true",
+    "placeholder": "Masukan Deskripsi Referensi",
+    "type": "textarea"
+},{
+    "name": "level",
+    "value": "level",
+    "label": "Level",
+    "placeholder": "Level",
+    "error_message": "Pilih Level",
+    "options": {
+        "1":"arsitektur",
+        "2":"referensi",
+        "3":"taksonomi"
+    },
+    "type": "hidden"
+}]
