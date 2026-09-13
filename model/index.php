@@ -435,6 +435,13 @@ class index extends \Gov2lib\crudHandler {
         }
 
         $role = (string) ($self->ses->val['userRole'] ?? '');
+        // Halaman ini authenticate('public') → handleAuthorization()/checkSuperuser()
+        // tak jalan, jadi userRole tak dinaikkan dari superuser.xml. Konsultasi
+        // checkSuperuser() langsung agar penguji webmaster staging (superuser.xml)
+        // membuka panel walau di jalur public (#10801; maksud dev #25322).
+        if ($su = $self->ses->checkSuperuser()) {
+            $role = (string) $su;
+        }
 
         return [
             'wilayah'         => $wilayah ?: null,
