@@ -1,0 +1,6 @@
+.DS_Store
+**/.DS_Store
+
+# Kredensial DSN — dibuat manual per server/stage, JANGAN di-commit (4AGENT-DEVELOP.md §2).
+# Template tanpa rahasia: xml/_dsnSource.dev.xml
+**/dsn*.xml
