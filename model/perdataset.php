@@ -130,7 +130,7 @@ class perdataset extends \Gov2lib\crudHandler {
                 foreach($getColumnTahun as $i => $x){
                     $tahun = $x['nama'];
 
-                    $searchDataset = array_filter($dataset[$id], function($x) use ($tahun) {
+                    $searchDataset = array_filter($dataset[$id] ?? [], function($x) use ($tahun) {
                         return $x['periode_tahun'] == $tahun;
                     });
 
@@ -758,7 +758,7 @@ class perdataset extends \Gov2lib\crudHandler {
             foreach($listTahun as $i => $x){
                 $tahun = $x['nama'];
                 
-                $searchDataset = array_filter($datasetKecamatan[$id], function($x) use ($kecId, $kecLevel, $tahun) {
+                $searchDataset = array_filter($datasetKecamatan[$id] ?? [], function($x) use ($kecId, $kecLevel, $tahun) {
                     return $x['kec_id'] == $kecId && $x['level_label'] == $kecLevel && $x['periode_tahun'] == $tahun;
                 });
                 
@@ -789,7 +789,7 @@ class perdataset extends \Gov2lib\crudHandler {
                 foreach($listTahun as $i => $x){
                     $tahun = $x['nama'];
 
-                    $searchDataset = array_filter($datasetKelurahan[$id], function($x) use ($kelId, $kelLevel, $tahun) {
+                    $searchDataset = array_filter($datasetKelurahan[$id] ?? [], function($x) use ($kelId, $kelLevel, $tahun) {
                         return $x['kel_id'] == $kelId && $x['level_label'] == $kelLevel && $x['periode_tahun'] == $tahun;
                     });
                     

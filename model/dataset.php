@@ -102,7 +102,7 @@ class dataset extends \Gov2lib\crudHandler
                 foreach($getColumnTahun as $i => $x){
                     $tahun = $x['nama'];
 
-                    $searchDataset = array_filter($dataset[$id], function($x) use ($tahun) {
+                    $searchDataset = array_filter($dataset[$id] ?? [], function($x) use ($tahun) {
                         return $x['periode_tahun'] == $tahun;
                     });
 
