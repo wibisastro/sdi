@@ -60,7 +60,7 @@ class dataset extends \Gov2lib\crudHandler
     {
         global $self, $config;
 
-        $limit = $this->scroll($scroll);
+        $limit = $this->scroll((int)($scroll ?? 1));
 
         $dsnId = (int) $this->dsn_id;
         $dsn = (string) $this->dsn;

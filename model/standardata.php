@@ -58,7 +58,7 @@ class standardata extends \Gov2lib\crudHandler
     function browse($scrolls) {
         global $uri,$config,$self;
 
-        $scrolled=$this->scroll($scrolls);
+        $scrolled=$this->scroll((int)($scrolls ?? 1));
         $dsnId = (int) $this->dsn_id;
 
         try {

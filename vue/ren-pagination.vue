@@ -11,7 +11,9 @@
                 <a class="page-link" @click="scrollPrev()"><i class="fa fa-ellipsis-h"></i></a>
             </li>
 
-            <li class="page-item" v-for="(page, i) in pages" v-bind:key="i"
+            <!-- Vue 3: v-if berprioritas di atas v-for pada elemen yang sama (page undefined) -> pisahkan lewat <template v-for> -->
+            <template v-for="(page, i) in pages" v-bind:key="i">
+            <li class="page-item"
                 v-if="toggleVisibility(page + firstPage)"
                 :class="{'active': currentPage === page + firstPage - 1}">
 
@@ -20,6 +22,7 @@
                 </a>
 
             </li>
+            </template>
 
             <li class="page-item"
                 v-if="pages > pageInterval && (intervalWindow)*pageInterval<lastPage">

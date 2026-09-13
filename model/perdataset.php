@@ -86,7 +86,7 @@ class perdataset extends \Gov2lib\crudHandler {
     {
         global $self, $config;
 
-        $limit = $this->scroll($scroll);
+        $limit = $this->scroll((int)($scroll ?? 1));
 
         $dsnId = (int) $this->dsn_id;
         $dsn = (string) $this->dsn;
@@ -820,7 +820,7 @@ class perdataset extends \Gov2lib\crudHandler {
         $dsnId = (int) $this->dsn_id;
         $dsn = (string) $this->dsn;
         $wilayahId = trim($config->domain->attr['id']);
-        $limit = $this->scroll($scroll);
+        $limit = $this->scroll((int)($scroll ?? 1));
 
         $_response = [];
 

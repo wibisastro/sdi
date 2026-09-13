@@ -8,10 +8,11 @@
                 <div class="main-box-body clearfix">
                     <form @submit.prevent="onSubmit" @keydown="form.errors.clear($event.target.name)">
 
+                        <!-- Vue 3: v-if berprioritas di atas v-for pada elemen yang sama (val undefined) -> pisahkan lewat <template v-for> -->
+                        <template v-for="(val, key) in fields" v-bind:key="key">
                         <div class="form-group"
                              :class="{'form-group-select2': val.type === 'select', 'has-error': form.errors.has(val.name)}"
-                             v-for="(val, key) in fields"
-                             v-if="val.name !== 'cmd'" v-bind:key="key">
+                             v-if="val.name !== 'cmd'">
 
                             <label :for="val.name" v-if="val.type !== 'hidden' && val.label !== ''">
                                 {{ val.label === 'Set Label' ? '' : val.label }} {{ val.label === 'Set Label'  ? formNames  : ''  }}
@@ -141,6 +142,7 @@
                                 </button>
                             </div>
                         </div>
+                        </template>
                     </form>
                 </div>
             </div>
