@@ -17,13 +17,10 @@ class walidata extends \Gov2lib\api {
     function index() {
         global $self,$doc;
 
-        $dsn = (string)$self->dsn;
-        $role = $self->ses->val['userRole'];
         $self->gov2nav->setDefaultNav('menu_all.xml');
 
-        if($role == 'webmaster'){
-            throw new \Exception("Access Denied: Menu ini hanya boleh diakses selain Role Webmaster");
-        }
+        // Webmaster (superuser penguji, xml/superuser.xml) boleh melihat halaman ini; tombol telaah
+        // tetap tertutup karena getPermissionCrud() memberi approval=false untuk role selain admin (#10801).
 
         $doc->body("pageTitle",'Wali Data');
         $self->loadTable();

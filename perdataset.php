@@ -31,7 +31,7 @@ class perdataset extends \Gov2lib\api {
 
         if($role == 'member'){
             if(!$taggingOpd){
-                throw new \Exception("Access Denied: Akses Halaman ditolak.");
+                throw new \Exception("AccessDenied:Akses Halaman ditolak.");
             }
         }
     }

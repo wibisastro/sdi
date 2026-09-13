@@ -18,7 +18,7 @@ class p3kekeluarga extends \Gov2lib\api {
         $opdTagging = $self->getTaggingOpd();
 
         // if($dsn != $opdTagging['opd_portal'] && $self->ses->val['userRole'] !== 'webmaster'){
-        //     throw new \Exception("Access Denied: Tidak Ada Penugasan. Mohon minta penugasan ke Admin untuk mengakses OPD ini");
+        //     throw new \Exception("AccessDenied:Tidak Ada Penugasan. Mohon minta penugasan ke Admin untuk mengakses OPD ini");
         // }
 
         $self->gov2nav->setDefaultNav('menu_all.xml');

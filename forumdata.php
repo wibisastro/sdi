@@ -20,7 +20,7 @@ class forumdata extends \Gov2lib\api {
         $self->gov2nav->setDefaultNav('menu_all.xml');
 
         // if($role == 'webmaster'){
-        //     throw new \Exception("Access Denied: Menu ini hanya boleh diakses selain Role Webmaster");
+        //     throw new \Exception("AccessDenied:Menu ini hanya boleh diakses selain Role Webmaster");
         // }
 
         $doc->body("pageTitle",'Forum Data');

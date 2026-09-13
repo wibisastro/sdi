@@ -28,7 +28,7 @@ class wilayahmember extends \Gov2lib\api
         $dsnId = (string) $self->dsn_id;
 
         if($role == 'member' && ($self->ses->val['is_tagging_opd'] == 1 || !$dsnId)){
-            throw new \Exception("Access Denied: Halaman ini hanya dakses jika sudah memilih OPD");
+            throw new \Exception("AccessDenied:Halaman ini hanya dakses jika sudah memilih OPD");
         }
 
         $doc->body("pageTitle",'Penugasan Wilayah');

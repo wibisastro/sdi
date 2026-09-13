@@ -18,12 +18,12 @@ class stunting extends \Gov2lib\api {
         $opdTagging = $self->getTaggingOpd();
 
         if($dsn != $opdTagging['opd_portal'] && $self->ses->val['userRole'] != 'webmaster'){
-            throw new \Exception("Access Denied: Tidak Ada Penugasan. Mohon minta penugasan ke Admin untuk mengakses OPD ini");
+            throw new \Exception("AccessDenied:Tidak Ada Penugasan. Mohon minta penugasan ke Admin untuk mengakses OPD ini");
         }
 
         // $opdDaftardata = $self->getDaftarDataByOpd();
         // if($dsn != $opdDaftardata['opd']){
-        //     throw new \Exception("Access Denied: OPD ini tidak bisa akses menu stunting. Mohon minta ke admin");
+        //     throw new \Exception("AccessDenied:OPD ini tidak bisa akses menu stunting. Mohon minta ke admin");
         // }
 
         $self->gov2nav->setDefaultNav('menu_all.xml');

@@ -24,7 +24,7 @@ class tertutup extends \Gov2lib\api {
         $role = $self->ses->val['userRole'];
         
         if(empty($self->ses->val['data_tagging_opd']) || $role !== 'member'){
-            throw new \Exception("Access Denied: Halaman ini bisa akses oleh Member OPD.");
+            throw new \Exception("AccessDenied:Halaman ini bisa akses oleh Member OPD.");
         }
 
         $doc->body("pageTitle",'Dataset Tertutup');

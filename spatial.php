@@ -22,7 +22,7 @@ class spatial extends \Gov2lib\api {
         // $opdTagging = $self->ses->val['opd_tagging'];
 
         // if($dsn == 'sdi.kukarkab.go.id'){
-        //     throw new \Exception("Access Denied: Halaman ini hanya dakses jika sudah memilih OPD");
+        //     throw new \Exception("AccessDenied:Halaman ini hanya dakses jika sudah memilih OPD");
         // }
 
         $self->gov2nav->setDefaultNav('menu_all.xml');

@@ -26,11 +26,11 @@ class datamember extends \Gov2lib\api
         $dsnId = (string) $self->dsn_id;
 
         // if($role == 'admin' && $self->ses->val['is_tagging_opd'] == 1){
-        //     throw new \Exception("Access Denied: Halaman ini hanya dakses oleh admin GLOBAL");
+        //     throw new \Exception("AccessDenied:Halaman ini hanya dakses oleh admin GLOBAL");
         // }
 
         if($role != ('admin' || 'webmaster')){
-            throw new \Exception("Access Denied: Menu ini hanya boleh diakses oleh Role ADMIN atau WEBMASTER");
+            throw new \Exception("AccessDenied:Menu ini hanya boleh diakses oleh Role ADMIN atau WEBMASTER");
         }
 
         $doc->body("pageTitle",'Penugasan Data');

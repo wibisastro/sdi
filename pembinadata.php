@@ -21,13 +21,17 @@ class pembinadata extends \Gov2lib\api {
         $role = $self->ses->val['userRole'];
         $taggingOpd = $self->ses->val['data_tagging_opd'];
 
-        if($role != 'admin'){
-            throw new \Exception("Access Denied: Menu ini hanya boleh diakses Role Admin");
-        }
+        // Webmaster (superuser penguji, xml/superuser.xml) lolos gerbang admin + BPS/Bappeda; halaman tetap
+        // readonly karena getPermissionCrud() tidak memberi approval untuk webmaster (#10801).
+        if($role != 'webmaster'){
+            if($role != 'admin'){
+                throw new \Exception("AccessDenied:Menu ini hanya boleh diakses Role Admin");
+            }
 
-        $arr = ['bps','bappeda'];
-        if(!in_array($taggingOpd['portal'], $arr)){
-            throw new \Exception("Access Denied: Menu ini hanya boleh diakses Role BPS atau BAPPEDA");
+            $arr = ['bps','bappeda'];
+            if(!in_array($taggingOpd['portal'] ?? '', $arr)){
+                throw new \Exception("AccessDenied:Menu ini hanya boleh diakses Role BPS atau BAPPEDA");
+            }
         }
 
         $doc->body("pageTitle",'Pembina Data');
