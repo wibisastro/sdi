@@ -189,8 +189,9 @@ class daftardata extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $scroll = $self->ses->val['daftar_data_scroll'];
-        $browse = $self->browse($scroll);
+        // model browse($vars) mengharap array ['scroll', 'type']; skalar -> TypeError PHP 8 di $vars['type'] (#10801)
+        $scroll = (int) ($self->ses->val['daftar_data_scroll'] ?? 1);
+        $browse = $self->browse(['scroll' => $scroll ?: 1]);
 
         $listData = [];
         foreach($browse as $key => $value){
