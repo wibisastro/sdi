@@ -13,8 +13,8 @@ class apidata extends \Gov2lib\api {
     function getPuskesmas () {
         global $self, $doc, $scriptID;
 
-        $data = $self->getPuskesmas();
-        if (sizeof($data) == 0) {
+        $data = $self->getPuskesmas() ?? [];
+        if (sizeof($data) == 0) { // null bila query gagal (tabel puskesmas belum ada, O6)
             $data = array("data" => "empty", "level" => "1");
         }
         return $doc->responseGet($data);
