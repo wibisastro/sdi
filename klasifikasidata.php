@@ -36,7 +36,7 @@ class klasifikasidata extends \Gov2lib\api {
             "level" => 0,
             "level_label" => "utama");
 
-        $id = intval($self->setRememberId($vars['id']));
+        $id = intval($self->setRememberId((int)($vars['id'] ?? 0)));
         if ($id == 0) {
             return [$root];
         } else {

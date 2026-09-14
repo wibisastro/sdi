@@ -19,7 +19,7 @@ class member  extends api{
     function count($vars)
     {
         global $self, $doc, $scriptID;
-        $_id = $self->setRememberId($vars['id']);
+        $_id = $self->setRememberId((int)($vars['id'] ?? 0));
         $data = $self->getCount($_id);
         return $doc->responseGet($data);
     }
@@ -35,7 +35,7 @@ class member  extends api{
 
     function children ($vars) {
         global $self;
-        $_id = $self->setRememberId($vars['id']);
+        $_id = $self->setRememberId((int)($vars['id'] ?? 0));
         $response = $self->readLevel($_id);
         return $response;
     }

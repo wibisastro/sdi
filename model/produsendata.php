@@ -149,7 +149,7 @@ class produsendata extends \Gov2lib\crudHandler
         $activeYear = $this->opt->getActiveYear();
         $limit = $this->scroll((int)($vars['scroll'] ?? 1));
         $dsnId = (int) $this->dsn_id;
-        $wilayahId = $this->setRememberId($vars['id']);
+        $wilayahId = $this->setRememberId((int)($vars['id'] ?? 0));
         $wilayah = $this->getWilayah($wilayahId);
         $taggingWilayah = $this->getTaggingWilayah();
 

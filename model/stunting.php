@@ -105,7 +105,7 @@ class stunting extends \Gov2lib\crudHandler
     function browse($vars) {
         global $uri,$config,$self, $scriptID;
 
-        $wilayah_id = $this->setRememberId($vars['id']);
+        $wilayah_id = $this->setRememberId((int)($vars['id'] ?? 0));
 
         $_response = [];
         $_query_wilayah = [];

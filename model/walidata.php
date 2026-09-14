@@ -111,7 +111,7 @@ class walidata extends \Gov2lib\crudHandler
         $dsn = (string) $this->dsn;
         $activeYear = $this->opt->getActiveYear();
 
-        $wilayahId = $this->setRememberId($vars['id']);
+        $wilayahId = $this->setRememberId((int)($vars['id'] ?? 0));
         $wilayah = $this->getWilayah($wilayahId);
         $wilayahLevel = $wilayah['level_label'];
 

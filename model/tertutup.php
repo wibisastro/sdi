@@ -129,7 +129,7 @@ class tertutup extends \Gov2lib\crudHandler
         global $uri,$config,$self, $scriptID;
 
         $limit = $this->scroll((int)($vars['scroll'] ?? 1));
-        $parentId = $this->setRememberId($vars['id']);
+        $parentId = $this->setRememberId((int)($vars['id'] ?? 0));
         $activeYear = $self->opt->getActiveYear();
         $role = $self->ses->val['userRole'];
         $dsnId = (int) $this->dsn_id;

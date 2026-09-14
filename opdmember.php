@@ -63,7 +63,7 @@ class opdmember extends \Gov2lib\api
     function table($vars)
     {
         global $self, $doc;
-        $_id = $self->setRememberId($vars['id']);
+        $_id = $self->setRememberId((int)($vars['id'] ?? 0));
         $data = $self->browse($_id, $vars['scroll']);
         if (sizeof($data) == 0) {
             $data = array("data" => "empty", "level" => "1");
