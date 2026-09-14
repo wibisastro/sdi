@@ -1,22 +1,14 @@
 <template>
-    <div class="row" v-if="isActive" data-test="breadcrumb-box">
-        <div class="col-lg-12">
-            <div class="block no-bottom" style="margin: 10px;">
-                <div class="alert breadcrumb-info" style="margin-bottom: 10px;">
-                    <table>
-                        <tr v-for="(path, index) in pathData" v-bind:key="index + 1">
-                            <td><strong class="breadcrumb-link">{{ setLevel(path['level_label']) }}</strong></td>
-                            <td style="padding-left: 20px;">:
-                                <a class="use-pointer breadcrumb-text breadcrumb-info"
-                                   @click="getBack(path['id'])"
-                                   v-text="path['caption']" ></a>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    <nav class="sdi-crumbs mb-2" v-if="isActive && pathData.length" data-test="breadcrumb-box" aria-label="Jalur data">
+        <i class="bi bi-diagram-3 sdi-crumbs-icon"></i>
+        <template v-for="(path, index) in pathData" :key="index + 1">
+            <i v-if="index > 0" class="bi bi-chevron-right sdi-crumbs-sep"></i>
+            <a href="#" class="sdi-crumbs-item" :class="{ active: index === pathData.length - 1 }"
+               :title="setLevel(path['level_label'])" @click.prevent="getBack(path['id'])">
+                <span class="sdi-crumbs-lvl" v-if="path['level_label']">{{ setLevel(path['level_label']) }}</span>{{ path['caption'] }}
+            </a>
+        </template>
+    </nav>
 </template>
 
 <script>
@@ -45,7 +37,10 @@ module.exports = {
     },
     methods: {
         setLevel: function (data) {
-            return data.split('_').join(' ').toUpperCase();
+            if (!data) { return ''; }
+            return String(data).split('_').map(function (w) {
+                return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w;
+            }).join(' ');
         },
         loadData: function (data) {
             if (data) {
@@ -122,11 +117,5 @@ module.exports = {
 </script>
 
 <style scoped>
-a {
-    cursor: pointer;
-}
-.myAuto {
-    margin-top: auto;
-    margin-bottom: auto;
-}
+/* gaya .sdi-crumbs ada di css/sdi.css (bersama sdi-konteks.vue); tampilan tabel vertikal legacy diganti horizontal */
 </style>

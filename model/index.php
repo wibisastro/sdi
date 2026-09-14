@@ -428,7 +428,7 @@ class index extends \Gov2lib\crudHandler {
     }
 
     /**
-     * Konteks halaman untuk komponen sdi-konteks.vue / field-opd.vue.
+     * Konteks halaman untuk komponen sdi-konteks.vue (breadcrumb wilayah) / field-opd.vue.
      * Wilayah  : _SESSION['wilayah_id'] (di-set panel Wilayah framework, apps/gov2wilayah/sidepanel.php);
      *            bila kosong → kabupaten portal (config domain id = id wilayah; fallback kode_kab / kabupaten pertama di view).
      * Instansi : _SESSION['opd_id'] (+unit_nama) — di-set panel Instansi framework (gov2option changePortal)
@@ -451,9 +451,9 @@ class index extends \Gov2lib\crudHandler {
         if (!$wilayah) {
             $wilayah = $this->getKabupatenPortal();
         }
-        if ($wilayah && !empty($wilayah['parent_id'])) {
-            $parent = $this->getWilayah((int) $wilayah['parent_id']) ?: null;
-        }
+        // Jalur kabupaten → kecamatan → kel/desa (breadcrumb sdi-konteks); parent = simpul sebelum terakhir
+        $path = $this->getWilayahPath($wilayah ?: null);
+        if (count($path) > 1) { $parent = $path[count($path) - 2]; }
 
         $instansi = null;
         $opdId = (int) ($self->ses->val['opd_id'] ?? 0);
@@ -487,6 +487,7 @@ class index extends \Gov2lib\crudHandler {
         return [
             'wilayah'         => $wilayah ?: null,
             'wilayah_parent'  => $parent,
+            'wilayah_path'    => $path,
             'wilayah_kab'     => $kab ?: null,
             'wilayah_sumber'  => $sumber,
             'instansi'        => $instansi,
@@ -494,6 +495,23 @@ class index extends \Gov2lib\crudHandler {
             'locked'          => ($role === '' || $role === 'member'),
             'role'            => $role,
         ];
+    }
+
+    /**
+     * Jalur wilayah dari kabupaten ke $wilayah, mis. [kab, kec, kel]. Berhenti di kabupaten (provinsi/nasional
+     * tidak ikut); wilayah yang sendiri berada di atas kabupaten → jalur satu simpul. Maks. 6 langkah naik.
+     */
+    function getWilayahPath(?array $wilayah): array
+    {
+        if (!$wilayah || empty($wilayah['id'])) { return []; }
+        $path = [$wilayah];
+        $cur  = $wilayah;
+        for ($i = 0; $i < 6 && ($cur['level_label'] ?? '') !== 'kabupaten' && !empty($cur['parent_id']); $i++) {
+            $cur = $this->getWilayah((int) $cur['parent_id']);
+            if (!$cur || empty($cur['id'])) { break; }
+            array_unshift($path, $cur);
+        }
+        return $path;
     }
 
     /** Kabupaten portal: config domain id (id wilayah), toleran bila diisi kode BPS (mis. 3529), lalu kabupaten pertama di view. */

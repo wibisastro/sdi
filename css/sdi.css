@@ -15,6 +15,24 @@
 .custom-control-input { position: absolute; left: 0; z-index: -1; width: 1rem; height: 1.25rem; opacity: 0; }
 .custom-control-label { position: relative; margin-bottom: 0; vertical-align: top; }
 
+/* ---- breadcrumb horizontal: sdi-konteks.vue (wilayah konteks halaman) & ren-breadcrumb.vue (jalur pohon tabel).
+   Meniru gov2navbreadcrumb Cube (chevron #5b4fb9); sengaja TIDAK memakai .breadcrumb Bootstrap karena
+   theme_styles.css Cube menimpanya (uppercase + glyph FontAwesome). ---- */
+.sdi-crumbs { display: flex; flex-wrap: wrap; align-items: center; row-gap: 0.15rem; min-height: 2rem; font-size: 0.875rem; line-height: 1.6; }
+.sdi-crumbs-icon { color: #5b4fb9; font-size: 1rem; margin-right: 0.5rem; }
+.sdi-crumbs-sep { color: #5b4fb9; font-size: 0.7rem; margin: 0 0.35rem; }
+.sdi-crumbs-item { color: #5b4fb9; text-decoration: none; white-space: nowrap; border-radius: 0.25rem; padding: 0.1rem 0.35rem; }
+a.sdi-crumbs-item:hover, a.sdi-crumbs-item:focus-visible { color: #4a3fa0; background: rgba(91, 79, 185, 0.08); text-decoration: none; }
+.sdi-crumbs-item.active { color: var(--bs-body-color, #212529); font-weight: 600; }
+.sdi-crumbs-lvl { color: var(--bs-secondary-color, #6c757d); font-weight: 400; font-size: 0.78em; margin-right: 0.3rem; }
+.sdi-crumbs-item.pick { color: var(--bs-secondary-color, #6c757d); font-style: italic; border: 1px dashed rgba(91, 79, 185, 0.45); }
+.sdi-crumbs-item.pick:hover, .sdi-crumbs-item.pick:focus-visible { color: #5b4fb9; background: rgba(91, 79, 185, 0.06); }
+.sdi-crumbs .dropdown-menu { min-width: 16rem; }
+.sdi-crumbs-list { max-height: 18rem; overflow-y: auto; }
+.sdi-crumbs .dropdown-item { white-space: normal; }
+/* ren-breadcrumb di halaman pohon dibungkus .main-box (kartu putih) oleh view → beri ruang di dalam kartu */
+.main-box > .sdi-crumbs { padding: 0.5rem 1rem; margin-bottom: 0; }
+
 /* ---- dari contoh/css/custom.css (8 rule) ---- */
 .col-md-12 .main-box-body { overflow:auto; }
 .block-header .block-title { font-size: 20px; font-weight: 500; margin: 10px 0px; }

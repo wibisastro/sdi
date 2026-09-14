@@ -1,90 +1,73 @@
 <template>
-<div class="sdi-konteks card border-0 shadow-sm mb-3" v-if="loaded">
-    <div class="card-body py-2 px-3">
-        <div class="d-flex flex-wrap align-items-center gap-3">
+<nav class="sdi-konteks sdi-crumbs mb-3" aria-label="Wilayah konteks" v-if="loaded">
+    <i class="bi bi-geo-alt-fill sdi-crumbs-icon" title="Wilayah konteks — ubah lewat Wilayah di topbar"></i>
 
-            <!-- Wilayah -->
-            <div class="d-flex align-items-center flex-grow-1" style="min-width:220px">
-                <i class="bi bi-geo-alt-fill text-primary me-2" style="font-size:1.1rem"></i>
-                <div class="lh-sm">
-                    <div class="text-muted" style="font-size:0.68rem">WILAYAH<span v-if="ctx.wilayah"> · {{ levelName(ctx.wilayah) }}</span></div>
-                    <div class="small">
-                        <span v-if="ctx.wilayah_parent && ctx.wilayah_parent.level > 1" class="text-muted">{{ ctx.wilayah_parent.nama }} <i class="bi bi-chevron-right" style="font-size:0.6rem"></i> </span>
-                        <strong v-if="ctx.wilayah">{{ ctx.wilayah.nama }}</strong>
-                        <span v-else class="text-danger">Wilayah portal tidak ditemukan</span>
-                    </div>
+    <template v-for="(w, i) in path" :key="w.id">
+        <i v-if="i > 0" class="bi bi-chevron-right sdi-crumbs-sep"></i>
+        <a v-if="i < path.length - 1" href="#" class="sdi-crumbs-item"
+           :title="'Kembali ke ' + levelName(w)" @click.prevent="goTo(w)">
+            <span class="sdi-crumbs-lvl">{{ levelPrefix(w) }}</span>{{ w.nama }}
+        </a>
+        <span v-else class="sdi-crumbs-item active" :title="levelName(w)">
+            <span class="sdi-crumbs-lvl">{{ levelPrefix(w) }}</span>{{ w.nama }}
+        </span>
+    </template>
+    <span v-if="!path.length" class="text-danger small">Wilayah portal tidak ditemukan</span>
+
+    <!-- Pemilih turun level untuk role terkunci: panel Wilayah framework mengunci role member, padahal
+         operator OPD (member) tetap harus memilih kecamatan/desa untuk input data. Role lain memakai
+         panel Wilayah di topbar (tidak digandakan di sini). -->
+    <template v-if="canDrill">
+        <i class="bi bi-chevron-right sdi-crumbs-sep"></i>
+        <div class="dropdown">
+            <a href="#" class="sdi-crumbs-item pick dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+               :title="'Pilih ' + nextLevelName" @click="loadChildren">pilih {{ nextLevelName }}</a>
+            <div class="dropdown-menu shadow-sm">
+                <div class="px-2 pb-1" v-if="children.length > 8">
+                    <input type="search" class="form-control form-control-sm" v-model="filter" placeholder="Ketik untuk mencari…">
                 </div>
-                <button v-if="!ctx.locked" type="button" class="btn btn-sm btn-outline-primary ms-3 py-0" @click="openPanel('wilayah')" title="Pilih wilayah dari panel Wilayah (topbar)">
-                    <i class="bi bi-pencil-square"></i> Ubah
-                </button>
+                <div class="sdi-crumbs-list">
+                    <div v-if="childLoading" class="dropdown-item-text text-muted small"><span class="spinner-border spinner-border-sm me-1"></span>Memuat…</div>
+                    <div v-else-if="!filteredChildren.length" class="dropdown-item-text text-muted small">Tidak ada</div>
+                    <a v-for="c in filteredChildren" :key="c.id" href="#" class="dropdown-item small" @click.prevent="pick(c)">{{ c.nama }}</a>
+                </div>
             </div>
-
-            <!-- Pemilih wilayah inline: panel Wilayah framework mengunci role member, padahal operator OPD
-                 (member) tetap harus memilih kecamatan/desa untuk input data. Endpoint changeWilayah
-                 framework tidak memeriksa lock, jadi konteks tetap disimpan ke sesi yang sama. -->
-            <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" v-if="ctx.locked && ctx.wilayah_kab" style="min-width:260px">
-                <div class="input-group input-group-sm" style="max-width:260px">
-                    <span class="input-group-text" style="font-size:0.7rem">KECAMATAN</span>
-                    <select class="form-select form-select-sm" v-model="pickKec" @change="onPickKec" :disabled="pickLoading">
-                        <option value="">— Kabupaten —</option>
-                        <option v-for="k in kecList" :key="k.id" :value="k.id">{{ k.nama }}</option>
-                    </select>
-                </div>
-                <div class="input-group input-group-sm" style="max-width:260px" v-if="pickKec">
-                    <span class="input-group-text" style="font-size:0.7rem">KEL/DESA</span>
-                    <select class="form-select form-select-sm" v-model="pickKel" @change="onPickKel" :disabled="pickLoading">
-                        <option value="">— Semua di kecamatan —</option>
-                        <option v-for="d in kelList" :key="d.id" :value="d.id">{{ d.nama }}</option>
-                    </select>
-                </div>
-                <span v-if="pickLoading" class="spinner-border spinner-border-sm text-muted"></span>
-            </div>
-
-            <!-- Instansi -->
-            <div class="d-flex align-items-center flex-grow-1" style="min-width:220px" v-if="showInstansi">
-                <i class="bi me-2" :class="ctx.instansi ? 'bi-building-fill text-primary' : 'bi-building text-muted'" style="font-size:1.1rem"></i>
-                <div class="lh-sm">
-                    <div class="text-muted" style="font-size:0.68rem">INSTANSI / OPD<span v-if="ctx.instansi && ctx.instansi.tagging"> · tagging</span></div>
-                    <div class="small">
-                        <strong v-if="ctx.instansi">{{ ctx.instansi.nama }}</strong>
-                        <span v-else class="text-muted">Semua OPD</span>
-                    </div>
-                </div>
-                <button v-if="!ctx.locked" type="button" class="btn btn-sm ms-3 py-0" :class="ctx.instansi ? 'btn-outline-primary' : 'btn-primary'" @click="openPanel('instansi')" title="Pilih instansi dari panel Instansi (topbar)">
-                    <i class="bi bi-pencil-square"></i> {{ ctx.instansi ? 'Ubah' : 'Pilih' }}
-                </button>
-            </div>
-
         </div>
-    </div>
-</div>
+    </template>
+
+    <span v-if="busy" class="spinner-border spinner-border-sm text-muted ms-2"></span>
+</nav>
 </template>
 
 <script>
 /*
- * sdi-konteks — pengganti widget.vue ("Pilih wilayah") + pemilih OPD legacy.
+ * sdi-konteks — breadcrumb wilayah konteks halaman (pengganti widget.vue "Pilih wilayah" legacy dan
+ * kartu Wilayah/Instansi ber-tombol Ubah/Pilih yang mubazir dengan filter di topbar).
  * Sumber konteks = sesi framework yang di-set topbar Cube:
  *   - panel Wilayah  (apps/gov2wilayah/vue/wilayah.vue)     → _SESSION wilayah_id/wilayah_nama
  *   - panel Instansi (apps/gov2option/vue/cube-instansi.vue) → _SESSION opd_id/unit_nama (+ cookie Gov2Session → $this->dsn_id model)
- * Dibaca lewat GET /sdi/index/konteks, lalu dipancarkan ulang sebagai event `lastLevel` legacy
- * supaya switchTable (loadTable model: produsendata/terbuka/tertutup/...) dan sdi-formfield tetap jalan
- * tanpa perubahan. Perubahan konteks dideteksi dari DOM topbar (panel menulis ulang #topbarWilayah /
- * #topbarUnitKerja) + penutupan offcanvas + event `gov2ctx` (mode supervisor).
+ * Dibaca lewat GET /sdi/index/konteks (wilayah_path = kab → kec → desa), lalu dipancarkan ulang sebagai
+ * event `lastLevel` legacy supaya switchTable (loadTable model: produsendata/terbuka/tertutup/...) dan
+ * sdi-formfield tetap jalan tanpa perubahan. Instansi sengaja tidak ditampilkan (cukup di topbar), tetapi
+ * perubahannya tetap dideteksi supaya tabel dimuat ulang.
+ * Klik crumb leluhur = naik level (endpoint changeWilayah panel framework, tidak memeriksa lock).
+ * Perubahan konteks dideteksi dari DOM topbar (panel menulis ulang #topbarWilayah / #topbarUnitKerja)
+ * + penutupan offcanvas + event `gov2ctx` (mode supervisor).
  */
 module.exports = {
     name: 'sdi-konteks',
     props: {
-        showInstansi: { type: Boolean, default: true },
         // pancarkan lastLevel saat dimuat (perilaku widget.vue lama)
         autoEmit: { type: Boolean, default: true },
         konteksUrl: { type: String, default: '/sdi/index/konteks' }
     },
     data() {
         return {
-            ctx: { wilayah: null, wilayah_parent: null, wilayah_kab: null, instansi: null, locked: true, role: '' },
+            ctx: { wilayah: null, wilayah_parent: null, wilayah_path: [], wilayah_kab: null, instansi: null, locked: true, role: '' },
             loaded: false,
-            // pemilih inline (role terkunci)
-            kecList: [], kelList: [], pickKec: '', pickKel: '', pickLoading: false,
+            busy: false,
+            // pemilih turun level (role terkunci)
+            children: [], childParent: 0, childLoading: false, filter: '',
             sidepanelUrl: '/gov2wilayah/sidepanel',
             lastKey: null,
             observer: null,
@@ -93,10 +76,38 @@ module.exports = {
             ctxHandler: null
         }
     },
+    computed: {
+        path() {
+            var p = Array.isArray(this.ctx.wilayah_path) ? this.ctx.wilayah_path : [];
+            if (!p.length && this.ctx.wilayah) { p = [this.ctx.wilayah]; }
+            return p;
+        },
+        last() {
+            return this.path.length ? this.path[this.path.length - 1] : null;
+        },
+        canDrill() {
+            var l = this.last;
+            return !!(this.ctx.locked && l && (l.level_label === 'kabupaten' || l.level_label === 'kecamatan'));
+        },
+        nextLevelName() {
+            return (this.last && this.last.level_label === 'kecamatan') ? 'desa/kelurahan' : 'kecamatan';
+        },
+        filteredChildren() {
+            var q = String(this.filter || '').trim().toLowerCase();
+            if (!q) { return this.children; }
+            return this.children.filter(function (c) { return String(c.nama || '').toLowerCase().indexOf(q) !== -1; });
+        }
+    },
     methods: {
+        levelPrefix(w) {
+            var map = { provinsi: 'Prov.', kabupaten: 'Kab.', kecamatan: 'Kec.', kelurahan: 'Desa/Kel.' };
+            var l = String((w && w.level_label) || '').toLowerCase();
+            return map[l] || (l ? l.charAt(0).toUpperCase() + l.slice(1) : '');
+        },
         levelName(w) {
-            var l = (w && w.level_label ? String(w.level_label) : '').toUpperCase();
-            return l === 'KELURAHAN' ? 'KEL/DESA' : l;
+            var map = { provinsi: 'Provinsi', kabupaten: 'Kabupaten', kecamatan: 'Kecamatan', kelurahan: 'Desa/Kelurahan' };
+            var l = String((w && w.level_label) || '').toLowerCase();
+            return map[l] || l;
         },
         ctxKey(c) {
             return (c.wilayah ? c.wilayah.id : 0) + '|' + (c.instansi ? c.instansi.id : 0);
@@ -108,7 +119,6 @@ module.exports = {
                     if (!d || typeof d !== 'object' || d.class) { return; }
                     this.ctx = d;
                     this.loaded = true;
-                    this.syncPicker();
                     var key = this.ctxKey(d);
                     var changed = (this.lastKey !== null && key !== this.lastKey);
                     if (this.lastKey === null || changed) {
@@ -131,45 +141,32 @@ module.exports = {
             eventBus.$emit('lastLevel', payload);
             eventBus.$emit('sdiKonteks', this.ctx);
         },
-        // ---- pemilih inline (role terkunci) ----
-        listWilayah(parentId) {
-            return axios.get(this.sidepanelUrl + '/listWilayah/1/' + parentId)
-                .then(resp => Array.isArray(resp.data) ? resp.data : []);
+        // ---- navigasi ----
+        goTo(w) {
+            if (!w || (this.last && String(w.id) === String(this.last.id))) { return; }
+            this.changeWilayah(w);
         },
-        syncPicker() {
-            if (!this.ctx.locked || !this.ctx.wilayah_kab) { return; }
-            var w = this.ctx.wilayah, p = this.ctx.wilayah_parent, kab = this.ctx.wilayah_kab;
-            var kecId = '', kelId = '';
-            if (w && w.level_label === 'kecamatan') { kecId = w.id; }
-            else if (w && w.level_label === 'kelurahan') { kelId = w.id; kecId = p ? p.id : ''; }
+        loadChildren() {
+            var l = this.last;
+            if (!l) { return; }
+            this.filter = '';
+            if (String(this.childParent) === String(l.id) && this.children.length) { return; }
             var self = this;
-            var after = function () {
-                self.pickKec = kecId ? String(kecId) : '';
-                if (kecId) {
-                    self.listWilayah(kecId).then(function (rows) { self.kelList = rows; self.pickKel = kelId ? String(kelId) : ''; });
-                } else { self.kelList = []; self.pickKel = ''; }
-            };
-            if (this.kecList.length === 0) { this.listWilayah(kab.id).then(function (rows) { self.kecList = rows; after(); }); }
-            else { after(); }
+            this.childLoading = true;
+            this.children = [];
+            axios.get(this.sidepanelUrl + '/listWilayah/1/' + l.id)
+                .then(function (resp) {
+                    self.children = Array.isArray(resp.data) ? resp.data : [];
+                    self.childParent = l.id;
+                    self.childLoading = false;
+                })
+                .catch(function (e) {
+                    self.childLoading = false;
+                    if (e.response && sdiErr(e)) { eventBus.$emit('openNotif', sdiErr(e)); }
+                });
         },
-        onPickKec() {
-            var self = this;
-            this.pickKel = ''; this.kelList = [];
-            if (!this.pickKec) { return this.resetToKab(); }
-            var kec = this.kecList.find(function (k) { return String(k.id) === String(self.pickKec); });
-            if (!kec) { return; }
-            this.pickLoading = true;
-            this.listWilayah(kec.id).then(function (rows) { self.kelList = rows; });
-            this.changeWilayah(kec);
-        },
-        onPickKel() {
-            var self = this;
-            if (!this.pickKel) {
-                var kec = this.kecList.find(function (k) { return String(k.id) === String(self.pickKec); });
-                return kec ? this.changeWilayah(kec) : null;
-            }
-            var kel = this.kelList.find(function (d) { return String(d.id) === String(self.pickKel); });
-            if (kel) { this.pickLoading = true; this.changeWilayah(kel); }
+        pick(row) {
+            if (row) { this.changeWilayah(row); }
         },
         changeWilayah(row) {
             var self = this;
@@ -177,16 +174,18 @@ module.exports = {
                 + '?nama=' + encodeURIComponent(row.nama)
                 + '&level=' + encodeURIComponent(row.level_label || '')
                 + '&parent_id=' + (row.parent_id || 0);
+            this.busy = true;
             axios.get(url)
-                .then(function () { self.setTopbarWilayah(row.nama); self.pickLoading = false; self.load(); })
-                .catch(function (e) { self.pickLoading = false; if (e.response && sdiErr(e)) { eventBus.$emit('openNotif', sdiErr(e)); } });
-        },
-        resetToKab() {
-            var self = this;
-            this.pickLoading = true;
-            axios.get(this.sidepanelUrl + '/resetWilayah')
-                .then(function () { self.setTopbarWilayah(''); self.pickLoading = false; self.load(); })
-                .catch(function () { self.pickLoading = false; });
+                .then(function () {
+                    self.busy = false;
+                    // menulis topbar memicu MutationObserver → scheduleReload (debounce), jadi cukup satu muat ulang
+                    self.setTopbarWilayah(row.nama);
+                    self.scheduleReload();
+                })
+                .catch(function (e) {
+                    self.busy = false;
+                    if (e.response && sdiErr(e)) { eventBus.$emit('openNotif', sdiErr(e)); }
+                });
         },
         // cermin updateTopbar() di apps/gov2wilayah/vue/wilayah.vue (panel sendiri sinkron saat dibuka)
         setTopbarWilayah(nama) {
@@ -200,13 +199,6 @@ module.exports = {
             var div = document.createElement('div');
             div.appendChild(document.createTextNode(String(str)));
             return div.innerHTML;
-        },
-        openPanel(view) {
-            if (typeof window.openSidePanel === 'function') {
-                window.openSidePanel(view);
-            } else {
-                eventBus.$emit('openNotif', { class: 'warning', callback: 'infoSnackbar', notification: 'Panel ' + view + ' tidak tersedia di layout ini' });
-            }
         },
         scheduleReload() {
             clearTimeout(this.timer);
@@ -245,5 +237,6 @@ module.exports = {
 </script>
 
 <style>
-.sdi-konteks .btn { white-space: nowrap; }
+/* gaya bersama .sdi-crumbs ada di css/sdi.css (dipakai juga ren-breadcrumb.vue) */
+.sdi-konteks .dropdown-toggle::after { font-size: 0.8em; vertical-align: 0.1em; }
 </style>
