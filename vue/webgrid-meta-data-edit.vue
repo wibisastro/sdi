@@ -220,7 +220,7 @@
                           return '#' + valueFromA;
                         });
 
-                        newValue = replacedFormula.replace("=", '');
+                        const newValue = replacedFormula.replace("=", '');
                         this.setDataAtCell(row, 3, newValue);
                       }else{
                         if(angka){

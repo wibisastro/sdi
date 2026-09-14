@@ -953,6 +953,7 @@
                 this.tags=Array.from(Object.keys(data), k=>data[k]);
             },
             getTags: function (tagUrl) {
+                let url; // strict mode loader: tanpa deklarasi -> ReferenceError, daftar tag induk tak pernah terisi
                 if (this.childComponent['parent_id']) {
                     url=tagUrl+'/table/1/'+this.childComponent['parent_id'];
                 } else {
@@ -1058,6 +1059,7 @@
                         'Cache-Control' : 'no-cache'
                     }
                 };
+                let url; // strict mode loader: tanpa deklarasi -> ReferenceError, chip tagged tak pernah dimuat
                 if (otherTag) {
                     url=otherTag+'/getTags/'+this.parent;
                 } else {

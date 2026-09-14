@@ -77,7 +77,7 @@
                     if (!categories.includes(row.tahun)) {
                         categories.push(row.tahun);
                     }
-                    seriesDataIndex = categories.indexOf(row.tahun);
+                    const seriesDataIndex = categories.indexOf(row.tahun); // strict mode loader: wajib deklarasi
 
                     const serie =  {
                         name: row.opd.trim(),
