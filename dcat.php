@@ -92,7 +92,7 @@ class dcat extends \Gov2lib\api {
     /** data.json — dcat:Catalog seluruh data Terbuka. */
     function catalog () {
         global $self;
-        $this->emitJson($self->katalog());
+        $this->emitJson($self->katalog(), 200, 3600, false); // kompak: 4.473 dataset, pretty-print = +50% ukuran
     }
 
     function datajson () {
@@ -190,25 +190,38 @@ class dcat extends \Gov2lib\api {
             $xlsx->writeSheetRow('Metadata', [$k, (string) $v]);
         }
 
+        // Tulis ke berkas sementara di dalam output buffer yang dibuang: XLSXWriter framework (core/lib/XLSXWriter.php:771)
+        // memicu Deprecated htmlspecialchars(null) di PHP 8.4 dan pada stage dev (display_errors) teksnya ikut ke stream
+        // sebelum tanda tangan PK -> berkas rusak (juga menimpa xlsAll legacy). Framework pull-only, jadi ditangani di sini.
+        $tmp = tempnam(sys_get_temp_dir(), 'dcat_xlsx_');
+        ob_start();
+        $xlsx->writeToFile($tmp);
+        ob_end_clean();
+
         $this->bersihkanBuffer();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment; filename="' . $this->namaBerkas($id, $d['title'], 'xlsx') . '"');
+        header('Content-Length: ' . (string) filesize($tmp));
         header('Access-Control-Allow-Origin: *');
         header('Cache-Control: public, max-age=3600');
-        $xlsx->writeToStdOut();
+        readfile($tmp);
+        @unlink($tmp);
         exit;
     }
 
     // ------------------------------------------------------------------ util
 
     /** Keluarkan JSON mentah lalu berhenti — melewati pembungkus halaman/JSON framework (pola xlsAll legacy). */
-    private function emitJson(array $data, int $status = 200, int $maxAge = 3600): void {
+    private function emitJson(array $data, int $status = 200, int $maxAge = 3600, bool $pretty = true): void {
+        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | ($pretty ? JSON_PRETTY_PRINT : 0);
+        $body = json_encode($data, $flags);
         $this->bersihkanBuffer();
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
+        header('Content-Length: ' . (string) strlen($body));
         header('Access-Control-Allow-Origin: *');
         header('Cache-Control: ' . ($status === 200 ? "public, max-age={$maxAge}" : 'no-store'));
-        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        echo $body;
         exit;
     }
 
