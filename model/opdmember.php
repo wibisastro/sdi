@@ -62,7 +62,7 @@ class opdmember extends \Gov2lib\crudHandler
     function browse ($id, $scrolls) {
         global $uri, $self;
 
-        $scrolled=$this->scroll($scrolls);
+        $scrolled=$this->scroll((int)($scrolls ?? 1));
 
         $role = $self->ses->val['userRole'];
         $label = 'eselon1';

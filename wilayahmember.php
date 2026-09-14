@@ -64,7 +64,7 @@ class wilayahmember extends \Gov2lib\api
     {
         global $self, $doc;
         $_id = $self->setRememberId($vars['id']);
-        $data = $self->browse($_id, $vars['scrolls']);
+        $data = $self->browse($_id, $vars['scroll']);
         if (sizeof($data) == 0) {
             $data = array("data" => "empty", "level" => "1");
         }

@@ -64,7 +64,7 @@ class datamember extends \Gov2lib\crudHandler
     function browse ($id, $scrolls) {
         global $uri, $self;
 
-        $scrolled=$this->scroll($scrolls);
+        $scrolled=$this->scroll((int)($scrolls ?? 1));
 
         try {
             $where = '';
@@ -184,7 +184,7 @@ class datamember extends \Gov2lib\crudHandler
             $where = "WHERE role = 'member' AND account_id IN ('$strList')";
         }
 
-        $scrolled=$this->scroll($scrolls);
+        $scrolled=$this->scroll((int)($scrolls ?? 1));
 
         try {
             $_query ="SELECT * FROM {$this->tbl->target} {$where}";

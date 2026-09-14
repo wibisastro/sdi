@@ -63,7 +63,7 @@ class wilayahmember extends \Gov2lib\crudHandler
         global $uri, $config;
 
         $kabId = trim($config->domain->attr['id']);
-        $scrolled=$this->scroll($scrolls);
+        $scrolled=$this->scroll((int)($scrolls ?? 1));
         $label = 'kecamatan';
 
         if ($id > 0) {
