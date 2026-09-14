@@ -78,6 +78,15 @@ class index extends \Gov2lib\crudHandler {
 
     function dependencies () {
         global $self;
+        // Dipanggil konstruktor halaman core lintas-app (Gov2lib\role/options/
+        // privilege/login) lewat take('sdi','index','dependencies'). Daftarkan
+        // sidebar standar yang sama dengan semua halaman SDI supaya /sdi/role/{role}
+        // (panel Pengaturan > Role) dan /sdi/options/* tidak jatuh ke menu-custom
+        // (markup/font BS3 berbeda, breadcrumb 404). setAutoNav() framework
+        // (7e12686) menghormati sidebar yang sudah terdaftar.
+        if (isset($self->gov2nav)) {
+            $self->gov2nav->setDefaultNav('menu_all.xml');
+        }
     }
 
     function memberRead($account_id) {
