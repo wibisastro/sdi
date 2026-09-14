@@ -65,6 +65,7 @@
                 id: this.value,
                 isActive: false,
                 loading: false,
+                loaded: false,
                 gridData: [],
                 form: new Form(),
                 search: '',
@@ -114,15 +115,19 @@
                 this.search = '';
                 this.isActive=false;
             },
+            hasTags: function () {
+                return Array.isArray(this.tags) && this.tags.some(row => row && typeof row === 'object');
+            },
             getData: function () {
-                if (Array.isArray(this.tags) && this.tags.some(row => row && typeof row === 'object')) {
+                if (this.hasTags()) {
                     this.loadData(this.tags);
                     return;
                 }
+                if (this.loading || this.loaded) { return; }
                 var url = this.getUrl + (this.isTable2 ? '/table2/1/-1' : '/table/1/-1');
                 this.loading = true;
                 axios.get(url)
-                    .then(response => this.loadData(response.data))
+                    .then(response => { this.loadData(response.data); this.loaded = true; })
                     .catch(error =>  eventBus.$emit('openNotif',sdiErr(error)))
                     .finally(() => { this.loading = false; });
             },
@@ -176,18 +181,25 @@
             eventBus.$on('unSetTag'+this.source_id, this.unSetTag);
         },
         mounted: function() {
-            // `show.bs.dropdown` dipancarkan Bootstrap 5 pada tombol toggle dan menggelembung ke root .dropdown
+            // Opsi utama diisi watcher `tags` (daftar induk). Fallback fetch dipicu beberapa jalur sekaligus:
+            // `show.bs.dropdown` (Bootstrap 5, menggelembung dari tombol toggle), mouseenter, dan click.
             this._onShow = () => { this.getData(); };
             if (this.$el && this.$el.addEventListener) {
-                this.$el.addEventListener('show.bs.dropdown', this._onShow);
+                ['show.bs.dropdown', 'mouseenter', 'click'].forEach(ev => this.$el.addEventListener(ev, this._onShow));
             }
         },
         beforeUnmount: function() {
             if (this._onShow && this.$el && this.$el.removeEventListener) {
-                this.$el.removeEventListener('show.bs.dropdown', this._onShow);
+                ['show.bs.dropdown', 'mouseenter', 'click'].forEach(ev => this.$el.removeEventListener(ev, this._onShow));
             }
         },
         watch: {
+            tags: {
+                immediate: true,
+                handler: function () {
+                    if (this.hasTags()) { this.loadData(this.tags); this.loaded = true; }
+                }
+            },
             value: function(){
                 this.id = this.value;
             },

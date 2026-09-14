@@ -1059,18 +1059,26 @@
                         'Cache-Control' : 'no-cache'
                     }
                 };
-                let url; // strict mode loader: tanpa deklarasi -> ReferenceError, chip tagged tak pernah dimuat
+                let url;
+                // Parent efektif: di level teratas this.parent = 0/-1 dan server meresolusi -1 lewat
+                // {source}_id di sesi (kosong pada sesi baru -> wilayah_parent=0 -> chip kecamatan tak pernah tampil,
+                // padahal tabelnya jatuh ke id kabupaten). Baris tabel sudah membawa parent_id -> pakai itu.
+                let pid = this.parent;
+                if (!(parseInt(pid) > 0) && this.gridData && this.gridData[0] && this.gridData[0].parent_id !== undefined) {
+                    pid = this.gridData[0].parent_id;
+                }
                 if (otherTag) {
-                    url=otherTag+'/getTags/'+this.parent;
+                    url=otherTag+'/getTags/'+pid;
                 } else {
-                    url=this.tagUrl+'/getTags/'+this.parent;
+                    url=this.tagUrl+'/getTags/'+pid;
                 }
                 axios.get(url,config)
                     .then(response => this.loadTaggedData(response.data,otherTag))
                     .catch(error => this.onGetDataFail(sdiErr(error)));
             },
             loadTaggedData: function(data,otherTag) {
-                var _tags=Array.from(Object.keys(data), k=>data[k]);
+                // {"data":"empty"} (bukan array) -> [] , bukan ['empty','1']
+                var _tags=Array.isArray(data) ? data : [];
                 var _tagUrl=this.tagUrl;
 
                 if (otherTag) {
