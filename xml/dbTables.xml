@@ -47,6 +47,8 @@
     <table name="history_dataset">history_dataset</table>
     <table name="history_daftar_data">history_daftar_data</table>
     <table name="history_ewalidata">history_ewalidata</table>
+    <!-- log perubahan metadata daftar_data + pulihkan versi (lib/HistoryMetadataTrait, sql/history_metadata.sql) -->
+    <table name="history_metadata">history_metadata</table>
 
     <table name="view_status">view_status</table>
     <table name="view_dataset">view_dataset</table>

@@ -183,6 +183,7 @@
                                 <b-dropdown-item v-if="showEdit" href="#" @click="edit(entry['id'])" :disabled="!permission.canEdit"><i class="fa fa-edit" ></i> Ubah</b-dropdown-item>
                                 <b-dropdown-item href="#" @click="del(entry['id'])" v-if="entry['children'] == 0 || !entry['children']" :disabled="!permission.canDelete"><i class="fa fa-trash"></i> Del</b-dropdown-item>
                                 <b-dropdown-item href="#" @click="hasChildren(entry['children'])" v-if="entry['children'] > 0" :disabled="!permission.canDelete"><i class="fa fa-trash"></i> Hapus</b-dropdown-item>
+                                <b-dropdown-item href="#" @click="setHistoryMetadata(entry)" v-if="isHistoryMetadata"><i class="fa fa-history"></i> History</b-dropdown-item>
                                 
                                 <b-dropdown-item href="#" @click="setSpasial(entry, 'kombinasi')" v-if="isSpasial && entry['jenis'] == 'Spasial' && entry['jenis_spasial'] == 'kombinasi'"><i class="fa fa-map"></i> Kombinasi</b-dropdown-item>
                                 <b-dropdown-item href="#" @click="setSpasial(entry, 'lingkaran')" v-if="isSpasial && entry['jenis'] == 'Spasial' && entry['jenis_spasial'] == 'lingkaran'"><i class="fa fa-map"></i> Lingkaran</b-dropdown-item>
@@ -596,6 +597,11 @@
                 }
             },
             isHistoryTelaah: {
+              type: Boolean,
+              default: false
+            },
+            // item "History" di toolbox baris -> modal vue/history-metadata.vue (log perubahan metadata + pulihkan)
+            isHistoryMetadata: {
               type: Boolean,
               default: false
             },
@@ -1167,6 +1173,9 @@
             },
             setHistory: function(row){
                 eventBus.$emit('set-history', row);
+            },
+            setHistoryMetadata: function(row){
+                eventBus.$emit('set-history-metadata', row);
             },
             hitungRekapKabupaten: function(){
                 eventBus.$emit('set-hitung-rekap-kabupaten');

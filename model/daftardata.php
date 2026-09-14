@@ -3,9 +3,12 @@
 namespace App\sdi\model;
 
 use DB;
+use App\sdi\lib\HistoryMetadataTrait;
 
 class daftardata extends \Gov2lib\crudHandler
 {
+    use HistoryMetadataTrait;
+
     function __construct ()
     {
         global $config, $doc;
@@ -34,6 +37,7 @@ class daftardata extends \Gov2lib\crudHandler
         $this->tbl->wilayah=$this->tbl->wilayah;
         $this->tbl->standar_data=$this->tbl->standar_data;
         $this->tbl->history_daftar_data=$this->tbl->history_daftar_data;
+        $this->tbl->history_metadata=$this->tbl->history_metadata;
     }
 
     function loadTable (): void
@@ -337,7 +341,9 @@ class daftardata extends \Gov2lib\crudHandler
                             'modify_at' => new \DateTime(),
                             'periode_tahun' => $activeYear
                         ];
+                        $sebelum = $this->snapshotDaftarData((int) $exists['id']);
                         \DB::update($this->tbl->table, $data, 'id=%i', $exists['id']);
+                        $this->catatHistoryMetadata((int) $exists['id'], 'webgrid', $sebelum, $this->snapshotDaftarData((int) $exists['id']));
                     } else {
                         $data = [
                             'nama' => $nama,
@@ -346,6 +352,8 @@ class daftardata extends \Gov2lib\crudHandler
                             'periode_tahun' => $activeYear
                         ];
                         \DB::insert($this->tbl->table, $data);
+                        $baruId = (int) \DB::insertId();
+                        $this->catatHistoryMetadata($baruId, 'tambah', null, $this->snapshotDaftarData($baruId));
                     }
                 }
             }

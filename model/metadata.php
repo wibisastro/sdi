@@ -3,9 +3,12 @@
 namespace App\sdi\model;
 
 use DB;
+use App\sdi\lib\HistoryMetadataTrait;
 
 class metadata extends \Gov2lib\crudHandler
 {
+    use HistoryMetadataTrait;
+
     function __construct ()
     {
         global $config, $doc;
@@ -34,6 +37,7 @@ class metadata extends \Gov2lib\crudHandler
         $this->tbl->wilayah=$this->tbl->wilayah;
         $this->tbl->standar_data=$this->tbl->standar_data;
         $this->tbl->history_daftar_data=$this->tbl->history_daftar_data;
+        $this->tbl->history_metadata=$this->tbl->history_metadata;
     }
 
     function loadTable (): void
@@ -365,9 +369,13 @@ class metadata extends \Gov2lib\crudHandler
 
                 if($nama){
                     if ($exists) {
+                        $sebelum = $this->snapshotDaftarData((int) $exists['id']);
                         \DB::update($this->tbl->table, $data, 'id=%i', $exists['id']);
+                        $this->catatHistoryMetadata((int) $exists['id'], 'webgrid', $sebelum, $this->snapshotDaftarData((int) $exists['id']));
                     } else {
                         \DB::insert($this->tbl->table, $data);
+                        $baruId = (int) \DB::insertId();
+                        $this->catatHistoryMetadata($baruId, 'tambah', null, $this->snapshotDaftarData($baruId));
                     }
                 }
             }

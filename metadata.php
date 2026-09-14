@@ -2,8 +2,10 @@
 
 use App\sdi\model\index as ModelIndex;
 use App\sdi\lib\Array2XML;
+use App\sdi\lib\HistoryMetadataEndpoints;
 
 class metadata extends \Gov2lib\api {
+    use HistoryMetadataEndpoints; // cmd getHistory / pulihkanHistory (vue/history-metadata.vue)
 
     function __construct() {
         global $self;
@@ -119,6 +121,10 @@ class metadata extends \Gov2lib\api {
         // print_r($data);exit;
 
         $response=$self->postAdd($data);
+        // postAdd sukses -> class is-primary + id baru (crudHandler); catat versi awal ke history_metadata
+        if (($response['class'] ?? '') === 'is-primary' && !empty($response['id'])) {
+            $self->catatHistoryMetadata((int) $response['id'], 'tambah', null, $self->snapshotDaftarData((int) $response['id']));
+        }
         return $response;
     }
 
@@ -163,7 +169,12 @@ class metadata extends \Gov2lib\api {
             'modify_at' => new \DateTime(),
         );
 
+        $sebelum = $self->snapshotDaftarData((int) $_POST['id']);
         $response=$self->postUpdate($data);
+        // postUpdate sukses -> class is-info (crudHandler); catat perubahan (termasuk nomenklatur) ke history_metadata
+        if (($response['class'] ?? '') === 'is-info') {
+            $self->catatHistoryMetadata((int) $_POST['id'], 'ubah', $sebelum, $self->snapshotDaftarData((int) $_POST['id']));
+        }
         return $response;
     }
 
