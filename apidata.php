@@ -1,6 +1,7 @@
 <?php namespace App\sdi;
 
-class api extends \Gov2lib\api {
+// Controller /sdi/api/... — nama kelas `apidata` (bukan `api`), lihat model/apidata.php.
+class apidata extends \Gov2lib\api {
 
     function __construct() {
         global $self;

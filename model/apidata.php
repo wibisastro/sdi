@@ -4,7 +4,13 @@ namespace App\sdi\model;
 
 use DB;
 
-class api extends \Gov2lib\crudHandler
+/**
+ * Endpoint JSON referensi (URI tetap /sdi/api/...). Dulu bernama `api`;
+ * diganti karena `api` adalah properti bertipe `dsnSource::$api` (?array):
+ * `Gov2lib\role` memuat semua model app ke objek sesi via takeAll(), dan
+ * assignment objek ke properti itu = TypeError 500 di /sdi/role/{role}.
+ */
+class apidata extends \Gov2lib\crudHandler
 {
     function __construct ()
     {
