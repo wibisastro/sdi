@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Konfigurasi katalog DCAT-US 1.1 (menu Penyebarluasan > DCAT, endpoint GET /sdi/dcat/catalog = data.json).
+  Nilai di sini = tingkat katalog sekaligus FALLBACK bila field per-dataset di daftar_data kosong
+  (lisensi, kontak_nama, kontak_email). Rancangan & keputusan: rencana/sdi-dcat.md (repo sdi).
+  contact_email sengaja kosong: isi alamat resmi walidata (keputusan Sekretariat SDI) — tanpa itu
+  contactPoint diterbitkan tanpa hasEmail.
+-->
+<dcat>
+    <title>Katalog Data Terbuka Satu Data Kabupaten Sumenep</title>
+    <description>Katalog dataset bersifat terbuka Satu Data Indonesia (SDI) Kabupaten Sumenep dalam format DCAT-US 1.1 (data.json) untuk integrasi dengan Portal Satu Data Provinsi Jawa Timur. Satu dataset = satu indikator/daftar data; distribusi = nilai per wilayah (kabupaten, kecamatan, desa/kelurahan) per tahun dalam CSV, XLSX, dan JSON.</description>
+    <publisher>Pemerintah Kabupaten Sumenep</publisher>
+    <contact_fn>Dinas Komunikasi dan Informatika Kabupaten Sumenep</contact_fn>
+    <contact_email></contact_email>
+    <license>CC-BY-4.0</license>
+    <spatial>Kabupaten Sumenep, Provinsi Jawa Timur, Indonesia</spatial>
+    <spatial_code>3529</spatial_code>
+    <language>id</language>
+</dcat>

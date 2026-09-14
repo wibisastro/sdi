@@ -115,6 +115,7 @@ class metadata extends \Gov2lib\crudHandler
 
         $q = "SELECT parent.id, parent.referensi_id, parent.kodeindikator, parent.nama, parent.jenis, parent.jenis_spasial,
                 parent.cara_hitung, parent.formula, parent.type,
+                parent.deskripsi, parent.kata_kunci, parent.lisensi,
                 parent.urusan as urusan_lama, urusan.nama as urusan,
                 kl.nama as opd, satuan.nama as satuan
                 FROM {$this->tbl->table} parent
@@ -339,6 +340,10 @@ class metadata extends \Gov2lib\crudHandler
                         'jenis' => trim($row[0]),
                         'nama' => $nama,
                         'cara_hitung' => trim($row[4]),
+                        // kolom H-J webgrid: metadata DCAT (kosong -> NULL)
+                        'deskripsi' => trim((string) ($row[7] ?? '')) ?: null,
+                        'kata_kunci' => trim((string) ($row[8] ?? '')) ?: null,
+                        'lisensi' => trim((string) ($row[9] ?? '')) ?: null,
 
                         'sifat_data_id' => $this->getKlasifikasiByName('Terbuka')['id'],
                         'type' => 'angka',
@@ -360,6 +365,10 @@ class metadata extends \Gov2lib\crudHandler
                         'formula' => trim($row[3]),
                         'type' => trim($row[4]),
                         'cara_hitung' => trim($row[5]),
+                        // kolom H-J webgrid: metadata DCAT (kosong -> NULL)
+                        'deskripsi' => trim((string) ($row[7] ?? '')) ?: null,
+                        'kata_kunci' => trim((string) ($row[8] ?? '')) ?: null,
+                        'lisensi' => trim((string) ($row[9] ?? '')) ?: null,
                         'modify_by' => $account_id,
                         'modify_at' => new \DateTime(),
                     ];
@@ -403,6 +412,7 @@ class metadata extends \Gov2lib\crudHandler
         try {
             $_query ="SELECT parent.kodeindikator as kode_indikator, parent.jadwal_rilis, parent.periode, parent.referensi_id,
                         parent.type, parent.formula, parent.cara_hitung,
+                        parent.deskripsi, parent.kata_kunci, parent.lisensi, parent.kontak_nama, parent.kontak_email, parent.tanggal_terbit,
                         parent.jenis, parent.jenis_spasial, urusan.nama as urusan, satuan.rekap,
                         kd.sifat, pertumbuhan.nama as pertumbuhan, sd.definisi,
                         member_create.fullname as user_buat,
@@ -683,6 +693,7 @@ class metadata extends \Gov2lib\crudHandler
             $_query ="SELECT parent.id,parent.referensi_id, parent.nama, kl.nama as opd,
                         parent.jadwal_rilis, parent.periode, parent.referensi_id,
                         parent.type, parent.formula, parent.cara_hitung,
+                        parent.deskripsi, parent.kata_kunci, parent.lisensi, parent.kontak_nama, parent.kontak_email, parent.tanggal_terbit,
                         parent.jenis, parent.jenis_spasial, urusan.nama as urusan, satuan.rekap, satuan.nama as satuan,
                         kd.sifat, pertumbuhan.nama as pertumbuhan, sd.definisi,
                         member_create.fullname as user_buat,

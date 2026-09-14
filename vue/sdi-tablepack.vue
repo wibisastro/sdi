@@ -4,7 +4,8 @@
         v-if="isFilterSearch"
         :post-url="postUrl"
         :get-url="getUrl"
-        :instance="instance">
+        :instance="instance"
+        :options-url="filterOptionsUrl">
     </filter-search>
     <b-overlay :show="loadingPage">
     <div class="main-box" v-if="isActive">
@@ -71,7 +72,7 @@
                                 {{ $options.filters.capitalize(childComponent['instance']) }}
                             </span>
                             </th>
-                            <th v-if="isSetactive || showPrintButton || showXlsButton || showSignedDownload"> Aksi </th>
+                            <th v-if="isSetactive || showPrintButton || showXlsButton || showSignedDownload || rowLinks.length"> Aksi </th>
                             <th v-if="approval">Approval</th>
                             <th v-if="isProdusenData"></th>
                             <th v-if="isDashboard"></th>
@@ -217,7 +218,18 @@
                                          :parent_id="parent" :tag-limit="tagLimit"></gov2checkbox>
                         </td>
 
-                      <td v-if="showPrintButton || showXlsButton || showSignedDownload" class="text-center p-0">
+                      <td v-if="showPrintButton || showXlsButton || showSignedDownload || rowLinks.length" class="text-center p-0">
+                        <!-- row-links: tautan langsung per baris; <li><a> bukan b-dropdown-item karena bv.js mem-prevent klik (btn-download.vue) -->
+                        <b-dropdown size="sm" class="m-2" variant="primary" v-if="rowLinks.length" :data-test="`button-links-${entry.id}`">
+                            <template #button-content>
+                                <i class="fa fa-link"></i>
+                            </template>
+                            <template v-for="(lnk, li) in rowLinks" :key="li">
+                                <li><a class="dropdown-item" :target="lnk.target || '_blank'" :href="`${getUrl}/${lnk.cmd}/${entry.id}`">
+                                    <i class="fa" :class="lnk.icon || 'fa-external-link'"></i>&nbsp;{{ lnk.caption }}
+                                </a></li>
+                            </template>
+                        </b-dropdown>
                         <template v-if="print && Array.isArray(print) && print.length > 0">
                           
                                 <b-dropdown size="sm" class="m-2" variant="primary" v-if="print.length > 1">
@@ -373,7 +385,7 @@
                                   {{ $options.filters.capitalize(childComponent['instance']) }}
                               </span>
                           </th>
-                          <th v-if="isSetactive || showPrintButton || showXlsButton || showSignedDownload">Aksi</th>
+                          <th v-if="isSetactive || showPrintButton || showXlsButton || showSignedDownload || rowLinks.length">Aksi</th>
                           <th rowspan="2" v-if="approval">Approval</th>
                           <th v-if="isProdusenData"></th>
                         <th v-if="isDashboard"></th>
@@ -565,6 +577,13 @@
                 return []
               }
             },
+            // tautan per baris (menu DCAT): [{cmd, caption, icon?, target?}] -> {getUrl}/{cmd}/{entry.id}; kosong = tidak dirender
+            rowLinks: {
+              type: Array,
+              default: function () {
+                return []
+              }
+            },
             defaultCheckbox: {
                 type: Boolean,
                 default: false
@@ -635,6 +654,11 @@
             isFilterSearch: {
                 type: Boolean,
                 default: false
+            },
+            // endpoint opsi filter-search (referensi+urusan) untuk halaman publik; kosong = GET bawaan filter-search
+            filterOptionsUrl: {
+                type: String,
+                default: ''
             },
             isHitungRekap: false,
             isHitungRekapKec: false,

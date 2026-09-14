@@ -1901,4 +1901,25 @@
 		<uri>/sdi/webgrid_statistik</uri>
 		<handler>sdi\model\webgrid_statistik</handler>
 	</route>
+	<!-- Penyebarluasan > DCAT: katalog DCAT-US 1.1 (data.json) + endpoint publik catalog/dataset/csv/xlsx/data -->
+	<route>
+		<method>GET</method>
+		<uri>/sdi/dcat</uri>
+		<handler>sdi\model\dcat</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/dcat/{cmd}[/{id}]</uri>
+		<handler>sdi\model\dcat</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/dcat/{cmd}/{scroll}/[{id}]</uri>
+		<handler>sdi\model\dcat</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/dcat</uri>
+		<handler>sdi\model\dcat</handler>
+	</route>
 </list>

@@ -317,6 +317,7 @@ class tertutup extends \Gov2lib\crudHandler
         try {
             $_query ="SELECT parent.jadwal_rilis, parent.periode, parent.referensi_id, opd.nama as opd,
                         parent.type, parent.formula, parent.cara_hitung, satuan.rekap,
+                        parent.deskripsi, parent.kata_kunci, parent.lisensi, parent.kontak_nama, parent.kontak_email, parent.tanggal_terbit,
                         parent.jenis, parent.urusan, kd.sifat, member.fullname as member,
                         pertumbuhan.nama as pertumbuhan,
                         parent.created_at as tanggal_buat

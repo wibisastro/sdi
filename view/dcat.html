@@ -1,0 +1,53 @@
+{# Penyebarluasan > DCAT — katalog data terbuka format DCAT-US 1.1 (data.json). Tabel = daftar_data bersifat Terbuka
+   (seperti menu Terbuka) dengan kolom bernama field DCAT; baris dibuka = rekaman DCAT lengkap (detail/{id});
+   tautan per baris (row-links) = landingPage, metadata JSON, distribusi CSV/XLSX/JSON.
+   Endpoint publik untuk pemanen Satu Data Prov. Jatim: /sdi/dcat/catalog. Rancangan: rencana/sdi-dcat.md (repo sdi).
+   get-url absolut supaya tetap benar di /sdi/dcat/index/{id} (landingPage). #}
+<dcat-dataset v-if="dcatId" :id="dcatId" get-url="/sdi/dcat"></dcat-dataset>
+
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="me-auto">
+                <div class="fw-semibold"><i class="fa fa-share-alt me-1"></i> Endpoint katalog DCAT-US 1.1 (<code>data.json</code>)</div>
+                <div class="small text-muted">
+                    Untuk pemanenan Portal Satu Data Provinsi Jawa Timur. Isi = seluruh daftar data bersifat <b>Terbuka</b>,
+                    dapat diakses tanpa login. Metadata per dataset diisi di menu Perencanaan &rsaquo; Metadata
+                    (deskripsi, kata kunci, lisensi, kontak, tanggal terbit).
+                </div>
+                <div class="input-group input-group-sm mt-2" style="max-width: 680px;">
+                    <input type="text" class="form-control font-monospace" :value="catalogUrl" readonly id="dcat-url">
+                    <button class="btn btn-outline-secondary" type="button" @click="salinUrl" title="Salin URL">
+                        <i class="fa fa-copy"></i> <span v-if="salinStatus">{{ salinStatus }}</span>
+                    </button>
+                    <a class="btn btn-outline-primary" :href="catalogUrl" target="_blank"><i class="fa fa-external-link"></i> Buka</a>
+                </div>
+            </div>
+            <div>
+                <b-button v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<sdi-tablepack
+    title="Katalog DCAT — Data Terbuka"
+    :is-active="true"
+    get-url="/sdi/dcat"
+    post-url="/sdi/dcat"
+    :columns="columns"
+    :custom-column-names="columnNames"
+    :filter-key="searchQuery"
+    :item-per-page="itemPerPage"
+    :drillup="false"
+    :interval="interval"
+    :recursive="false"
+    :is-bulk-approval="false"
+    :scroll-interval="scrollInterval"
+    :readonly="true"
+    :is-collapsible-row="true"
+    :is-search="false"
+    :is-filter-search="true"
+    filter-options-url="/sdi/dcat/filterOptions"
+    :row-links="rowLinks">
+</sdi-tablepack>

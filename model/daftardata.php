@@ -208,6 +208,7 @@ class daftardata extends \Gov2lib\crudHandler
         try {
             $_query ="SELECT parent.kodeindikator as kode_indikator, kl.nama as opd, parent.jadwal_rilis, parent.periode, parent.referensi_id,
                         parent.type, parent.formula, parent.cara_hitung,
+                        parent.deskripsi, parent.kata_kunci, parent.lisensi, parent.kontak_nama, parent.kontak_email, parent.tanggal_terbit,
                         parent.jenis, parent.jenis_spasial, urusan.nama as urusan, satuan.rekap, satuan.nama as satuan,
                         pertumbuhan.nama as pertumbuhan, kd.sifat, sd.definisi,
                         member_create.fullname as user_buat,

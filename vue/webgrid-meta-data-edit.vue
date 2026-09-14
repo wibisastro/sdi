@@ -90,6 +90,8 @@
         hiddenColumns: [0],
         proses: false,
         listOpd: [],
+        // kode lisensi DCAT — sinkron dengan lib/DcatVocab.php & json/metadata.json
+        listLisensi: ['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'ODbL-1.0'],
       }
     },
     watch: {
@@ -230,10 +232,10 @@
                     }
                 }
               },
-              colWidths: [50, 400, 50, 150, 100, 200, 150],
+              colWidths: [50, 400, 50, 150, 100, 200, 150, 250, 150, 120],
               nestedHeaders: [
-                ['A','B','C','D','E','F','G'],
-                ['ID','NAMA','ANGKA','FORMULA','TYPE','CARA HITUNG','OPD']
+                ['A','B','C','D','E','F','G','H','I','J'],
+                ['ID','NAMA','ANGKA','FORMULA','TYPE','CARA HITUNG','OPD','DESKRIPSI (DCAT)','KATA KUNCI','LISENSI']
               ],
               columns: [
                   {type: 'text', allowEmpty: false, readOnly: true},
@@ -243,6 +245,10 @@
                   {type: 'dropdown', validator: vm.validateTipe, source: vm.listTipe, allowEmpty: false},
                   {type: 'text', allowEmpty: false},
                   {type: 'dropdown', validator: vm.validateOpd, source: vm.listOpd, allowEmpty: false},
+                  // H-J: metadata DCAT (opsional)
+                  {type: 'text', allowEmpty: true},
+                  {type: 'text', allowEmpty: true},
+                  {type: 'dropdown', source: vm.listLisensi, allowEmpty: true},
               ],
               comments: true,
               licenseKey: 'non-commercial-and-evaluation', // for non-commercial use only

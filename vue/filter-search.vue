@@ -95,6 +95,12 @@
                 type: String,
                 default: ''
             },
+            // opsional: satu endpoint GET {referensi:[{id,text}], urusan:[{id,text}]} pengganti dua GET bawaan
+            // (/sdi/ref_referensi/table butuh role admin -> halaman publik seperti DCAT memakai endpoint sendiri)
+            optionsUrl: {
+                type: String,
+                default: ''
+            },
         },
         data () {
             return {
@@ -183,6 +189,15 @@
                     })
                     .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
             },
+            loadOptions: function () {
+                axios.get(this.optionsUrl)
+                    .then(response => {
+                        var data = response.data || {};
+                        (data.referensi || []).forEach((row, i) => { this.optionsReferensi[i] = {id: row.id, text: row.text}; });
+                        (data.urusan || []).forEach((row, i) => { this.optionsUrusan[i] = {id: row.id, text: row.text}; });
+                    })
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)))
+            },
             loadUrusan: function () {
                 axios.get('/sdi/metadata/getUrusanKategori')
                     .then(response => {
@@ -199,8 +214,12 @@
             }
         },
         created () {
-            this.loadReferensi();
-            this.loadUrusan();
+            if (this.optionsUrl) {
+                this.loadOptions();
+            } else {
+                this.loadReferensi();
+                this.loadUrusan();
+            }
         },
         mounted() {
         },

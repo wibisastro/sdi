@@ -115,6 +115,13 @@ class metadata extends \Gov2lib\api {
             'periode' => $_POST['periode'],
             'periode_tahun' => $self->opt->getActiveYear(),
             'jadwal_rilis' => $_POST['jadwal_rilis'],
+            // metadata DCAT (menu Penyebarluasan > DCAT; rencana/sdi-dcat.md) — kolom sql/dcat_metadata.sql
+            'deskripsi' => $_POST['deskripsi'] ?? null,
+            'kata_kunci' => $_POST['kata_kunci'] ?? null,
+            'lisensi' => ($_POST['lisensi'] ?? '') !== '' ? $_POST['lisensi'] : null,
+            'kontak_nama' => $_POST['kontak_nama'] ?? null,
+            'kontak_email' => $_POST['kontak_email'] ?? null,
+            'tanggal_terbit' => !empty($_POST['tanggal_terbit']) ? $_POST['tanggal_terbit'] : null,
             'created_by' => $account_id,
             'created_at' => new \DateTime(),
         );
@@ -165,6 +172,13 @@ class metadata extends \Gov2lib\api {
             'periode' => $_POST['periode'],
             'periode_tahun' => $self->opt->getActiveYear(),
             'jadwal_rilis' => $_POST['jadwal_rilis'],
+            // metadata DCAT (menu Penyebarluasan > DCAT; rencana/sdi-dcat.md) — kolom sql/dcat_metadata.sql
+            'deskripsi' => $_POST['deskripsi'] ?? null,
+            'kata_kunci' => $_POST['kata_kunci'] ?? null,
+            'lisensi' => ($_POST['lisensi'] ?? '') !== '' ? $_POST['lisensi'] : null,
+            'kontak_nama' => $_POST['kontak_nama'] ?? null,
+            'kontak_email' => $_POST['kontak_email'] ?? null,
+            'tanggal_terbit' => !empty($_POST['tanggal_terbit']) ? $_POST['tanggal_terbit'] : null,
             'modify_by' => $account_id,
             'modify_at' => new \DateTime(),
         );
@@ -283,7 +297,11 @@ class metadata extends \Gov2lib\api {
                 $formula,
                 $value['type'],
                 $value['cara_hitung'],
-                $value['opd']
+                $value['opd'],
+                // kolom H-J webgrid: metadata DCAT
+                $value['deskripsi'],
+                $value['kata_kunci'],
+                $value['lisensi']
             ];
         }
 

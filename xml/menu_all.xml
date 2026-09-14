@@ -172,6 +172,11 @@
 			<icon>fa fa-book</icon>
 		</menu>
 		<menu>
+			<caption>DCAT</caption>
+			<url>/sdi/dcat</url>
+			<icon>fa fa-share-alt</icon>
+		</menu>
+		<menu>
 			<caption>Terbatas</caption>
 			<url>/sdi/terbatas</url>
 			<icon>fa fa-book</icon>

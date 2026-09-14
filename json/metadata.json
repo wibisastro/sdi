@@ -100,6 +100,46 @@
     "error_message": "Cara Hitung wajib diisi",
     "type": "textarea"
 },{
+    "name": "deskripsi",
+    "value": "",
+    "label": "Deskripsi (DCAT description)",
+    "placeholder": "Uraian dataset untuk publik; kosong = definisi standar data / nama",
+    "type": "textarea"
+},{
+    "name": "kata_kunci",
+    "value": "",
+    "label": "Kata Kunci (DCAT keyword, pisahkan koma)",
+    "placeholder": "contoh: pendidikan, sekolah, murid",
+    "maxlength": "255"
+},{
+    "name": "lisensi",
+    "value": "",
+    "label": "Lisensi (DCAT license)",
+    "type": "select",
+    "options": {
+        "CC-BY-4.0": "CC BY 4.0 - Creative Commons Attribution",
+        "CC-BY-SA-4.0": "CC BY-SA 4.0 - Creative Commons Attribution-ShareAlike",
+        "CC0-1.0": "CC0 1.0 - domain publik",
+        "ODbL-1.0": "ODbL 1.0 - Open Database License"
+    }
+},{
+    "name": "kontak_nama",
+    "value": "",
+    "label": "Kontak (DCAT contactPoint: nama/unit)",
+    "placeholder": "kosong = kontak katalog (xml/dcat.xml)",
+    "maxlength": "128"
+},{
+    "name": "kontak_email",
+    "value": "",
+    "label": "Kontak (email)",
+    "placeholder": "kosong = email katalog (xml/dcat.xml)",
+    "maxlength": "128"
+},{
+    "name": "tanggal_terbit",
+    "value": "",
+    "label": "Tanggal Terbit (DCAT issued)",
+    "type": "date"
+},{
     "name": "urusan_id",
     "value": "",
     "label": "Urusan",

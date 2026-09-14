@@ -18,6 +18,8 @@ trait HistoryMetadataTrait
         'opd_id', 'sifat_data_id', 'satuan_id', 'referensi_id', 'pertumbuhan_id', 'urusan_id', 'data_formula_id',
         'kodeindikator', 'nama', 'jenis', 'jenis_spasial', 'type', 'prioritas', 'periode', 'urusan', 'formula',
         'cara_hitung', 'periode_tahun', 'jadwal_rilis',
+        // metadata DCAT (sql/dcat_metadata.sql)
+        'deskripsi', 'kata_kunci', 'lisensi', 'kontak_nama', 'kontak_email', 'tanggal_terbit',
     ];
 
     /** Label tampilan mengikuti json/metadata.json. */
@@ -41,6 +43,12 @@ trait HistoryMetadataTrait
         'cara_hitung' => 'Cara Hitung',
         'periode_tahun' => 'Periode Tahun',
         'jadwal_rilis' => 'Jadwal Rilis',
+        'deskripsi' => 'Deskripsi (DCAT)',
+        'kata_kunci' => 'Kata Kunci',
+        'lisensi' => 'Lisensi',
+        'kontak_nama' => 'Kontak (nama)',
+        'kontak_email' => 'Kontak (email)',
+        'tanggal_terbit' => 'Tanggal Terbit',
     ];
 
     /** Cache terjemahan FK -> nama, per request. */
