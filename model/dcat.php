@@ -68,12 +68,14 @@ class dcat extends \Gov2lib\crudHandler
         $GLOBALS['vueData']['scrollInterval'] = $this->scrollInterval;
         $GLOBALS['vueData']['searchQuery'] = '';
 
-        // kolom tabel = nama field DCAT (seperti data.json Kediri); id & kodeindikator untuk rujukan internal
-        $GLOBALS['vueData']['columns'] = ['id', 'kodeindikator', 'title', 'theme', 'publisher', 'accessLevel',
+        // kolom tabel = nama field DCAT (seperti data.json Kediri); id & kodeindikator untuk rujukan internal.
+        // accessLevel sengaja bukan kolom: halaman ini hanya memuat data Terbuka (selalu "public") — tetap ada di detail & JSON.
+        // Judul kolom lewat filter level_label (huruf besar); spasi di 'accrual Periodicity' agar bisa patah baris.
+        $GLOBALS['vueData']['columns'] = ['id', 'kodeindikator', 'title', 'theme', 'publisher',
             'license', 'accrualPeriodicity', 'temporal', 'modified'];
         $GLOBALS['vueData']['columnNames'] = [
             'id' => 'ID', 'kodeindikator' => 'Kode', 'title' => 'title', 'theme' => 'theme', 'publisher' => 'publisher',
-            'accessLevel' => 'accessLevel', 'license' => 'license', 'accrualPeriodicity' => 'accrualPeriodicity',
+            'license' => 'license', 'accrualPeriodicity' => 'accrual Periodicity',
             'temporal' => 'temporal', 'modified' => 'modified',
         ];
         // tautan per baris (prop row-links sdi-tablepack) -> {getUrl}/{cmd}/{id}
@@ -501,7 +503,8 @@ class dcat extends \Gov2lib\crudHandler
             'theme'              => $d['theme'][0] ?? '',
             'publisher'          => $d['publisher']['name'] ?? '',
             'accessLevel'        => $d['accessLevel'],
-            'license'            => DcatVocab::lisensiLabel(trim((string) ($r['lisensi'] ?? '')) ?: $this->konfig('license', 'CC-BY-4.0')),
+            // kode pendek (CC-BY-4.0) supaya tabel muat; label panjang & URL ada di detail
+            'license'            => trim((string) ($r['lisensi'] ?? '')) ?: $this->konfig('license', 'CC-BY-4.0'),
             'accrualPeriodicity' => $d['accrualPeriodicity'] ?? '',
             'temporal'           => $d['temporal'] ?? '',
             'modified'           => $d['modified'] ?? '',
