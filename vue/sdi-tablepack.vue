@@ -10,7 +10,9 @@
     <b-overlay :show="loadingPage">
     <div class="main-box" v-if="isActive">
         <div class="main-box-body">
-            <div class="block no-bottom pt-3">
+            <!-- clearfix: .block-title/.filter-block di-float; tanpa ini .ren-table (BFC via overflow) digeser ke kanan selebar judul
+                 dan disempitkan (tabel "ber-indentasi" + kolom akhir terpotong) -->
+            <div class="block no-bottom pt-3 clearfix">
                 <div class="block-header">
                     <div class="float-start">
                         <div class="block-title" >
@@ -29,7 +31,7 @@
                     </div>
                 </div>
             </div>
-            <div class="ren-table table-responsive mt-5">
+            <div class="ren-table table-responsive mt-3">
                 <table :class="isClassTable">
                     <thead style="text-align: center; background: #efefef;" v-if="isFormNotTable">
                         <tr v-if="headers">
@@ -219,8 +221,9 @@
                         </td>
 
                       <td v-if="showPrintButton || showXlsButton || showSignedDownload || rowLinks.length" class="text-center p-0">
-                        <!-- row-links: tautan langsung per baris; <li><a> bukan b-dropdown-item karena bv.js mem-prevent klik (btn-download.vue) -->
-                        <b-dropdown size="sm" class="m-2" variant="primary" v-if="rowLinks.length" :data-test="`button-links-${entry.id}`">
+                        <!-- row-links: tautan langsung per baris; <li><a> bukan b-dropdown-item karena bv.js mem-prevent klik (btn-download.vue);
+                             `right` = menu rata kanan tombol (dropdown-menu-end) supaya tidak melebar keluar tabel di kolom terakhir -->
+                        <b-dropdown size="sm" class="m-2" variant="primary" right v-if="rowLinks.length" :data-test="`button-links-${entry.id}`">
                             <template #button-content>
                                 <i class="fa fa-link"></i>
                             </template>
