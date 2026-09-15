@@ -143,24 +143,19 @@
                         data = [{ id: 0, kode: '00', nama: 'Invalid reference level', disabled: true }];
                     }
                 }
-                if(!this.isTagWilayah){
-                    this.options = data.map(row => ({
+                // baris wilayah/referensi pakai nama+kode, baris member pakai fullname+account_id
+                this.options = data.map(row => {
+                    const nama = row.nama ?? row.fullname ?? '';
+                    const kode = row.kode ?? row.account_id ?? '';
+                    return {
                         id: row.id,
-                        kode: row.kode,
-                        nama: row.nama,
+                        kode: kode,
+                        nama: nama,
                         level: row.level,
                         disabled: !!row.disabled,
-                        text: `${row.nama}`
-                    }));
-                }else{
-                    this.options = data.map(row => ({
-                        id: row.id,
-                        nama: row.fullname,
-                        kode: row.account_id,
-                        disabled: !!row.disabled,
-                        text: `${row.fullname}`
-                    }));
-                }
+                        text: `${nama}`
+                    };
+                });
                 this.isActive=true;
             },
         },
