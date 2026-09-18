@@ -15,6 +15,20 @@
 .custom-control-input { position: absolute; left: 0; z-index: -1; width: 1rem; height: 1.25rem; opacity: 0; }
 .custom-control-label { position: relative; margin-bottom: 0; vertical-align: top; }
 
+/* ---- kotak konfirmasi hapus <sdi-formfield> (#10844) ----
+   Markup .md-modal/.md-content (warisan ModalEffects) tidak punya ancestor .modal, sedangkan
+   Bootstrap 5 mendeklarasikan --bs-modal-* pada selector .modal. Akibatnya padding .modal-body
+   dan .modal-footer di dalamnya invalid at computed-value time -> jatuh ke 0. Di Bootstrap 4
+   nilainya masih literal (1rem) sehingga markup yang sama tampil normal. Deklarasikan ulang
+   variabel yang dipakai kedua kelas itu di sini, tanpa menyentuh markup yang dipakai semua MVC. */
+.md-content {
+  --bs-modal-padding: 1rem;
+  --bs-modal-footer-gap: 0.5rem;
+  --bs-modal-footer-border-color: var(--bs-border-color);
+  --bs-modal-footer-border-width: var(--bs-border-width);
+  --bs-modal-inner-border-radius: 3px; /* samakan dengan border-radius .md-content */
+}
+
 /* ---- breadcrumb horizontal: sdi-konteks.vue (wilayah konteks halaman) & ren-breadcrumb.vue (jalur pohon tabel).
    Meniru gov2navbreadcrumb Cube (chevron #5b4fb9); sengaja TIDAK memakai .breadcrumb Bootstrap karena
    theme_styles.css Cube menimpanya (uppercase + glyph FontAwesome). ---- */

@@ -160,7 +160,7 @@
                     <button type="submit" class="btn btn-danger" @click="delProceed" v-if="isDel" :disabled="loading">
                     <b-spinner small v-if="loading"></b-spinner>
                     Delete</button>
-                    <button class="btn btn-secondary" @click="isConfirm=false">Cancel</button>
+                    <button type="button" class="btn btn-secondary" @click="isConfirm=false">Cancel</button>
                 </form>
             </div>
         </div>
@@ -253,6 +253,7 @@ module.exports  = {
         formSuccess: function (data) {
             const parent_id = data && data.hasOwnProperty('parent_id') ? data.parent_id : 0;
             this.isOpen = false;
+            this.confirmClose(); // #10844: tanpa ini md-modal + md-overlay tetap terbuka setelah del
             this.loading=false;
             eventBus.$emit(`refreshData${this.onInstance}`, parent_id);
             eventBus.$emit('openNotif', data);
@@ -261,6 +262,7 @@ module.exports  = {
         },
         formFail: function (data) {
             this.loading=false;
+            this.confirmClose(); // #10844: del gagal pun harus melepas overlay; pesannya lewat openNotif
             eventBus.$emit('openNotif', data);
 
             if (data['callback']) {this[data['callback']]()}
