@@ -1,0 +1,40 @@
+[{
+    "name": "cmd",
+    "value": "",
+    "label": "Submit"
+},{
+    "name": "id",
+    "value": "",
+    "label": "ID",
+    "placeholder": "Nomor ID",
+    "disabled": "true"
+},{
+    "name": "nama_peserta",
+    "value": "",
+    "label": "Nama Peserta",
+    "placeholder": "Masukan nama peserta",
+    "required": "true",
+    "error_message": "Nama Peserta wajib diisi"
+},{
+    "name": "jabatan",
+    "value": "",
+    "label": "Jabatan",
+    "placeholder": "Masukan jabatan",
+    "required": "true",
+    "error_message": "Jabatan wajib diisi"
+},{
+    "name": "unit_kerja",
+    "value": "",
+    "label": "Unit Kerja",
+    "placeholder": "Masukan unit kerja",
+    "required": "true",
+    "error_message": "Unit Kerja wajib diisi"
+},{
+    "name": "tanggal",
+    "value": "",
+    "label": "Tanggal Pelatihan",
+    "placeholder": "Pilih tanggal pelatihan",
+    "type": "date",
+    "required": "true",
+    "error_message": "Tanggal Pelatihan wajib diisi"
+}]

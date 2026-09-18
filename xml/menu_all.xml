@@ -46,6 +46,11 @@
 			<url>/sdi/ref_wilayah</url>
 			<icon>fa fa-table</icon>
 		</menu>
+		<menu>
+			<caption>Pelatihan</caption>
+			<url>/sdi/pelatihan</url>
+			<icon>fa fa-table</icon>
+		</menu>
 	</menu>
     <menu>
 		<caption>Perencanaan</caption>

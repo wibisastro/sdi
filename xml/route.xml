@@ -1922,4 +1922,25 @@
 		<uri>/sdi/dcat</uri>
 		<handler>sdi\model\dcat</handler>
 	</route>
+
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pelatihan</uri>
+		<handler>sdi\model\pelatihan</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pelatihan/{cmd}[/{id}]</uri>
+		<handler>sdi\model\pelatihan</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pelatihan/{cmd}/{scroll}/[{id}]</uri>
+		<handler>sdi\model\pelatihan</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/pelatihan</uri>
+		<handler>sdi\model\pelatihan</handler>
+	</route>
 </list>

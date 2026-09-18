@@ -6,6 +6,7 @@
     <table name="member">member</table>
     <!-- <table name="ref_unitkerja_service">ref_unitkerja_service</table> -->
     <table name="ref_puskesmas">ref_puskesmas</table>
+    <table name="pelatihan">pelatihan</table>
 
     <table name="meta_data">meta_data</table>
     <table name="klasifikasi_data">klasifikasi_data</table>
