@@ -1943,4 +1943,21 @@
 		<uri>/sdi/pelatihan</uri>
 		<handler>sdi\model\pelatihan</handler>
 	</route>
+
+	<!-- agen: pertukaran identitas kancil -> sesi portal untuk MCP gov3sdi (rencana/gov3sdi-mcp.md) -->
+	<route>
+		<method>GET</method>
+		<uri>/sdi/agen</uri>
+		<handler>sdi\model\agen</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/agen/{cmd}[/{id}]</uri>
+		<handler>sdi\model\agen</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/agen</uri>
+		<handler>sdi\model\agen</handler>
+	</route>
 </list>

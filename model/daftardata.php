@@ -244,6 +244,18 @@ class daftardata extends \Gov2lib\crudHandler
         return $_response;
     }
 
+    /** Satu baris daftar_data by id (dipakai saveHistory; sebelumnya method ini hilang → 500 saat hapus, temuan gov3sdi 2026-09-17). */
+    function getDaftarDataById($id){
+        $_response = [];
+        try {
+            $_query ="SELECT * FROM {$this->tbl->table} WHERE id=%i";
+            $_response = \DB::queryFirstRow($_query, $id);
+        } catch (\MeekroDBException $DBException) {
+            $this->exceptionHandler($DBException->getMessage());
+        }
+        return $_response;
+    }
+
     function saveHistory($id){
         global $doc, $self;
 

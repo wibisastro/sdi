@@ -86,7 +86,7 @@ class tertutup extends \Gov2lib\api {
 
         $data = $self->getDetail($vars['id']);
 
-        $referensiId = explode(",", $data['referensi_id']);
+        $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
         $list = [];
         foreach($referensiId as $key => $value){
