@@ -266,7 +266,7 @@ module.exports  = {
                     this.uploadSuccess(res.data);
                     this.resetState();
 
-                    eventBus.$emit(`refreshData`);
+                    eventBus.$emit(`refreshData${this.instance || ''}`);
                 }
             })
             .catch(e => {

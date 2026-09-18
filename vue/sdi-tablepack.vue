@@ -1264,7 +1264,7 @@
 
                         if(data){
                             eventBus.$emit('openNotif', data);
-                            eventBus.$emit("refreshData");
+                            eventBus.$emit("refreshData" + this.instance);
                         }
                     })
                     .catch(err => {
