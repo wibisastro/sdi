@@ -227,7 +227,7 @@ class perdataset extends \Gov2lib\api {
         global $self, $config;
 
         $scroll = $self->ses->val['perdataset_scroll'];
-        $wilayahId = trim($config->domain->attr['id']);
+        $wilayahId = trim((string) ($config->domain->attr['id'] ?? ''));
 
         $getColumnTahun = $self->getOptionsTahun();
 

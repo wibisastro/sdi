@@ -815,11 +815,11 @@ class perdataset extends \Gov2lib\crudHandler {
     }
 
     function getData($scroll){
-        global $doc, $self;
+        global $doc, $self, $config;
 
         $dsnId = (int) $this->dsn_id;
         $dsn = (string) $this->dsn;
-        $wilayahId = trim($config->domain->attr['id']);
+        $wilayahId = trim((string) ($config->domain->attr['id'] ?? ''));
         $limit = $this->scroll((int)($scroll ?? 1));
 
         $_response = [];
