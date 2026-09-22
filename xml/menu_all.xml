@@ -53,7 +53,7 @@
 		</menu>
 	</menu>
     <menu>
-		<caption>Test Perencanaan</caption>
+		<caption>Perencanaan</caption>
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
