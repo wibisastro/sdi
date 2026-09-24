@@ -247,3 +247,11 @@ body.theme-white .main-box .pagecallout.pagecallout-info { border-left-color: #8
 body.theme-whbl .main-box { border: 1px solid #e7ebee; }
 body.theme-turquoise .main-box { border: 1px solid #e7ebee; }
 body.theme-turquoise .main-box .pagecallout.pagecallout-info { border-left-color: #1abc9c; }
+
+/* ---- Select2 dropdown di dalam modal Form (#bug metadata: Urusan/Sifat/Satuan di belakang modal) ----
+   .select2-dropdown bawaan select2.min.css z-index 1051; .modal Bootstrap 5 (--bs-modal-zindex) = 1055.
+   Akibatnya dropdown <select2 modal-id="modal-tall"> di field-sifat-data/field-ref-satuan/field-ref-urusan/
+   field-opd/field-puskesmas/dll. (semua gov2component) tampil di belakang modal. Naikkan ke 1060 agar di atas .modal
+   namun masih di bawah .toast/notifikasi portal (>= 1080). */
+.select2-container { z-index: 1060; }
+.select2-container .select2-dropdown { z-index: 1060; }
