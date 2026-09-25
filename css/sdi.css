@@ -255,3 +255,9 @@ body.theme-turquoise .main-box .pagecallout.pagecallout-info { border-left-color
    namun masih di bawah .toast/notifikasi portal (>= 1080). */
 .select2-container { z-index: 1060; }
 .select2-container .select2-dropdown { z-index: 1060; }
+
+/* Lebar container Select2 di form metadata dll. (#fieldSelect2-shrink): class col-lg-12 yang dipasang
+   di <select2> masuk ke <select> (display:none setelah Select2 init), bukan ke container visible
+   yang default inline-block auto-fit konten. Paksa 100% agar penuh satu baris form-group. */
+.form-group > .select2-container,
+.input-group > .select2-container { width: 100% !important; }
