@@ -179,4 +179,20 @@
     return { class: 'danger', callback: 'infoSnackbar', notification: (e && e.message) ? e.message : String(e) };
   };
   window.sdiCompat = { directives: directives, bvModal: bvModal, createElement: createElementCompat };
+
+  // ---------- Tutup Select2 dropdown saat modal Bootstrap dibuka (#bug metadata: filter-search bocor ke modal Form) ----------
+  // .select2-dropdown di-render ke <body>, terpisah dari container .modal. Saat modal Form dibuka dari
+  // halaman dengan <filter-search> (collapse berisi select2 Referensi/Type/Urusan/Jenis), dropdown yang tadi
+  // terbuka tetap nempel di body. CSS guard di css/sdi.css (body.modal-open .select2-dropdown) sudah
+  // menyembunyikan visualnya, tapi state Select2 --open tidak berubah — klik berikutnya pada Select2 di
+  // halaman akan langsung reopen popup dengan koordinat lama. Tutup paksa via event show.bs.modal (delegated
+  // di document) supaya listener menangkap SEMUA modal Form (bvModal.msgBox*, bootstrap.Modal langsung,
+  // komponen b-modal) tanpa coupling ke pemanggil. Berlaku global untuk semua halaman SDI.
+  if (window.jQuery && window.jQuery.fn && window.jQuery.fn.select2) {
+    window.jQuery(document).on('show.bs.modal', function () {
+      try {
+        window.jQuery('select.select2-hidden-accessible').select2('close');
+      } catch (e) { /* Select2 belum di-init di halaman ini — diam */ }
+    });
+  }
 })();
