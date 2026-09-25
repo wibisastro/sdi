@@ -256,24 +256,6 @@ body.theme-turquoise .main-box .pagecallout.pagecallout-info { border-left-color
 .select2-container { z-index: 1060; }
 .select2-container .select2-dropdown { z-index: 1060; }
 
-/* ---- Select2 dropdown di LUAR modal disembunyikan saat modal Bootstrap aktif (#bug metadata: filter-search
-   bocor ke modal Tambah Data). .select2-dropdown di-render ke <body> (absolute, bukan ke container collapse
-   .b-collapse#filter-pencarian); saat filter-search collapse dibuka dan dropdown Referensi/Type/Urusan aktif,
-   dropdown tetap nempel di body. Saat modal Form dibuka (--bs-modal-zindex 1055), dropdown --open (1060) tampil
-   di atas modal dan masih interaktif. visibility:hidden + pointer-events:none di scope body.modal-open
-   menyembunyikan dropdown tanpa menyentuh layout; selector .modal .select2-dropdown di bawahnya menjadi
-   pengecualian agar Select2 di dalam modal Form (mis. field-opd, field-sifat-data, field-ref-satuan, field-
-   ref-urusan di gov2component) tetap bekerja normal. Berlaku untuk semua halaman SDI dengan <filter-search>
-   + modal Form (metadata, daftardata, dataset, terbatas, tertutup, terbuka, dcat, datadelete, dll). */
-body.modal-open .select2-dropdown {
-    visibility: hidden;
-    pointer-events: none;
-}
-body.modal-open .modal .select2-dropdown {
-    visibility: visible;
-    pointer-events: auto;
-}
-
 /* Lebar container Select2 di form metadata dll. (#fieldSelect2-shrink): class col-lg-12 yang dipasang
    di <select2> masuk ke <select> (display:none setelah Select2 init), bukan ke container visible
    yang default inline-block auto-fit konten. Paksa 100% agar penuh satu baris form-group. */
