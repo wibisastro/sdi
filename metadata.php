@@ -139,7 +139,7 @@ class metadata extends \Gov2lib\api {
         global $self;
         $response=$self->getRecord($vars['id']);
 
-        $arrDataFormulaId = explode(",", $response['data_formula_id']);
+        $arrDataFormulaId = explode(",", (string) ($response['data_formula_id'] ?? ''));
         $response['data_formula_id'] = $arrDataFormulaId;
 
         return $response;
