@@ -4,10 +4,12 @@ namespace App\sdi\model;
 
 use DB;
 use App\sdi\lib\HistoryMetadataTrait;
+use Gov2lib\Traits\FilterPanel;
 
 class metadata extends \Gov2lib\crudHandler
 {
     use HistoryMetadataTrait;
+    use FilterPanel;
 
     function __construct ()
     {
@@ -168,40 +170,9 @@ class metadata extends \Gov2lib\crudHandler
         return $result;
     }
 
+    /** Filter panel M9 (json/metadata_filter.json); nilai lewat placeholder, bukan interpolasi. */
     function searchField(){
-        global $self;
-
-        $search = new \WhereClause('and');
-        if($_SESSION['search_referensi']){
-            foreach($_SESSION['search_referensi'] as $x){
-                $id = $x;
-                $search->add("FIND_IN_SET('{$id}', parent.referensi_id)");
-            }
-        }
-
-        if($_SESSION['search_type']){
-            foreach($_SESSION['search_type'] as $x){
-                $type = $x;
-                $search->add("parent.type = '{$type}'");
-            }
-        }
-
-        if($_SESSION['search_keyword']){
-            $nama = trim($_SESSION['search_keyword']);
-            $search->add("parent.nama LIKE '%{$nama}%'");
-        }
-
-        if($_SESSION['search_jenis']){
-            $nama = trim($_SESSION['search_jenis']);
-            $search->add("parent.jenis LIKE '%{$nama}%'");
-        }
-
-        if($_SESSION['search_urusan']){
-            $urusanId = $_SESSION['search_urusan'];
-            $search->add("parent.urusan_id = {$urusanId}");
-        }
-
-        return $search;
+        return $this->filterWhere('');
     }
 
     function getOpd(){

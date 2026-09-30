@@ -27,6 +27,11 @@
                     </div>
                     <div class="float-end filter-block">
                         <ren-search :instance="instance" :is-active="isActive && isSearch" :is-method="hybridSearch" :post-url="postUrl" :fields="hybridSearchFields"></ren-search>
+                        <button v-if="filterPanel" type="button" class="btn btn-outline-primary position-relative me-1"
+                                @click="openFilterPanel" title="Filter">
+                            <i class="bi bi-funnel"></i> Filter
+                            <span v-if="filterAktif" class="badge bg-danger ms-1">{{ filterAktif }}</span>
+                        </button>
                         <ren-button v-if="showAdd" button-label="Tambah Data" v-show="!readonly && permission.canAdd" :instance="instance"></ren-button>
                     </div>
                 </div>
@@ -658,6 +663,11 @@
                 type: Boolean,
                 default: false
             },
+            // pola M9: filter di sidepanel (json/{mvc}_filter.json), pengganti isFilterSearch
+            filterPanel: {
+                type: Boolean,
+                default: false
+            },
             // endpoint opsi filter-search (referensi+urusan) untuk halaman publik; kosong = GET bawaan filter-search
             filterOptionsUrl: {
                 type: String,
@@ -760,6 +770,7 @@
                 sortOrders[key] = 1
             });
             return {
+                filterAktif: 0,
                 loadingPage: false,
                 gridData: [],
                 records:0,
@@ -889,6 +900,18 @@
             })
         },
         methods: {
+            // pola M9: buka panel filter di sidepanel; hasilnya kembali lewat event gov2filter:applied
+            openFilterPanel: function () {
+                window.openFilterPanel({url: this.postUrl, instance: this.instance || '', title: 'Filter'});
+            },
+            onFilterApplied: function (e) {
+                var d = (e && e.detail) || {};
+                if (d.url !== this.postUrl || (d.instance || '') !== (this.instance || '')) {
+                    return;
+                }
+                this.filterAktif = d.aktif || 0;
+                eventBus.$emit(`refreshData${this.instance}`, -1);
+            },
             isCheckbox: function (data) {
                 if (this.headers) {
                     return true;
@@ -1656,6 +1679,12 @@
             eventBus.$on('reload', this.reload);
             eventBus.$on('resetChecked', this.resetChecked);
             this.setTableWidth();
+            if (this.filterPanel) {
+                window.addEventListener('gov2filter:applied', this.onFilterApplied);
+            }
+        },
+        beforeDestroy: function () {
+            window.removeEventListener('gov2filter:applied', this.onFilterApplied);
         },
         directives: {
             decimal: {

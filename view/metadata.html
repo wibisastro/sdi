@@ -17,8 +17,12 @@
         <button v-if="is_webgrid && !is_readonly" class="btn btn-primary" @click="setDataset">Browse</button>
         <button v-if="is_dataset && !is_readonly" class="btn btn-primary" @click="setWebgridCreate">Tambah Webgrid</button>
         <button v-if="is_dataset && !is_readonly" class="btn btn-primary" @click="setWebgridEdit">Edit Webgrid</button>
-		<b-button v-if="is_dataset" v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
-		<a v-if="is_dataset && is_list_delete" href="datadelete" class="btn btn-primary">Daftar Data Terhapus</a>
+		<div v-if="is_dataset && is_list_delete" class="dropdown d-inline-block">
+			<button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Lainnya</button>
+			<ul class="dropdown-menu">
+				<li><a class="dropdown-item" href="datadelete">Daftar Data Terhapus</a></li>
+			</ul>
+		</div>
     </div>
 </div>
 <br>
@@ -42,7 +46,7 @@
 				:scroll-interval="scrollInterval"
 				:is-collapsible-row="true"
 				:is-search="false"
-				:is-filter-search="true"
+				:filter-panel="true"
 				:is-spasial="true"
 				:is-history-metadata="true">
 		</sdi-tablepack>

@@ -3,9 +3,11 @@
 use App\sdi\model\index as ModelIndex;
 use App\sdi\lib\Array2XML;
 use App\sdi\lib\HistoryMetadataEndpoints;
+use Gov2lib\Traits\FilterPanel;
 
 class metadata extends \Gov2lib\api {
     use HistoryMetadataEndpoints; // cmd getHistory / pulihkanHistory (vue/history-metadata.vue)
+    use FilterPanel; // pola M9: cmd filterFields / filterApply / filterReset (json/metadata_filter.json)
 
     function __construct() {
         global $self;
@@ -27,7 +29,7 @@ class metadata extends \Gov2lib\api {
             $self->ses->authenticate('admin');
         // }
         
-        $this->resetSearch();
+        $self->filterResetData(''); // filter tidak dibawa antar kunjungan halaman
 
         $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'MetaData');
@@ -45,34 +47,6 @@ class metadata extends \Gov2lib\api {
         global $self;
         $response=$self->getCount((int)($vars['id'] ?? 0));
         return $response;
-    }
-
-    function resetSearch() {
-        global $self,$doc;
-
-        // clear live search in page load
-        unset($_SESSION['search_keyword']);
-        unset($_SESSION["search_referensi"]);
-        unset($_SESSION["search_type"]);
-        unset($_SESSION["search_jenis"]);
-        unset($_SESSION["search_urusan"]);
-
-        return $doc->response('success', 'infoSnackbar');
-    }
-
-    function search ()
-    {
-        global $self, $doc;
-
-        $data = $_POST['data'];
-
-        $_SESSION['search_keyword'] = $data['keyword'];
-        $_SESSION["search_referensi"] = $data['search_referensi'];
-        $_SESSION["search_type"] = $data['search_type'];
-        $_SESSION["search_jenis"] = $data['search_jenis'];
-        $_SESSION["search_urusan"] = $data['search_urusan'];
-
-        return $doc->response('success', 'infoSnackbar');
     }
 
     function table ($vars) {
