@@ -2,12 +2,6 @@
 <br>
 <div class="row">
 	<div class="col-md-12">
-		<b-button v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
-    </div>
-</div>
-<br>
-<div class="row">
-	<div class="col-md-12">
 		<sdi-tablepack
 				:is-active="true"
 				get-url="datadelete"
@@ -27,7 +21,7 @@
 				:scroll-interval="scrollInterval"
 				:is-collapsible-row="true"
                 :is-search="false"
-				:is-filter-search="true"
+				:filter-panel="true"
                 :is-new-header-column="true"
                 :is-custom-toolbox="true"
                 :is-rollback-data="true">

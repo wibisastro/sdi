@@ -3,6 +3,8 @@
 use App\sdi\model\index as ModelIndex;
 
 class terbatas extends \Gov2lib\api {
+    use \Gov2lib\Traits\FilterPanel; // pola M9: filterFields/filterApply/filterReset (json/terbatas_filter.json)
+    use \App\sdi\lib\FilterReferensiOptions;
 
     function __construct() {
         global $self;
@@ -26,33 +28,7 @@ class terbatas extends \Gov2lib\api {
         $self->loadTable();
         $self->content();
 
-        $this->resetSearch();
-    }
-
-    function resetSearch() {
-        global $self,$doc;
-
-        // clear live search in page load
-        unset($_SESSION['search_keyword']);
-        unset($_SESSION["search_referensi"]);
-        unset($_SESSION["search_type"]);
-        unset($_SESSION["search_jenis"]);
-
-        return $doc->response('success', 'infoSnackbar');
-    }
-
-    function search ()
-    {
-        global $self, $doc;
-
-        $data = $_POST['data'];
-
-        $_SESSION['search_keyword'] = $data['keyword'];
-        $_SESSION["search_referensi"] = $data['search_referensi'];
-        $_SESSION["search_type"] = $data['search_type'];
-        $_SESSION["search_jenis"] = $data['search_jenis'];
-
-        return $doc->response('success', 'infoSnackbar');
+        $self->filterResetData(''); // filter tak dibawa antar kunjungan
     }
 
     function count ($vars) {

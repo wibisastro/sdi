@@ -1,6 +1,8 @@
 <?php namespace App\sdi;
 
 class perdataset extends \Gov2lib\api {
+    use \Gov2lib\Traits\FilterPanel; // pola M9: filterFields/filterApply/filterReset (json/perdataset_filter.json)
+    use \App\sdi\lib\FilterReferensiOptions;
 
     function __construct() {
         global $self;
@@ -16,7 +18,7 @@ class perdataset extends \Gov2lib\api {
         $self->gov2nav->setDefaultNav('menu_all.xml');
 
         $this->accessPage();
-        $this->resetSearch();
+        $self->filterResetData(''); // filter tak dibawa antar kunjungan
 
         $doc->body("pageTitle", 'Per Data Set');
         $self->loadTable();
@@ -34,30 +36,6 @@ class perdataset extends \Gov2lib\api {
                 throw new \Exception("AccessDenied:Akses Halaman ditolak.");
             }
         }
-    }
-
-    function resetSearch() {
-        global $self,$doc;
-
-        // clear live search in page load
-        unset($_SESSION['search_keyword']);
-        unset($_SESSION["search_referensi"]);
-        unset($_SESSION["search_type"]);
-
-        return $doc->response('success', 'infoSnackbar');
-    }
-
-    function search ()
-    {
-        global $self, $doc;
-
-        $data = $_POST['data'];
-
-        $_SESSION['search_keyword'] = $data['keyword'];
-        $_SESSION["search_referensi"] = $data['search_referensi'];
-        $_SESSION["search_type"] = $data['search_type'];
-
-        return $doc->response('success', 'infoSnackbar');
     }
 
     function count ($vars) {

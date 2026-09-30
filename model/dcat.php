@@ -20,9 +20,10 @@ use App\sdi\lib\DcatVocab;
  */
 class dcat extends \Gov2lib\crudHandler
 {
+    use \Gov2lib\Traits\FilterPanel;
+    use \App\sdi\lib\FilterReferensiOptions;
     private ?\SimpleXMLElement $konfigXml = null;
 
-    private const SESI_CARI = 'dcat_search';
 
     function __construct ()
     {
@@ -127,68 +128,17 @@ class dcat extends \Gov2lib\crudHandler
         return $this->baseUrl() . "/{$app}/dcat" . ($path !== '' ? '/' . ltrim($path, '/') : '');
     }
 
-    // ------------------------------------------------------------------ pencarian (filter-search.vue)
+    // ------------------------------------------------------------------ pencarian (panel filter M9)
 
-    public function setSearch(array $data): void
-    {
-        $_SESSION[self::SESI_CARI] = [
-            'keyword'   => trim((string) ($data['keyword'] ?? '')),
-            'referensi' => array_values(array_filter(array_map('intval', (array) ($data['search_referensi'] ?? [])))),
-            'type'      => array_values(array_filter(array_map('strval', (array) ($data['search_type'] ?? [])), 'strlen')),
-            'jenis'     => trim((string) ($data['search_jenis'] ?? '')),
-            'urusan'    => (int) ($data['search_urusan'] ?? 0),
-        ];
-    }
-
-    public function resetSearch(): void
-    {
-        unset($_SESSION[self::SESI_CARI]);
-    }
-
-    /** WhereClause AND ber-parameter dari filter sesi; kosong = tanpa syarat. */
+    /** Filter panel M9 (json/dcat_filter.json) + urusan: kategori beserta anak-anaknya. */
     private function searchWhere(): \WhereClause
     {
-        $w = new \WhereClause('and');
-        $s = $_SESSION[self::SESI_CARI] ?? [];
-        if (!empty($s['keyword'])) {
-            $kw = $s['keyword'];
-            $w->add('(t1.nama LIKE %ss OR t1.kodeindikator LIKE %ss OR t1.deskripsi LIKE %ss OR t1.kata_kunci LIKE %ss)', $kw, $kw, $kw, $kw);
-        }
-        if (!empty($s['referensi'])) {
-            $sub = $w->addClause('or');
-            foreach ($s['referensi'] as $rid) {
-                $sub->add('FIND_IN_SET(%i, t1.referensi_id)', (int) $rid);
-            }
-        }
-        if (!empty($s['type'])) {
-            $w->add('t1.type IN %ls', $s['type']);
-        }
-        if (!empty($s['jenis'])) {
-            $w->add('t1.jenis = %s', $s['jenis']);
-        }
-        if (!empty($s['urusan'])) {
-            // filter-search mengirim id kategori (level_label kategori); terima juga id urusan langsung
-            $w->add("(t1.urusan_id = %i OR t1.urusan_id IN (SELECT id FROM {$this->tbl->ref_urusan} WHERE parent_id = %i))", $s['urusan'], $s['urusan']);
+        $w = $this->filterWhere('');
+        $urusan = (int) $this->filterValue('urusan');
+        if ($urusan) {
+            $w->add("(t1.urusan_id = %i OR t1.urusan_id IN (SELECT id FROM {$this->tbl->ref_urusan} WHERE parent_id = %i))", $urusan, $urusan);
         }
         return $w;
-    }
-
-    /** Opsi filter-search: referensi & kategori urusan (id, text). */
-    public function opsiFilter(): array
-    {
-        $referensi = [];
-        $urusan = [];
-        try {
-            foreach (DB::query("SELECT id, nama FROM {$this->tbl->ref_referensi} ORDER BY nama") as $x) {
-                $referensi[] = ['id' => (int) $x['id'], 'text' => $this->bersih((string) $x['nama'])];
-            }
-            foreach (DB::query("SELECT id, nama FROM {$this->tbl->ref_urusan} WHERE level_label = 'kategori' ORDER BY kode, id") as $x) {
-                $urusan[] = ['id' => (int) $x['id'], 'text' => $this->bersih((string) $x['nama'])];
-            }
-        } catch (\MeekroDBException $e) {
-            $this->exceptionHandler($e->getMessage());
-        }
-        return ['referensi' => $referensi, 'urusan' => $urusan];
     }
 
     // ------------------------------------------------------------------ query dasar

@@ -1,12 +1,6 @@
 {# widget.vue (Pilih wilayah) diganti konteks topbar Wilayah + Instansi framework — rencana/sdi-topbar-wilayah-instansi.md #}
 <sdi-konteks></sdi-konteks>
 <br>
-<div class="row">
-	<div class="col-md-12">
-		<b-button v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
-    </div>
-</div>
-<br>
 <sdi-tablepack
     title="Kabupaten"
     :is-active="is_rekapkab"
@@ -23,7 +17,8 @@
     :readonly="true"
     :is-collapsible-row="true"
     :is-search="false"
-    :is-filter-search="true"
+    :filter-panel="true"
+    filter-scope=""
     :is-get-data="false">
 </sdi-tablepack>
 <!-- <snapshot v-if="is_rekapkab" get-url="terbuka" instance="terbuka_kab"></snapshot> -->
@@ -43,6 +38,8 @@
     :scroll-interval="scrollInterval"
     :readonly="true"
     :is-collapsible-row="true"
+    :filter-panel="true"
+    filter-scope=""
     :is-get-data="false">
 </sdi-tablepack>
 
@@ -61,6 +58,8 @@
     :scroll-interval="scrollInterval"
     :readonly="true"
     :is-collapsible-row="true"
+    :filter-panel="true"
+    filter-scope=""
     :is-get-data="false">
 </sdi-tablepack>
 

@@ -17,7 +17,6 @@
 		<button v-if="is_webgrid && is_public && !is_readonly" class="btn btn-primary" @click="setDataset">Browse</button>
         <button v-if="is_dataset && is_public && !is_readonly" class="btn btn-primary" @click="setWebgridCreate">Tambah Webgrid</button>
         <button v-if="is_dataset && is_public && !is_readonly" class="btn btn-primary" @click="setWebgridEdit">Edit Webgrid</button>
-		<b-button v-if="is_dataset" v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
     </div>
 </div>
 <br>
@@ -41,7 +40,7 @@
 				:scroll-interval="scrollInterval"
 				:is-collapsible-row="true"
 				:is-search="false"
-				:is-filter-search="true"
+				:filter-panel="true"
 				:is-spasial="true"
 				:is-history-metadata="true">
 		</sdi-tablepack>

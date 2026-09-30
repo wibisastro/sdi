@@ -23,9 +23,6 @@
                     <a class="btn btn-outline-primary" :href="catalogUrl" target="_blank"><i class="fa fa-external-link"></i> Buka</a>
                 </div>
             </div>
-            <div>
-                <b-button v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
-            </div>
         </div>
     </div>
 </div>
@@ -47,7 +44,6 @@
     :readonly="true"
     :is-collapsible-row="true"
     :is-search="false"
-    :is-filter-search="true"
-    filter-options-url="/sdi/dcat/filterOptions"
+    :filter-panel="true"
     :row-links="rowLinks">
 </sdi-tablepack>

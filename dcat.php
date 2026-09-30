@@ -14,9 +14,11 @@ use App\sdi\model\index as ModelIndex;
  *   GET /sdi/dcat/csv/{id}         distribusi CSV  (lebar: level, kode_wilayah, wilayah, tahun...)
  *   GET /sdi/dcat/xlsx/{id}        distribusi XLSX (sheet Data + sheet Metadata)
  *   GET /sdi/dcat/data/{id}        distribusi JSON (panjang/tidy: level, kode_wilayah, wilayah, tahun, nilai)
- * Endpoint halaman (sdi-tablepack): table/{scroll}/0, count/0, detail/{id}; POST cmd search; GET resetSearch.
+ * Endpoint halaman (sdi-tablepack): table/{scroll}/0, count/0, detail/{id}; GET filterFields/filterReferensi/filterUrusan, POST cmd filterApply/filterReset (panel filter M9).
  */
 class dcat extends \Gov2lib\api {
+    use \Gov2lib\Traits\FilterPanel; // pola M9: filterFields/filterApply/filterReset (json/dcat_filter.json)
+    use \App\sdi\lib\FilterReferensiOptions;
 
     function __construct() {
         global $self;
@@ -42,19 +44,7 @@ class dcat extends \Gov2lib\api {
         $GLOBALS['vueData']['dcatId'] = (int) ($vars['id'] ?? 0);
         $self->content();
 
-        $self->resetSearch();
-    }
-
-    function resetSearch() {
-        global $self,$doc;
-        $self->resetSearch();
-        return $doc->response('success', 'infoSnackbar');
-    }
-
-    function search () {
-        global $self, $doc;
-        $self->setSearch((array) ($_POST['data'] ?? []));
-        return $doc->response('success', 'infoSnackbar');
+        $self->filterResetData('');
     }
 
     function count ($vars) {
@@ -80,12 +70,6 @@ class dcat extends \Gov2lib\api {
         return $doc->responseGet($self->detail((int) ($vars['id'] ?? 0)));
     }
 
-    /** GET /sdi/dcat/filterOptions -> {referensi:[{id,text}], urusan:[{id,text}]} untuk filter-search (tanpa login;
-     *  bawaan filter-search memanggil /sdi/ref_referensi/table yang menuntut role admin -> toast NotLogin bagi tamu). */
-    function filterOptions () {
-        global $self, $doc;
-        return $doc->responseGet($self->opsiFilter());
-    }
 
     // ------------------------------------------------------------------ endpoint publik
 

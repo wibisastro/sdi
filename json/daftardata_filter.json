@@ -1,0 +1,73 @@
+[
+  {
+    "name": "keyword",
+    "label": "Kata Kunci",
+    "type": "text",
+    "placeholder": "Masukkan kata kunci",
+    "where": {
+      "kolom": "parent.nama",
+      "op": "like"
+    }
+  },
+  {
+    "name": "referensi",
+    "label": "Referensi",
+    "type": "select2-tags",
+    "multiple": true,
+    "placeholder": "Pilih Referensi",
+    "options_url": "filterReferensi",
+    "where": {
+      "kolom": "parent.referensi_id",
+      "op": "find_in_set"
+    }
+  },
+  {
+    "name": "type",
+    "label": "Type",
+    "type": "select2-tags",
+    "multiple": true,
+    "placeholder": "Pilih Type",
+    "options": [
+      {
+        "id": "angka",
+        "text": "Angka"
+      },
+      {
+        "id": "formula",
+        "text": "Formula"
+      },
+      {
+        "id": "pertumbuhan",
+        "text": "Pertumbuhan"
+      }
+    ],
+    "where": {
+      "kolom": "parent.type",
+      "op": "in"
+    }
+  },
+  {
+    "name": "jenis",
+    "label": "Jenis",
+    "type": "select",
+    "placeholder": "Pilih Jenis",
+    "options": [
+      {
+        "id": "Spasial",
+        "text": "Spasial"
+      },
+      {
+        "id": "Statistik",
+        "text": "Statistik"
+      },
+      {
+        "id": "Keuangan",
+        "text": "Keuangan"
+      }
+    ],
+    "where": {
+      "kolom": "parent.jenis",
+      "op": "="
+    }
+  }
+]

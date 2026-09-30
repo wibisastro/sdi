@@ -668,6 +668,12 @@
                 type: Boolean,
                 default: false
             },
+            // null = filter per-instance; string (mis. '') = semua tablepack ber-scope sama berbagi satu filter
+            // (halaman multi-instance kab/kec/kel: satu panel, satu sesi)
+            filterScope: {
+                type: String,
+                default: null
+            },
             // endpoint opsi filter-search (referensi+urusan) untuk halaman publik; kosong = GET bawaan filter-search
             filterOptionsUrl: {
                 type: String,
@@ -902,15 +908,25 @@
         methods: {
             // pola M9: buka panel filter di sidepanel; hasilnya kembali lewat event gov2filter:applied
             openFilterPanel: function () {
-                window.openFilterPanel({url: this.postUrl, instance: this.instance || '', title: 'Filter'});
+                window.openFilterPanel({url: this.postUrl, instance: this.filterScopeValue(), title: 'Filter'});
+            },
+            filterScopeValue: function () {
+                return this.filterScope !== null ? this.filterScope : (this.instance || '');
             },
             onFilterApplied: function (e) {
                 var d = (e && e.detail) || {};
-                if (d.url !== this.postUrl || (d.instance || '') !== (this.instance || '')) {
+                if ((d.instance || '') !== this.filterScopeValue()) {
+                    return;
+                }
+                // tanpa scope bersama, filter milik tablepack ber-url yang sama saja
+                if (this.filterScope === null && d.url !== this.postUrl) {
                     return;
                 }
                 this.filterAktif = d.aktif || 0;
-                eventBus.$emit(`refreshData${this.instance}`, -1);
+                // tablepack tak aktif (mis. tab kec/kel saat memilih kabupaten) tak perlu query berat
+                if (this.isActive) {
+                    eventBus.$emit(`refreshData${this.instance}`, -1);
+                }
             },
             isCheckbox: function (data) {
                 if (this.headers) {

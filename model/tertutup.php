@@ -6,6 +6,8 @@ use DB;
 
 class tertutup extends \Gov2lib\crudHandler
 {
+    use \Gov2lib\Traits\FilterPanel;
+    use \App\sdi\lib\FilterReferensiOptions;
     function __construct ()
     {
         global $config, $doc;
@@ -199,35 +201,9 @@ class tertutup extends \Gov2lib\crudHandler
 	    return $_response;
     }
 
+    /** Filter panel M9 (json/tertutup_filter.json); nilai lewat placeholder, field digabung AND. */
     function searchField(){
-        global $self;
-
-        $search = new \WhereClause('or');
-        if($_SESSION['search_referensi']){
-            foreach($_SESSION['search_referensi'] as $x){
-                $id = $x;
-                $search->add("FIND_IN_SET('{$id}', t1.referensi_id)");
-            }
-        }
-
-        if($_SESSION['search_type']){
-            foreach($_SESSION['search_type'] as $x){
-                $type = $x;
-                $search->add("t1.type = '{$type}'");
-            }
-        }
-
-        if($_SESSION['search_keyword']){
-            $nama = trim($_SESSION['search_keyword']);
-            $search->add("t1.nama LIKE '%{$nama}%'");
-        }
-
-        if($_SESSION['search_jenis']){
-            $nama = trim($_SESSION['search_jenis']);
-            $search->add("t1.jenis LIKE '%{$nama}%'");
-        }
-
-        return $search;
+        return $this->filterWhere('');
     }
 
     function fetchDataset($ids, $wilayahId, $wilayahParentId, $wilayahLevel) {

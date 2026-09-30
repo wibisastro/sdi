@@ -2,7 +2,6 @@
 <br>
 <div class="row" v-if="isShow">
 	<div class="col-md-12">
-		<b-button v-b-toggle.filter-pencarian variant="primary">Filter Pencarian</b-button>
     </div>
 </div>
 <br>
@@ -23,7 +22,7 @@
             :scroll-interval="scrollInterval"
             :is-collapsible-row="true"
             :is-search="false"
-            :is-filter-search="true"
+            :filter-panel="true"
             :is-download="true"
             :is-new-header-column="true"
             :is-card-default="false"

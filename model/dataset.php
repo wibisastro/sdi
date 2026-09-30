@@ -4,6 +4,8 @@ namespace App\sdi\model;
 
 class dataset extends \Gov2lib\crudHandler
 {
+    use \Gov2lib\Traits\FilterPanel;
+    use \App\sdi\lib\FilterReferensiOptions;
     function __construct ()
     {
         global $config, $doc;
@@ -194,30 +196,9 @@ class dataset extends \Gov2lib\crudHandler
         return $result;
     }
 
+    /** Filter panel M9 (json/dataset_filter.json); nilai lewat placeholder, field digabung AND. */
     function searchField(){
-        global $self;
-
-        $search = new \WhereClause('or');
-        if($_SESSION['search_referensi']){
-            foreach($_SESSION['search_referensi'] as $x){
-                $id = $x;
-                $search->add("parent.referensi_id LIKE '%{$id}%' ");
-            }
-        }
-
-        if($_SESSION['search_type']){
-            foreach($_SESSION['search_type'] as $x){
-                $type = $x;
-                $search->add("parent.type = '{$type}'");
-            }
-        }
-
-        if($_SESSION['search_keyword']){
-            $nama = trim($_SESSION['search_keyword']);
-            $search->add("parent.nama LIKE '%{$nama}%'");
-        }
-
-        return $search;
+        return $this->filterWhere('');
     }
 
     public function getDetail($id){
