@@ -22,7 +22,9 @@ module.exports = {
       if (refresh) {$(this.$el).off().select2("destroy").empty()}
       $(this.$el)
           // init select2
-          .select2({data: options_})
+          // width eksplisit: bawaan 'resolve' memakai lebar <select> saat init; di form Tambah Data modal masih
+          // tersembunyi (lebar 0 → 'auto' → kontainer menciut ke isi, minimal bila belum ada nilai).
+          .select2({data: options_, width: '100%'})
           .val(this.value)
           .trigger("change")
           // emit event on change.

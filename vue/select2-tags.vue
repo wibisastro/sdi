@@ -71,7 +71,8 @@
         var config = {
             placeholder: this.placeholder,
             data: this.cOptions,
-            multiple: multiple
+            multiple: multiple,
+            width: '100%' // lihat select2.vue: 'resolve' menghasilkan 'auto' bila <select> tersembunyi saat init
         };
 
         return config;
