@@ -10,7 +10,9 @@
 	</sdi-formfield>
 </div>
 
-<gov2tablerows></gov2tablerows>
+{# ringkasan "N of total T row(s)" mengikuti tablepack yang tampil: tab Terhapus ber-instance sendiri #}
+<gov2tablerows v-if="!is_deleted"></gov2tablerows>
+<gov2tablerows v-if="is_deleted" instance="terhapus"></gov2tablerows>
 <br>
 <mode-tabs
 	:tabs="[

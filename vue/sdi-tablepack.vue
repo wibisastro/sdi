@@ -1423,7 +1423,9 @@
                 
             },
             loadData: async function(data) {
-                this.gridData=Array.from(Object.keys(data), k=>data[k]);
+                // respons kosong = {"data":"empty","level":"1"} (bukan array): Array.from(...) menghasilkan ['empty','1'] dan
+                // paging() lalu menulis 'page' ke string -> TypeError (strict mode SFC). Tabel kosong = gridData [].
+                this.gridData = data['data'] === 'empty' ? [] : Array.from(Object.keys(data), k=>data[k]);
 
                 if (data['data'] === 'empty') {
                     this.records=0;
