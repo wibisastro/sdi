@@ -20,7 +20,6 @@ class dataset extends \Gov2lib\api {
         $self->content();
         $self->loadTable();
 
-        $self->filterResetData(''); // filter tak dibawa antar kunjungan
     }
 
     function count ($vars) {

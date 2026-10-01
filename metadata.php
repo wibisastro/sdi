@@ -30,7 +30,6 @@ class metadata extends \Gov2lib\api {
             $self->ses->authenticate('admin');
         // }
         
-        $self->filterResetData(''); // filter tidak dibawa antar kunjungan halaman
 
         $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'MetaData');

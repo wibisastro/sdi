@@ -20,7 +20,6 @@ class datadelete extends \Gov2lib\api {
         $self->loadTable();
         $self->content();
 
-        $self->filterResetData(''); // filter tak dibawa antar kunjungan
     }
 
     function count ($vars) {

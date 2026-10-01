@@ -1,12 +1,5 @@
 <template>
     <div>
-    <filter-search
-        v-if="isFilterSearch"
-        :post-url="postUrl"
-        :get-url="getUrl"
-        :instance="instance"
-        :options-url="filterOptionsUrl">
-    </filter-search>
     <b-overlay :show="loadingPage">
     <div class="main-box" v-if="isActive">
         <div class="main-box-body">
@@ -35,6 +28,14 @@
                         <ren-button v-if="showAdd" button-label="Tambah Data" v-show="!readonly && permission.canAdd" :instance="instance"></ren-button>
                     </div>
                 </div>
+            </div>
+            <!-- M9: chip filter aktif (filter bersifat global per elemen → bisa berasal dari halaman lain; jangan tersembunyi) -->
+            <div v-if="filterPanel && filterChips.length" class="d-flex flex-wrap align-items-center gap-1 mt-2">
+                <span v-for="c in filterChips" :key="c.name" class="badge bg-light text-dark border fw-normal">
+                    {{ c.label }}: {{ (c.teks || []).join(', ') }}
+                    <a href="#" class="ms-1 text-muted text-decoration-none" title="Hapus filter ini" @click.prevent="hapusChip(c)">&times;</a>
+                </span>
+                <a href="#" class="small ms-2" @click.prevent="resetSemuaFilter">Reset semua</a>
             </div>
             <div class="ren-table table-responsive mt-3">
                 <table :class="isClassTable">
@@ -659,11 +660,7 @@
               default: false
             },
             isTypeApproval: String,
-            isFilterSearch: {
-                type: Boolean,
-                default: false
-            },
-            // pola M9: filter di sidepanel (json/{mvc}_filter.json), pengganti isFilterSearch
+            // pola M9: filter di sidepanel (json/{mvc}_filter.json); menggantikan filter-search.vue yang sudah dihapus
             filterPanel: {
                 type: Boolean,
                 default: false
@@ -673,11 +670,6 @@
             filterScope: {
                 type: String,
                 default: null
-            },
-            // endpoint opsi filter-search (referensi+urusan) untuk halaman publik; kosong = GET bawaan filter-search
-            filterOptionsUrl: {
-                type: String,
-                default: ''
             },
             isHitungRekap: false,
             isHitungRekapKec: false,
@@ -767,8 +759,7 @@
             'column-download': httpVueLoader('/sdi/vue/column-download.vue'),
             'column-pelaksana': httpVueLoader('/sdi/vue/column-pelaksana.vue'),
             'column-telaah': httpVueLoader('/sdi/vue/column-telaah.vue'),
-            'btn-signed-download': httpVueLoader('/sdi/vue/btn-signed-download.vue'),
-            'filter-search': httpVueLoader('/sdi/vue/filter-search.vue')
+            'btn-signed-download': httpVueLoader('/sdi/vue/btn-signed-download.vue')
         },
         data () {
             var sortOrders = {};
@@ -777,6 +768,7 @@
             });
             return {
                 filterAktif: 0,
+                filterChips: [],
                 loadingPage: false,
                 gridData: [],
                 records:0,
@@ -910,6 +902,45 @@
             openFilterPanel: function () {
                 window.openFilterPanel({url: this.postUrl, instance: this.filterScopeValue(), title: 'Filter'});
             },
+            // badge + chip saat halaman dibuka (filter global bisa sudah aktif dari halaman lain)
+            loadFilterState: function () {
+                if (!this.filterPanel || !this.postUrl) {
+                    return;
+                }
+                axios.get(this.postUrl + '/filterFields', {params: {instance: this.filterScopeValue()}})
+                    .then(response => {
+                        var d = (response && response.data) || {};
+                        this.filterAktif = d.aktif || 0;
+                        this.filterChips = Array.isArray(d.chips) ? d.chips : [];
+                    })
+                    .catch(function () { /* badge/chip hanya pelengkap */ });
+            },
+            // hapus satu elemen: kirim ulang kondisi lengkap tanpa elemen itu
+            hapusChip: function (chip) {
+                var nilai = {}, teks = {};
+                this.filterChips.forEach(function (c) {
+                    if (c.name !== chip.name) {
+                        nilai[c.name] = c.nilai;
+                        teks[c.name] = c.teks || [];
+                    }
+                });
+                this.kirimFilter({cmd: 'filterApply', data: {instance: this.filterScopeValue(), nilai: nilai, teks: teks}});
+            },
+            resetSemuaFilter: function () {
+                this.kirimFilter({cmd: 'filterResetAll', data: {instance: this.filterScopeValue()}});
+            },
+            kirimFilter: function (payload) {
+                axios.post(this.postUrl, payload)
+                    .then(response => {
+                        var d = (response && response.data) || {};
+                        this.filterAktif = d.aktif || 0;
+                        this.filterChips = Array.isArray(d.chips) ? d.chips : [];
+                        if (this.isActive) {
+                            eventBus.$emit(`refreshData${this.instance}`, -1);
+                        }
+                    })
+                    .catch(err => eventBus.$emit('openNotif', sdiErr(err)));
+            },
             filterScopeValue: function () {
                 return this.filterScope !== null ? this.filterScope : (this.instance || '');
             },
@@ -923,6 +954,7 @@
                     return;
                 }
                 this.filterAktif = d.aktif || 0;
+                this.filterChips = Array.isArray(d.chips) ? d.chips : [];
                 // tablepack tak aktif (mis. tab kec/kel saat memilih kabupaten) tak perlu query berat
                 if (this.isActive) {
                     eventBus.$emit(`refreshData${this.instance}`, -1);
@@ -1699,6 +1731,9 @@
             this.setTableWidth();
             if (this.filterPanel) {
                 window.addEventListener('gov2filter:applied', this.onFilterApplied);
+                if (this.isActive) {
+                    this.loadFilterState();
+                }
             }
         },
         // Vue 3 memanggil beforeUnmount, Vue 2/compat beforeDestroy — keduanya aman (removeEventListener idempoten)
@@ -1717,6 +1752,12 @@
             }
         },
         watch: {
+            // tablepack yang baru aktif (mis. level wilayah berganti) memuat badge + chip filternya
+            isActive: function (nv) {
+                if (nv) {
+                    this.loadFilterState();
+                }
+            },
             allSelected: function () {
                 let selected = {};
                 if (this.allSelected) {

@@ -44,7 +44,6 @@ class dcat extends \Gov2lib\api {
         $GLOBALS['vueData']['dcatId'] = (int) ($vars['id'] ?? 0);
         $self->content();
 
-        $self->filterResetData('');
     }
 
     function count ($vars) {

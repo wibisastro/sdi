@@ -18,7 +18,6 @@ class perdataset extends \Gov2lib\api {
         $self->gov2nav->setDefaultNav('menu_all.xml');
 
         $this->accessPage();
-        $self->filterResetData(''); // filter tak dibawa antar kunjungan
 
         $doc->body("pageTitle", 'Per Data Set');
         $self->loadTable();
