@@ -2,7 +2,7 @@
   {"name": "keyword", "label": "Kata Kunci", "type": "text", "placeholder": "Masukkan kata kunci",
    "where": {"kolom": "parent.nama", "op": "like"}},
   {"name": "referensi", "label": "Referensi", "type": "select2-tags", "multiple": true,
-   "placeholder": "Pilih Referensi", "options_url": "/sdi/ref_referensi/bulk",
+   "placeholder": "Pilih Referensi", "options_url": "filterReferensi",
    "where": {"kolom": "parent.referensi_id", "op": "find_in_set"}},
   {"name": "type", "label": "Type", "type": "select2-tags", "multiple": true,
    "placeholder": "Pilih Type",
@@ -20,6 +20,6 @@
    ],
    "where": {"kolom": "parent.jenis", "op": "="}},
   {"name": "urusan", "label": "Urusan", "type": "select2", "placeholder": "Pilih Urusan",
-   "options_url": "getUrusanKategori",
+   "options_url": "filterUrusan",
    "where": {"kolom": "parent.urusan_id", "op": "=", "cast": "int"}}
 ]

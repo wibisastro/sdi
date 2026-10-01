@@ -28,7 +28,7 @@ trait FilterReferensiOptions
     public function filterReferensiData(): array
     {
         try {
-            return \DB::query("SELECT id, nama FROM {$this->tbl->ref_referensi} ORDER BY nama") ?: [];
+            return self::bersihkanNama(\DB::query("SELECT id, nama FROM {$this->tbl->ref_referensi} ORDER BY nama") ?: []);
         } catch (\MeekroDBException $e) {
             $this->exceptionHandler($e->getMessage());
             return [];
@@ -38,10 +38,19 @@ trait FilterReferensiOptions
     public function filterUrusanData(): array
     {
         try {
-            return \DB::query("SELECT id, nama FROM {$this->tbl->ref_urusan} WHERE level_label = 'kategori' ORDER BY kode, id") ?: [];
+            return self::bersihkanNama(\DB::query("SELECT id, nama FROM {$this->tbl->ref_urusan} WHERE level_label = 'kategori' ORDER BY kode, id") ?: []);
         } catch (\MeekroDBException $e) {
             $this->exceptionHandler($e->getMessage());
             return [];
         }
+    }
+
+    /** Data sumber kerap berekor spasi/NBSP (mis. "…PELAYANAN DASAR\u00a0") — dibuang di endpoint supaya teks pilihan & pencarian Select2 bersih. */
+    private static function bersihkanNama(array $rows): array
+    {
+        foreach ($rows as &$r) {
+            $r['nama'] = preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', (string) $r['nama']) ?? (string) $r['nama'];
+        }
+        return $rows;
     }
 }

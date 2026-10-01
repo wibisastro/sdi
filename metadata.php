@@ -8,6 +8,7 @@ use Gov2lib\Traits\FilterPanel;
 class metadata extends \Gov2lib\api {
     use HistoryMetadataEndpoints; // cmd getHistory / pulihkanHistory (vue/history-metadata.vue)
     use FilterPanel; // pola M9: cmd filterFields / filterApply / filterReset (json/metadata_filter.json)
+    use \App\sdi\lib\FilterReferensiOptions; // opsi dropdown filter: filterReferensi / filterUrusan
 
     function __construct() {
         global $self;

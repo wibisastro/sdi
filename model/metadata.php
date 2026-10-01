@@ -10,6 +10,7 @@ class metadata extends \Gov2lib\crudHandler
 {
     use HistoryMetadataTrait;
     use FilterPanel;
+    use \App\sdi\lib\FilterReferensiOptions;
 
     function __construct ()
     {

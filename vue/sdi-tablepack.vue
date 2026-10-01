@@ -1699,6 +1699,10 @@
                 window.addEventListener('gov2filter:applied', this.onFilterApplied);
             }
         },
+        // Vue 3 memanggil beforeUnmount, Vue 2/compat beforeDestroy — keduanya aman (removeEventListener idempoten)
+        beforeUnmount: function () {
+            window.removeEventListener('gov2filter:applied', this.onFilterApplied);
+        },
         beforeDestroy: function () {
             window.removeEventListener('gov2filter:applied', this.onFilterApplied);
         },
