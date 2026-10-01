@@ -43,6 +43,9 @@ class stunting extends \Gov2lib\crudHandler
         $GLOBALS['vueData']['is_rekapkec'] = false;
         $GLOBALS['vueData']['is_rekapkel'] = false;
         $GLOBALS['vueData']['is_webgrid'] = false;
+        // mode = tab (vue/mode-tabs.vue): daftar | input. Tab Input hanya tampil di level wilayah yang punya webgrid (lihat view)
+        $GLOBALS['vueData']['tab'] = 'daftar';
+        $GLOBALS['vueData']['grid_dirty'] = false; // isian webgrid belum tersimpan → mode-tabs minta konfirmasi
         $GLOBALS['vueData']['wilayah_data'] = null;
 
         $GLOBALS['vueCreated'] .= 'eventBus.$on("lastLevel", this.switchTable);';
@@ -59,29 +62,33 @@ class stunting extends \Gov2lib\crudHandler
                 this.is_rekapkab = false;
                 this.is_rekapkec = true;
                 this.is_rekapkel = false;
-                this.is_webgrid = false;
+                this.is_webgrid = false; this.tab = "daftar"; this.grid_dirty = false;
                 eventBus.$emit("refreshDatarekapkec",data["id"]);
             }else if(data.hasOwnProperty("level_label") && data.level_label == "kelurahan") {
                 this.is_rekapkab = false;
                 this.is_rekapkec = false;
                 this.is_rekapkel = true;
-                this.is_webgrid = false;
+                this.is_webgrid = false; this.tab = "daftar"; this.grid_dirty = false;
                 eventBus.$emit("refreshDatarekapkel",data["id"]);
             } else {
                 this.is_rekapkab = true;
                 this.is_rekapkec = false;
                 this.is_rekapkel = false;
-                this.is_webgrid = false;
+                this.is_webgrid = false; this.tab = "daftar"; this.grid_dirty = false;
                 eventBus.$emit("refreshDatarekapkab",data["id"]);
             }
         },
         setWebgrid: function(){
-            this.is_webgrid = true;
+            this.is_webgrid = true; this.tab = "input";
             this.is_rekapkec = false;
         },
         setRekapKec: function(){
-            this.is_webgrid = false;
+            this.is_webgrid = false; this.tab = "daftar"; this.grid_dirty = false;
             this.is_rekapkec = true;
+        },
+        setMode: function(key){
+            this.grid_dirty = false;
+            if (key === "input") { this.setWebgrid(); } else { this.setRekapKec(); }
         },
         ';
         $instances = ['rekapkab', 'rekapkec', 'rekapkel'];

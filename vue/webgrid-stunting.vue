@@ -64,7 +64,8 @@
         listTB: ['Sangat Pendek','Pendek','Normal','Tinggi'],
         listBBTB: ['Gizi Baik','Gizi Buruk','Gizi Kurang','Normal','Risiko Gizi Lebih','Gizi Lebih','Obesitas'],
         listProv: ['KALIMANTAN TIMUR'],
-        listKab: ['KUTAI KARTANEGARA']
+        listKab: ['KUTAI KARTANEGARA'],
+        dirty: false
       }
     },
     watch: {
@@ -227,7 +228,8 @@
               manualRowMove: false,
               manualColumnResize: true,
               manualRowResize: true,
-              afterChange: vm.onChange,
+              // tandai isian belum tersimpan (mode-tabs memakainya untuk konfirmasi pindah tab); loadData = bukan ulah pengguna
+afterChange: function (changes, source) { if (changes && source !== 'loadData') vm.setDirty(true); },
               colHeaders: vm.headers.map(el => el.toUpperCase()),
               columns: [
                   {type: 'text', validator: vm.validateNIP, allowEmpty: false},
@@ -307,6 +309,12 @@
                 vm.hot.render();
             })
       },
+      // status "ada isian belum tersimpan" → induk (@dirty-change) → <mode-tabs :dirty>
+      setDirty(v) {
+        if (this.dirty === v) { return; }
+        this.dirty = v;
+        this.$emit('dirty-change', v);
+      },
       clear() {
         if (this.hot) {
             this.hot.loadData([]);
@@ -371,6 +379,7 @@
                 this.openNotif(notif);
 
                 this.clear();
+                this.setDirty(false);
             }
             this.loading = false;
         })

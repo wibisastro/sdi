@@ -90,6 +90,12 @@ module.exports = {
     watch: {
         dirty: function (nv) {
             this.pasangUnload(nv);
+        },
+        // tab berubah dari luar (mis. ganti konteks wilayah mereset ke Daftar) → hash ikut, tanpa menambah riwayat
+        modelValue: function (nv) {
+            if (this.useHash && nv && this.hashKey() !== nv) {
+                window.history.replaceState(null, '', '#' + nv);
+            }
         }
     },
     mounted: function () {

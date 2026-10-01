@@ -12,6 +12,15 @@
 
 {# widget.vue (Pilih wilayah) diganti konteks topbar Wilayah + Instansi framework — rencana/sdi-topbar-wilayah-instansi.md #}
 <sdi-konteks></sdi-konteks>
+<mode-tabs
+	:tabs="[
+		{key: 'daftar', label: 'Daftar'},
+		{key: 'input', label: 'Input', show: is_rekapkec || is_webgrid}
+	]"
+	:model-value="tab"
+	:dirty="grid_dirty"
+	@change="setMode">
+</mode-tabs>
 
 
 <sdi-tablepack
@@ -60,13 +69,6 @@
     :is-bulk-approval="false"
     :readonly="true">
 </sdi-tablepack>
-
-<div class="row">
-	<div class="col-md-12">
-        <button v-if="is_webgrid" class="btn btn-primary" @click="setRekapKec">Browse</button>
-        <button v-if="is_rekapkec" class="btn btn-primary" @click="setWebgrid">Input</button>
-    </div>
-</div>
 
 <sdi-tablepack
     title="Kecamatan"
@@ -122,6 +124,7 @@
 </sdi-tablepack>
 <webgrid-stunting
     v-if="is_webgrid"
+    @dirty-change="grid_dirty = $event"
     :wilayah-data="wilayah_data"
     post-url="{{className}}">
 </webgrid-stunting>

@@ -55,7 +55,8 @@
           comments: [],
           remaining: [],
           listKecamatan: [],
-          listKelurahan: []
+          listKelurahan: [],
+          dirty: false
         }
       },
       watch: {
@@ -135,7 +136,8 @@
                 manualRowMove: false,
                 manualColumnResize: true,
                 manualRowResize: true,
-                afterChange: vm.onChange,
+                // tandai isian belum tersimpan (mode-tabs memakainya untuk konfirmasi pindah tab); loadData = bukan ulah pengguna
+afterChange: function (changes, source) { if (changes && source !== 'loadData') vm.setDirty(true); },
                 colHeaders: vm.headers.map(el => el.toUpperCase()),
                 columns: [
                     {type: 'numeric', validator: vm.replaceCharacter, allowEmpty: false},
@@ -221,6 +223,12 @@
                   vm.hot.render();
               })
         },
+        // status "ada isian belum tersimpan" → induk (@dirty-change) → <mode-tabs :dirty>
+        setDirty(v) {
+          if (this.dirty === v) { return; }
+          this.dirty = v;
+          this.$emit('dirty-change', v);
+        },
         clear() {
           if (this.hot) {
               this.hot.loadData([]);
@@ -286,12 +294,15 @@
                   if (res.data.hasOwnProperty('class')) {
                       this.openNotif(res.data.notification, res.data.class);
                       this.clear();
+                      this.setDirty(false);
                   } else {
                       let notif = 'Operasi IMPORT berhasil.';
   
                       if (res.data.hasOwnProperty('remaining') && res.data.remaining.length > 0) {
                           this.remaining = res.data.remaining;
                       }
+                      // baris yang gagal tetap di grid (remaining) = masih ada yang belum tersimpan
+                      this.setDirty(!!(res.data.remaining && res.data.remaining.length > 0));
   
                       if (res.data.hasOwnProperty('comments') && res.data.comments.length > 0) {
                           this.comments = res.data.comments;
