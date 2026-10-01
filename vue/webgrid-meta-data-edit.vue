@@ -92,6 +92,7 @@
         listOpd: [],
         // kode lisensi DCAT — sinkron dengan lib/DcatVocab.php & json/metadata.json
         listLisensi: ['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'ODbL-1.0'],
+        dirty: false,
       }
     },
     watch: {
@@ -204,6 +205,8 @@
               manualColumnResize: true,
               manualRowResize: true,
               afterChange: function(value, source) {
+                // tandai isian belum tersimpan (mode-tabs memakainya untuk konfirmasi pindah tab); loadData = bukan ulah pengguna
+                if (value && source !== 'loadData') { vm.setDirty(true); }
                 if (source == 'edit') {
                     var row = value[0][0];
                     var col = value[0][1];
@@ -304,6 +307,12 @@
         }
         eventBus.$emit('openNotif', payload)
       },
+      // status "ada isian belum tersimpan" → induk (@dirty-change) → <mode-tabs :dirty>
+      setDirty(v) {
+        if (this.dirty === v) { return; }
+        this.dirty = v;
+        this.$emit('dirty-change', v);
+      },
       save() {
         this.loading = true;
         const data = this.hot.getData();
@@ -335,6 +344,7 @@
                 this.openNotif(notif);
 
                 this.clear();
+                this.setDirty(false);
 
                 this.generateUUID();
                 this.loadListData();

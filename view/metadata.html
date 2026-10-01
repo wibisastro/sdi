@@ -12,19 +12,17 @@
 
 <gov2tablerows></gov2tablerows>
 <br>
-<div class="row">
-	<div class="col-md-12">
-        <button v-if="is_webgrid && !is_readonly" class="btn btn-primary" @click="setDataset">Browse</button>
-        <button v-if="is_dataset && !is_readonly" class="btn btn-primary" @click="setWebgridCreate">Tambah Webgrid</button>
-        <button v-if="is_dataset && !is_readonly" class="btn btn-primary" @click="setWebgridEdit">Edit Webgrid</button>
-		<div v-if="is_dataset && is_list_delete" class="dropdown d-inline-block">
-			<button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Lainnya</button>
-			<ul class="dropdown-menu">
-				<li><a class="dropdown-item" href="datadelete">Daftar Data Terhapus</a></li>
-			</ul>
-		</div>
-    </div>
-</div>
+<mode-tabs
+	:tabs="[
+		{key: 'daftar', label: 'Daftar'},
+		{key: 'tambah', label: 'Tambah', show: !is_readonly},
+		{key: 'ubah', label: 'Ubah', show: !is_readonly},
+		{key: 'terhapus', label: 'Terhapus', show: is_list_delete}
+	]"
+	:model-value="tab"
+	:dirty="grid_dirty"
+	@change="setMode">
+</mode-tabs>
 <br>
 <div class="row" v-if="is_dataset">
 	<div class="col-md-12">
@@ -52,6 +50,42 @@
 		</sdi-tablepack>
 	</div>
 </div>
+<div class="row" v-if="is_deleted && is_list_delete">
+	<div class="col-md-12">
+		<sdi-tablepack
+				:is-active="true"
+				get-url="datadelete"
+				post-url="datadelete"
+				instance="terhapus"
+				filter-scope=""
+				:columns="['data_id','nama','opd', 'deleted_by', 'deleted_at']"
+				:custom-column-names="{
+					nama: 'DATASET',
+					data_id: 'ID'
+				}"
+				:filter-key="searchQuery"
+				:item-per-page="itemPerPage"
+				:drillup="false"
+				:interval="interval"
+				:recursive="false"
+				:readonly="true"
+				:is-bulk-approval="false"
+				:scroll-interval="scrollInterval"
+				:is-collapsible-row="true"
+				:is-search="false"
+				:filter-panel="true"
+				:is-new-header-column="true"
+				:is-custom-toolbox="true"
+				:is-rollback-data="true">
+		</sdi-tablepack>
+		<b-row class="mb-3">
+			<b-col>
+				<btn-download get-mvc="datadelete" :buttons="[{cmd: 'xlsAll', label:'Semua'}, {cmd: 'xlsPerPage', label:'Per Page'}]" label="Download XLS" float="float-end"></btn-download>
+				<btn-download get-mvc="datadelete" :buttons="[{cmd: 'csvAll', label:'Semua'}, {cmd: 'csvPerPage', label:'Per Page'}]" label="Download CSV" float="float-end"></btn-download>
+			</b-col>
+		</b-row>
+	</div>
+</div>
 <history-metadata get-url="metadata"></history-metadata>
 <spasial-kombinasi></spasial-kombinasi>
 <spasial-lingkaran></spasial-lingkaran>
@@ -59,12 +93,14 @@
 
 <webgrid-meta-data-create
     v-if="is_webgrid && type == 'create'"
+    @dirty-change="grid_dirty = $event"
 	:type="type"
     post-url="{{className}}">
 </webgrid-meta-data-create>
 
 <webgrid-meta-data-edit
     v-if="is_webgrid && type == 'edit'"
+    @dirty-change="grid_dirty = $event"
 	:type="type"
     post-url="{{className}}">
 </webgrid-meta-data-edit>

@@ -65,29 +65,29 @@ class metadata extends \Gov2lib\crudHandler
         //---gov2formfield
         $GLOBALS['vueData']['fieldurl'] = $this->className.'/fields'; //<-overwrite default
 
+        // mode halaman = tab (vue/mode-tabs.vue): daftar | tambah | ubah | terhapus. is_dataset/is_webgrid/type diturunkan dari tab
+        // supaya body lama (tablepack, webgrid-meta-data-create|edit) tidak berubah.
+        $GLOBALS['vueData']['tab'] = 'daftar';
         $GLOBALS['vueData']['is_dataset'] = true;
         $GLOBALS['vueData']['is_webgrid'] = false;
+        $GLOBALS['vueData']['is_deleted'] = false;
+        $GLOBALS['vueData']['grid_dirty'] = false; // isian webgrid belum tersimpan → mode-tabs minta konfirmasi
         $GLOBALS['vueData']['type'] = '';
         $GLOBALS['vueData']['is_readonly'] = $readonly;
         $GLOBALS['vueData']['is_public'] = $self->ses->val['account_id'] ? true : false;
         $GLOBALS['vueData']['is_list_delete'] = $role == 'webmaster' ? true : false;
 
         $GLOBALS['vueMethods'] .= '
-            setWebgridCreate: function(){
-                this.type = `create`;
-                this.is_webgrid = true;
-                this.is_dataset = false;
-            },
-            setWebgridEdit: function(){
-                this.type = `edit`;
-                this.is_webgrid = true;
-                this.is_dataset = false;
-            },
-            setDataset: function(){
-                this.type = ``;
-                this.is_webgrid = false;
-                this.is_dataset = true;
-                eventBus.$emit("refreshData", 0);
+            setMode: function(key){
+                this.grid_dirty = false;
+                this.tab = key;
+                this.is_dataset = (key === "daftar");
+                this.is_webgrid = (key === "tambah" || key === "ubah");
+                this.is_deleted = (key === "terhapus");
+                this.type = key === "tambah" ? `create` : (key === "ubah" ? `edit` : ``);
+                if (key === "daftar") {
+                    eventBus.$emit("refreshData", 0);
+                }
             },';
     }
 
