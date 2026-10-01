@@ -88,7 +88,8 @@
           readOnlyFormula: false,
           readOnlyReferensi: false,
           hiddenColumns: [0],
-          proses: false
+          proses: false,
+          dirty: false
         }
       },
       watch: {
@@ -164,6 +165,8 @@
                 manualRowMove: false,
                 manualColumnResize: true,
                 manualRowResize: true,
+                // tandai isian belum tersimpan (mode-tabs memakainya untuk konfirmasi pindah tab); loadData = bukan ulah pengguna
+                afterChange: function (changes, source) { if (changes && source !== 'loadData') vm.setDirty(true); },
                 colWidths: [50,1000],
                 nestedHeaders: [
                   ['A','B'],
@@ -227,6 +230,12 @@
           }
           eventBus.$emit('openNotif', payload)
         },
+        // status "ada isian belum tersimpan" → induk (@dirty-change) → <mode-tabs :dirty>
+        setDirty(v) {
+          if (this.dirty === v) { return; }
+          this.dirty = v;
+          this.$emit('dirty-change', v);
+        },
         save() {
           this.loading = true;
           const data = this.hot.getData();
@@ -258,6 +267,7 @@
                   this.openNotif(notif);
   
                   this.clear();
+                  this.setDirty(false);
   
                   this.generateUUID();
                   this.loadListData();

@@ -12,13 +12,16 @@
 
 <gov2tablerows></gov2tablerows>
 <br>
-<div class="row">
-	<div class="col-md-12">
-		<button v-if="is_webgrid && is_public && !is_readonly" class="btn btn-primary" @click="setDataset">Browse</button>
-        <button v-if="is_dataset && is_public && !is_readonly" class="btn btn-primary" @click="setWebgridCreate">Tambah Webgrid</button>
-        <button v-if="is_dataset && is_public && !is_readonly" class="btn btn-primary" @click="setWebgridEdit">Edit Webgrid</button>
-    </div>
-</div>
+<mode-tabs
+	:tabs="[
+		{key: 'daftar', label: 'Daftar'},
+		{key: 'tambah', label: 'Tambah', show: is_public && !is_readonly},
+		{key: 'ubah', label: 'Ubah', show: is_public && !is_readonly}
+	]"
+	:model-value="tab"
+	:dirty="grid_dirty"
+	@change="setMode">
+</mode-tabs>
 <br>
 <div class="row" v-if="is_dataset">
 	<div class="col-md-12">
@@ -71,12 +74,14 @@
 
 <webgrid-daftar-data-create
     v-if="is_webgrid && type == 'create'"
+    @dirty-change="grid_dirty = $event"
 	:type="type"
     post-url="{{className}}">
 </webgrid-daftar-data-create>
 
 <webgrid-daftar-data-edit
     v-if="is_webgrid && type == 'edit'"
+    @dirty-change="grid_dirty = $event"
 	:type="type"
     post-url="{{className}}">
 </webgrid-daftar-data-edit>
