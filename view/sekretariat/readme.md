@@ -6,4 +6,4 @@
 - Relasi: `detail/{id}` memakai **account_id** member (kolom `account_id`, bukan `id` baris view).
 - Aturan bisnis: MVC ini tidak mengubah data. Mengubah role → Pengaturan > Role (`gov2login`); penugasan instansi/wilayah/data → `opdmember`, `wilayahmember`, `datamember` (webmaster). Urutan yang benar: ubah role → akun login ulang → penugasan → akun refresh.
 
-Kontrak API: `/sdi/sekretariat/readme/manifest` · riwayat versi: `/sdi/sekretariat/readme/release`.
+Kontrak API: `/sdi/sekretariat/artefak/manifes` · riwayat versi: `/sdi/sekretariat/artefak/rilis`.

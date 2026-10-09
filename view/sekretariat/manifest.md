@@ -43,7 +43,7 @@
 ```
 <!-- manifest:app end -->
 
-Dokumen MVC ini: `/sdi/sekretariat/readme` (konteks) · `/sdi/sekretariat/readme/manifest` (kontrak API) · `/sdi/sekretariat/readme/release` (riwayat) · `/sdi/sekretariat/readme/spec` (prompt spesifikasi) · tambah `/raw` untuk markdown mentah. Indeks app: `/sdi/readme`.
+Dokumen MVC ini: `/sdi/sekretariat/artefak` (konteks) · `/sdi/sekretariat/artefak/manifes` (kontrak API) · `/sdi/sekretariat/artefak/rilis` (riwayat) · `/sdi/sekretariat/artefak/spek` (prompt spesifikasi) · tambah `/berkas` untuk markdown mentah. Indeks app: `/sdi/artefak`.
 
 ## Konvensi transport
 
@@ -53,7 +53,7 @@ Dokumen MVC ini: `/sdi/sekretariat/readme` (konteks) · `/sdi/sekretariat/readme
 <!-- manifest:mvc:sekretariat start -->
 ### sekretariat — Petugas
 
-Konteks: Monitoring petugas (Narasi SEKRETARIAT - MONITORING): daftar member beserta role dan penugasan instansi/wilayah dari view `sekretariat`; baca-saja — tidak ada cmd tulis (ubah role di gov2login, penugasan di opdmember/wilayahmember/datamember). (narasi: `…/sekretariat/readme`). Pola P1 + M4 + M6; tabel `sekretariat`; auth `admin` (hanya halaman index() — cmd JSON anonim (J09)).
+Konteks: Monitoring petugas (Narasi SEKRETARIAT - MONITORING): daftar member beserta role dan penugasan instansi/wilayah dari view `sekretariat`; baca-saja — tidak ada cmd tulis (ubah role di gov2login, penugasan di opdmember/wilayahmember/datamember). (narasi: `…/sekretariat/artefak`). Pola P1 + M4 + M6; tabel `sekretariat`; auth `admin` (hanya halaman index() — cmd JSON anonim (J09)).
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
