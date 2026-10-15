@@ -8,7 +8,7 @@
   "mvc": "interopdata",
   "judul": "Interop Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,10 +58,10 @@ Konteks: Perencanaan prinsip interoperabilitas SDI: per daftar data (konsep data
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/interopdata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks; id diabaikan |
-| table | GET | /sdi/interopdata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, daftar_data_id, konsep_data, interop_data_id, protocol, data_endpoint, authtentication, authorization_endpoint, format, size, satuan, keterangan} | {data:'empty'} | satu halaman daftar data instansi konteks LEFT JOIN interop_data (konsep tanpa interop tetap tampil); scroll diingat di sesi untuk webgrid; id diabaikan |
-| detail | GET | /sdi/interopdata/detail/{id} | wajib: id | {konsep_data, protocol, data_endpoint, authtentication:'Ya'|'Tidak', authorization_endpoint, format, size} | kartu interop satu daftar data (id = daftar_data.id) |
+| table | GET | /sdi/interopdata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, daftar_data_id, konsep_data, interop_data_id, protocol, data_endpoint, authtentication, authorization_endpoint, format, size, satuan, keterangan} / {data:'empty'} | satu halaman daftar data instansi konteks LEFT JOIN interop_data (konsep tanpa interop tetap tampil); scroll diingat di sesi untuk webgrid; id diabaikan |
+| detail | GET | /sdi/interopdata/detail/{id} | wajib: id | {konsep_data, protocol, data_endpoint, authtentication:'Ya' / 'Tidak', authorization_endpoint, format, size} | kartu interop satu daftar data (id = daftar_data.id) |
 | getDataWebgrid | GET | /sdi/interopdata/getDataWebgrid | — | array of array | isi webgrid: halaman yang sama dengan pemanggilan table terakhir (scroll dari sesi) sebagai baris 11 kolom [interop_data_id, daftar_data_id, konsep_data, satuan, protocol, data_endpoint, auth Ya/Tidak, authorization_endpoint, format, size, keterangan] |
-| save | POST | `{cmd:'save', data}` → /sdi/interopdata | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | galat 'ERROR:… baris ke=N …' | simpan baris webgrid: validasi (protocol http|ftp|soap, auth Ya|Tidak, endpoint/format/size wajib; nilai format tidak benar-benar diperiksa) lalu upsert interop_data per baris berdasarkan kolom 0 (id interop); tidak memeriksa bahwa daftar data milik instansi konteks |
+| save | POST | `{cmd:'save', data}` → /sdi/interopdata | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / galat 'ERROR:… baris ke=N …' | simpan baris webgrid: validasi (protocol http / ftp / soap, auth Ya / Tidak, endpoint/format/size wajib; nilai format tidak benar-benar diperiksa) lalu upsert interop_data per baris berdasarkan kolom 0 (id interop); tidak memeriksa bahwa daftar data milik instansi konteks |
 | validate | GET | /sdi/interopdata/validate | — | null | helper validasi internal untuk save, bukan cmd (dipanggil langsung tanpa daftar baris tidak bermakna) |
 
 Alur: **rincian** table → detail.
@@ -102,7 +102,7 @@ Field form (* = wajib): meta_data_id* gov2component (sumber: vue/field-meta_data
         "id"
       ],
       "ringkas": "satu halaman daftar data instansi konteks LEFT JOIN interop_data (konsep tanpa interop tetap tampil); scroll diingat di sesi untuk webgrid; id diabaikan",
-      "balasan": "array baris {id, nama, daftar_data_id, konsep_data, interop_data_id, protocol, data_endpoint, authtentication, authorization_endpoint, format, size, satuan, keterangan} | {data:'empty'}"
+      "balasan": "array baris {id, nama, daftar_data_id, konsep_data, interop_data_id, protocol, data_endpoint, authtentication, authorization_endpoint, format, size, satuan, keterangan} / {data:'empty'}"
     },
     "detail": {
       "method": "GET",
@@ -111,7 +111,7 @@ Field form (* = wajib): meta_data_id* gov2component (sumber: vue/field-meta_data
         "id"
       ],
       "ringkas": "kartu interop satu daftar data (id = daftar_data.id)",
-      "balasan": "{konsep_data, protocol, data_endpoint, authtentication:'Ya'|'Tidak', authorization_endpoint, format, size}"
+      "balasan": "{konsep_data, protocol, data_endpoint, authtentication:'Ya' / 'Tidak', authorization_endpoint, format, size}"
     },
     "getDataWebgrid": {
       "method": "GET",
@@ -146,8 +146,8 @@ Field form (* = wajib): meta_data_id* gov2component (sumber: vue/field-meta_data
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan baris webgrid: validasi (protocol http|ftp|soap, auth Ya|Tidak, endpoint/format/size wajib; nilai format tidak benar-benar diperiksa) lalu upsert interop_data per baris berdasarkan kolom 0 (id interop); tidak memeriksa bahwa daftar data milik instansi konteks",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | galat 'ERROR:… baris ke=N …'"
+      "ringkas": "simpan baris webgrid: validasi (protocol http / ftp / soap, auth Ya / Tidak, endpoint/format/size wajib; nilai format tidak benar-benar diperiksa) lalu upsert interop_data per baris berdasarkan kolom 0 (id interop); tidak memeriksa bahwa daftar data milik instansi konteks",
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / galat 'ERROR:… baris ke=N …'"
     },
     "validate": {
       "method": "GET",

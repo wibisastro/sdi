@@ -8,7 +8,7 @@
   "mvc": "pelatihan",
   "judul": "Pelatihan",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -59,11 +59,11 @@ Konteks: Catatan peserta pelatihan (nama peserta, jabatan, unit kerja, tanggal) 
 |---|---|---|---|---|---|
 | fields | GET | /sdi/pelatihan/fields | — | array field | definisi field form (json/pelatihan.json); field pertama cmd |
 | count | GET | /sdi/pelatihan/count/{id} | wajib: id | {totalRecord} | jumlah seluruh peserta; kirim id 0 (tabel datar tanpa parent_id, id lain memicu galat SQL) |
-| table | GET | /sdi/pelatihan/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty', level:'1'} | satu halaman peserta (LIMIT per scroll); id diabaikan |
+| table | GET | /sdi/pelatihan/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty', level:'1'} | satu halaman peserta (LIMIT per scroll); id diabaikan |
 | add | POST | `{cmd:'add', nama_peserta, jabatan, unit_kerja, tanggal}` → /sdi/pelatihan | wajib: nama_peserta, jabatan, unit_kerja, tanggal | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah baris |
 | edit | GET | /sdi/pelatihan/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
-| update | POST | `{cmd:'update', id, nama_peserta, jabatan, unit_kerja, tanggal}` → /sdi/pelatihan | wajib: id, nama_peserta, jabatan, unit_kerja, tanggal | class is-info | is-danger | ubah peserta (panggil edit/{id} dulu) — validasi kolom wajib tidak berjalan; member mana pun dapat mengubah baris siapa pun |
-| del | POST | `{cmd:'del', id}` → /sdi/pelatihan | wajib: id | class is-primary (confirmClose) | 422 {id:'No ID number'} | hapus peserta (destruktif) — member mana pun bisa menghapus baris siapa pun; edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
+| update | POST | `{cmd:'update', id, nama_peserta, jabatan, unit_kerja, tanggal}` → /sdi/pelatihan | wajib: id, nama_peserta, jabatan, unit_kerja, tanggal | class is-info / is-danger | ubah peserta (panggil edit/{id} dulu) — validasi kolom wajib tidak berjalan; member mana pun dapat mengubah baris siapa pun |
+| del | POST | `{cmd:'del', id}` → /sdi/pelatihan | wajib: id | class is-primary (confirmClose) / 422 {id:'No ID number'} | hapus peserta (destruktif) — member mana pun bisa menghapus baris siapa pun; edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del.
 
@@ -107,7 +107,7 @@ Field form (* = wajib): nama_peserta* text · jabatan* text · unit_kerja* text 
         "id"
       ],
       "ringkas": "satu halaman peserta (LIMIT per scroll); id diabaikan",
-      "balasan": "array baris | {data:'empty', level:'1'}"
+      "balasan": "array baris / {data:'empty', level:'1'}"
     },
     "add": {
       "method": "POST",
@@ -150,7 +150,7 @@ Field form (* = wajib): nama_peserta* text · jabatan* text · unit_kerja* text 
       ],
       "opsional": [],
       "ringkas": "ubah peserta (panggil edit/{id} dulu) — validasi kolom wajib tidak berjalan; member mana pun dapat mengubah baris siapa pun",
-      "balasan": "class is-info | is-danger"
+      "balasan": "class is-info / is-danger"
     },
     "del": {
       "method": "POST",
@@ -162,7 +162,7 @@ Field form (* = wajib): nama_peserta* text · jabatan* text · unit_kerja* text 
         "id"
       ],
       "ringkas": "hapus peserta (destruktif) — member mana pun bisa menghapus baris siapa pun; edit/{id} dulu dan minta konfirmasi pengguna",
-      "balasan": "class is-primary (confirmClose) | 422 {id:'No ID number'}",
+      "balasan": "class is-primary (confirmClose) / 422 {id:'No ID number'}",
       "konfirmasi": "edit"
     }
   },

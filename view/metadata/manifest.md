@@ -8,7 +8,7 @@
   "mvc": "metadata",
   "judul": "MetaData",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -59,27 +59,27 @@ Konteks: Kelengkapan metadata daftar data (tabel `daftar_data`): instansi produs
 |---|---|---|---|---|---|
 | fields | GET | /sdi/metadata/fields | — | array field | definisi field form (json/metadata.json); field pertama cmd |
 | count | GET | /sdi/metadata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data dengan saringan instansi & panel filter yang sama dengan table; id tidak dipakai (kirim 0) |
-| table | GET | /sdi/metadata/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty'} | satu halaman {id, referensi_id, kodeindikator, nama, jenis, jenis_spasial, cara_hitung, formula, type, deskripsi, kata_kunci, lisensi, urusan_lama, urusan, opd, satuan}; login ber-instansi → hanya instansi konteks (portal bps semua); scroll disimpan di sesi |
-| add | POST | `{cmd:'add', opd_id, nama, jenis, sifat_data_id, type, periode, jadwal_rilis, referensi_id, data_formula_id, kodeindikator, jenis_spasial, satuan_id, pertumbuhan_id, formula, prioritas, cara_hitung, deskripsi, kata_kunci, lisensi, kontak_nama, kontak_email, tanggal_terbit, urusan_id}` → /sdi/metadata | wajib: opd_id, nama, jenis, sifat_data_id, type, periode, jadwal_rilis, referensi_id, data_formula_id; opsional: kodeindikator, jenis_spasial, satuan_id, pertumbuhan_id, formula, prioritas, cara_hitung, deskripsi, kata_kunci, lisensi, kontak_nama, kontak_email, tanggal_terbit, urusan_id | {class:'is-primary', id} | 422 is-warning bila kolom wajib kosong | tambah daftar data + metadata (periode_tahun = tahun aktif, jenis_spasial default polygon) dan catat ke history_metadata; referensi_id dan data_formula_id dikirim sebagai array id (boleh []) — bila tidak dikirim implode gagal (500); tidak memeriksa role |
+| table | GET | /sdi/metadata/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty'} | satu halaman {id, referensi_id, kodeindikator, nama, jenis, jenis_spasial, cara_hitung, formula, type, deskripsi, kata_kunci, lisensi, urusan_lama, urusan, opd, satuan}; login ber-instansi → hanya instansi konteks (portal bps semua); scroll disimpan di sesi |
+| add | POST | `{cmd:'add', opd_id, nama, jenis, sifat_data_id, type, periode, jadwal_rilis, referensi_id, data_formula_id, kodeindikator, jenis_spasial, satuan_id, pertumbuhan_id, formula, prioritas, cara_hitung, deskripsi, kata_kunci, lisensi, kontak_nama, kontak_email, tanggal_terbit, urusan_id}` → /sdi/metadata | wajib: opd_id, nama, jenis, sifat_data_id, type, periode, jadwal_rilis, referensi_id, data_formula_id; opsional: kodeindikator, jenis_spasial, satuan_id, pertumbuhan_id, formula, prioritas, cara_hitung, deskripsi, kata_kunci, lisensi, kontak_nama, kontak_email, tanggal_terbit, urusan_id | {class:'is-primary', id} / 422 is-warning bila kolom wajib kosong | tambah daftar data + metadata (periode_tahun = tahun aktif, jenis_spasial default polygon) dan catat ke history_metadata; referensi_id dan data_formula_id dikirim sebagai array id (boleh []) — bila tidak dikirim implode gagal (500); tidak memeriksa role |
 | edit | GET | /sdi/metadata/edit/{id} | wajib: id | objek baris | satu baris daftar_data untuk form ubah; data_formula_id dikembalikan sebagai array — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, opd_id, nama, jenis, sifat_data_id, type, periode, jadwal_rilis, referensi_id, data_formula_id, kodeindikator, jenis_spasial, satuan_id, pertumbuhan_id, formula, prioritas, cara_hitung, deskripsi, kata_kunci, lisensi, kontak_nama, kontak_email, tanggal_terbit, urusan_id}` → /sdi/metadata | wajib: id, opd_id, nama, jenis, sifat_data_id, type, periode, jadwal_rilis, referensi_id, data_formula_id; opsional: kodeindikator, jenis_spasial, satuan_id, pertumbuhan_id, formula, prioritas, cara_hitung, deskripsi, kata_kunci, lisensi, kontak_nama, kontak_email, tanggal_terbit, urusan_id | {class:'is-info'} | ubah seluruh metadata satu daftar data (panggil edit/{id} dulu); kolom yang tidak dikirim menjadi kosong; perubahan dicatat ke history_metadata; tidak memeriksa role |
-| del | POST | `{cmd:'del', id}` → /sdi/metadata | wajib: id | {class:'is-primary', callback:'confirmClose', id} | {class:'danger', notification:'Error Log History: …'} | DESTRUKTIF: salin baris ke history_daftar_data lalu hapus dari daftar_data (pulihkan lewat datadelete, webmaster); tidak memeriksa role — tampilkan edit/{id} dan minta konfirmasi; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/metadata | wajib: id | {class:'is-primary', callback:'confirmClose', id} / {class:'danger', notification:'Error Log History: …'} | DESTRUKTIF: salin baris ke history_daftar_data lalu hapus dari daftar_data (pulihkan lewat datadelete, webmaster); tidak memeriksa role — tampilkan edit/{id} dan minta konfirmasi; panggil `edit` dulu, minta konfirmasi pengguna |
 | getDaftarData | GET | /sdi/metadata/getDaftarData | — | [{id, nama, portal}] | sumber dropdown daftar data lintas instansi (type selain pertumbuhan) untuk field Daftar Data, Pertumbuhan dan Data Formula |
 | detail | GET | /sdi/metadata/detail/{id} | wajib: id | objek detail | kartu metadata satu daftar data (id = daftar_data.id) termasuk DCAT, satuan+rekap, sifat, definisi standar, pembuat/pengubah; referensi sebagai daftar nama |
 | getListCreateWebgrid | GET | /sdi/metadata/getListCreateWebgrid | — | {opd:[nama], satuan:[nama], referensi:[nama], urusan:[nama]} | opsi kolom webgrid Tambah: nama instansi (eselon2; hanya instansi konteks bila ada), satuan, referensi, urusan (level urusan) |
 | getListEditWebgrid | GET | /sdi/metadata/getListEditWebgrid | — | {list:[[id, nama, null, formula, type, cara_hitung, opd, deskripsi, kata_kunci, lisensi], …], opd:[nama]} | isi awal webgrid Ubah dari halaman tabel terakhir (scroll di sesi) + opsi instansi |
-| save | POST | `{cmd:'save', data}` → /sdi/metadata | wajib: data.type, data.data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | {class:'error', notification} | simpan massal webgrid; nama satuan/referensi/instansi dipetakan ke id (create: sifat Terbuka, type angka, periode tahunan; upsert per instansi+nama); validasi server dikomentari sehingga nilai tak dikenal tersimpan kosong, dan kolom urusan create dicari di tabel instansi (urusan_id salah); dicatat ke history_metadata; tanpa cek role |
+| save | POST | `{cmd:'save', data}` → /sdi/metadata | wajib: data.type, data.data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / {class:'error', notification} | simpan massal webgrid; nama satuan/referensi/instansi dipetakan ke id (create: sifat Terbuka, type angka, periode tahunan; upsert per instansi+nama); validasi server dikomentari sehingga nilai tak dikenal tersimpan kosong, dan kolom urusan create dicari di tabel instansi (urusan_id salah); dicatat ke history_metadata; tanpa cek role |
 | validate | GET | /sdi/metadata/validate | — | galat 500 | BUKAN endpoint: helper validasi baris webgrid (pemanggilannya di save dikomentari) yang ikut terbuka karena public; dipanggil langsung gagal (butuh 2 argumen) |
 | getDataSpasialPoint | GET | /sdi/metadata/getDataSpasialPoint | — | [{id, nama, portal}] | daftar data Spasial jenis point instansi konteks yang sudah punya berkas KML di folder dokumen — pilihan titik pusat untuk spasial lingkaran |
 | getDataSpasial | GET | /sdi/metadata/getDataSpasial | — | [{id, nama, portal}] | daftar data Spasial jenis polygon instansi konteks yang sudah punya berkas KML — pilihan untuk spasial kombinasi/tematik |
 | getDataStatistik | GET | /sdi/metadata/getDataStatistik | — | [{id, nama, portal}] | daftar data non-Spasial instansi konteks yang sudah punya nilai di level kelurahan — pilihan data statistik untuk lingkaran/tematik |
-| saveSpasialKombinasi | POST | `{cmd:'saveSpasialKombinasi', data}` → /sdi/metadata | wajib: data.id, data.row | {class:'success', notification:'Data Berhasil disimpan'} | {class:'error', notification} | set formula '#a+#b…' dan data_formula_id baris tujuan dari beberapa data spasial (peta gabungan); menulis daftar_data tanpa cek role dan tanpa catat riwayat |
-| saveSpasialLingkaran | POST | `{cmd:'saveSpasialLingkaran', data}` → /sdi/metadata | wajib: data.id, data.statistikId, data.radius, data.row | array notifikasi [{class:'success'|'warning'|'danger', notification}] | set formula '#point+radius+(#stat…)' lalu bangkitkan KML lingkaran (32 titik) dari setiap titik KML sumber ke folder dokumen baris tujuan, menimpa berkas bernama sama; tanpa cek role |
+| saveSpasialKombinasi | POST | `{cmd:'saveSpasialKombinasi', data}` → /sdi/metadata | wajib: data.id, data.row | {class:'success', notification:'Data Berhasil disimpan'} / {class:'error', notification} | set formula '#a+#b…' dan data_formula_id baris tujuan dari beberapa data spasial (peta gabungan); menulis daftar_data tanpa cek role dan tanpa catat riwayat |
+| saveSpasialLingkaran | POST | `{cmd:'saveSpasialLingkaran', data}` → /sdi/metadata | wajib: data.id, data.statistikId, data.radius, data.row | array notifikasi [{class:'success' / 'warning' / 'danger', notification}] | set formula '#point+radius+(#stat…)' lalu bangkitkan KML lingkaran (32 titik) dari setiap titik KML sumber ke folder dokumen baris tujuan, menimpa berkas bernama sama; tanpa cek role |
 | generateCircleCoordinates | GET | /sdi/metadata/generateCircleCoordinates | — | galat 500 | BUKAN endpoint: helper koordinat lingkaran untuk saveSpasialLingkaran yang ikut terbuka karena public; dipanggil langsung gagal (butuh 3 argumen) |
 | generateColorOpacityGradation | GET | /sdi/metadata/generateColorOpacityGradation | — | galat 500 | BUKAN endpoint: helper gradasi opasitas warna untuk peta tematik; dipanggil langsung gagal (butuh 2 argumen) |
 | searchFile | GET | /sdi/metadata/searchFile | — | galat 500 | BUKAN endpoint: helper pencocokan nama berkas KML; dipanggil langsung gagal (butuh 2 argumen) |
-| saveSpasialTematikKelurahan | POST | `{cmd:'saveSpasialTematikKelurahan', data}` → /sdi/metadata | wajib: data.id, data.statistikId, data.row | array notifikasi [{class, notification:'Generate Spasial Kelurahan Berhasil' | galat}] | set formula tematik lalu bangkitkan KML per kelurahan berwarna (opasitas sesuai nilai statistik) ke folder dokumen baris tujuan, menimpa berkas lama; tanpa cek role |
-| saveSpasialTematikKecamatan | POST | `{cmd:'saveSpasialTematikKecamatan', data}` → /sdi/metadata | wajib: data.id, data.statistikId, data.row | array notifikasi [{class, notification:'Generate Spasial Kecamatan Berhasil' | galat}] | bangkitkan KML tematik per kecamatan (opasitas sesuai nilai) + gabungan 0_0_kabupaten.kml ke folder dokumen baris tujuan, menimpa berkas lama; berbeda dari versi kelurahan, formula baris tujuan TIDAK diperbarui; tanpa cek role |
+| saveSpasialTematikKelurahan | POST | `{cmd:'saveSpasialTematikKelurahan', data}` → /sdi/metadata | wajib: data.id, data.statistikId, data.row | array notifikasi [{class, notification:'Generate Spasial Kelurahan Berhasil' / galat}] | set formula tematik lalu bangkitkan KML per kelurahan berwarna (opasitas sesuai nilai statistik) ke folder dokumen baris tujuan, menimpa berkas lama; tanpa cek role |
+| saveSpasialTematikKecamatan | POST | `{cmd:'saveSpasialTematikKecamatan', data}` → /sdi/metadata | wajib: data.id, data.statistikId, data.row | array notifikasi [{class, notification:'Generate Spasial Kecamatan Berhasil' / galat}] | bangkitkan KML tematik per kecamatan (opasitas sesuai nilai) + gabungan 0_0_kabupaten.kml ke folder dokumen baris tujuan, menimpa berkas lama; berbeda dari versi kelurahan, formula baris tujuan TIDAK diperbarui; tanpa cek role |
 | bulk | GET | /sdi/metadata/bulk | — | [{id, nama, opd, jadwal_rilis, periode, type, formula, …, referensi:'nama,…'}] | seluruh metadata daftar data lintas instansi (tidak tersaring sifat/instansi — jangan dianggap data publik) diperkaya nama referensi, satuan, urusan, sifat, definisi, nama pembuat/pengubah; galat DB mencetak pesan lalu exit |
 | getUrusanKategori | GET | /sdi/metadata/getUrusanKategori | — | [baris ref_urusan] | seluruh baris ref_urusan level kategori (dipakai opsi filter urusan) |
 | getHistory | POST | `{cmd:'getHistory', data}` → /sdi/metadata | wajib: data.id | array riwayat | riwayat perubahan metadata satu daftar data (data.id = daftar_data.id), terbaru dulu |
@@ -145,7 +145,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "id"
       ],
       "ringkas": "satu halaman {id, referensi_id, kodeindikator, nama, jenis, jenis_spasial, cara_hitung, formula, type, deskripsi, kata_kunci, lisensi, urusan_lama, urusan, opd, satuan}; login ber-instansi → hanya instansi konteks (portal bps semua); scroll disimpan di sesi",
-      "balasan": "array baris | {data:'empty'}"
+      "balasan": "array baris / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -181,7 +181,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "urusan_id"
       ],
       "ringkas": "tambah daftar data + metadata (periode_tahun = tahun aktif, jenis_spasial default polygon) dan catat ke history_metadata; referensi_id dan data_formula_id dikirim sebagai array id (boleh []) — bila tidak dikirim implode gagal (500); tidak memeriksa role",
-      "balasan": "{class:'is-primary', id} | 422 is-warning bila kolom wajib kosong"
+      "balasan": "{class:'is-primary', id} / 422 is-warning bila kolom wajib kosong"
     },
     "edit": {
       "method": "GET",
@@ -240,7 +240,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "id"
       ],
       "ringkas": "DESTRUKTIF: salin baris ke history_daftar_data lalu hapus dari daftar_data (pulihkan lewat datadelete, webmaster); tidak memeriksa role — tampilkan edit/{id} dan minta konfirmasi",
-      "balasan": "{class:'is-primary', callback:'confirmClose', id} | {class:'danger', notification:'Error Log History: …'}",
+      "balasan": "{class:'is-primary', callback:'confirmClose', id} / {class:'danger', notification:'Error Log History: …'}",
       "konfirmasi": "edit"
     },
     "getDaftarData": {
@@ -288,7 +288,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "data.data"
       ],
       "ringkas": "simpan massal webgrid; nama satuan/referensi/instansi dipetakan ke id (create: sifat Terbuka, type angka, periode tahunan; upsert per instansi+nama); validasi server dikomentari sehingga nilai tak dikenal tersimpan kosong, dan kolom urusan create dicari di tabel instansi (urusan_id salah); dicatat ke history_metadata; tanpa cek role",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | {class:'error', notification}"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / {class:'error', notification}"
     },
     "validate": {
       "method": "GET",
@@ -335,7 +335,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "data.row"
       ],
       "ringkas": "set formula '#a+#b…' dan data_formula_id baris tujuan dari beberapa data spasial (peta gabungan); menulis daftar_data tanpa cek role dan tanpa catat riwayat",
-      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} | {class:'error', notification}"
+      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / {class:'error', notification}"
     },
     "saveSpasialLingkaran": {
       "method": "POST",
@@ -358,7 +358,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "data.row"
       ],
       "ringkas": "set formula '#point+radius+(#stat…)' lalu bangkitkan KML lingkaran (32 titik) dari setiap titik KML sumber ke folder dokumen baris tujuan, menimpa berkas bernama sama; tanpa cek role",
-      "balasan": "array notifikasi [{class:'success'|'warning'|'danger', notification}]"
+      "balasan": "array notifikasi [{class:'success' / 'warning' / 'danger', notification}]"
     },
     "generateCircleCoordinates": {
       "method": "GET",
@@ -400,7 +400,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "data.row"
       ],
       "ringkas": "set formula tematik lalu bangkitkan KML per kelurahan berwarna (opasitas sesuai nilai statistik) ke folder dokumen baris tujuan, menimpa berkas lama; tanpa cek role",
-      "balasan": "array notifikasi [{class, notification:'Generate Spasial Kelurahan Berhasil' | galat}]"
+      "balasan": "array notifikasi [{class, notification:'Generate Spasial Kelurahan Berhasil' / galat}]"
     },
     "saveSpasialTematikKecamatan": {
       "method": "POST",
@@ -421,7 +421,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "data.row"
       ],
       "ringkas": "bangkitkan KML tematik per kecamatan (opasitas sesuai nilai) + gabungan 0_0_kabupaten.kml ke folder dokumen baris tujuan, menimpa berkas lama; berbeda dari versi kelurahan, formula baris tujuan TIDAK diperbarui; tanpa cek role",
-      "balasan": "array notifikasi [{class, notification:'Generate Spasial Kecamatan Berhasil' | galat}]"
+      "balasan": "array notifikasi [{class, notification:'Generate Spasial Kecamatan Berhasil' / galat}]"
     },
     "bulk": {
       "method": "GET",

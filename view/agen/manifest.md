@@ -8,7 +8,7 @@
   "mvc": "agen",
   "judul": "Agen Sesi gov3sdi",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,7 +58,7 @@ Konteks: Endpoint headless untuk MCP gov3sdi: menukar email pengguna kancil menj
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | ping | GET | /sdi/agen/ping | — | {status:'ok', app:'sdi', agen:'gov3sdi', secret_configured:bool, server} | cek hidup + apakah kredensial agen sudah dikonfigurasi; tanpa login |
-| sesi | POST | `{cmd:'sesi', email, session, ttl, klien}` → /sdi/agen | wajib: email, session; opsional: ttl, klien | {token, exp, csrf, member:{id, account_id, fullname, email, role, status}} | 503 AgenDisabled | 403 BadSecret/Suspended/Pending | 422 EmailInvalid/SessionRequired | 404 NoBecikAccount | 409 AmbiguousAccount | tukar email member portal → JWT Gov2Session (TTL bawaan 8 jam, maks 24 jam); wajib header X-Sdi-Agen-Secret; hanya member terdaftar, tunggal, dan aktif; GET tidak berguna karena email dibaca dari body |
+| sesi | POST | `{cmd:'sesi', email, session, ttl, klien}` → /sdi/agen | wajib: email, session; opsional: ttl, klien | {token, exp, csrf, member:{id, account_id, fullname, email, role, status}} / 503 AgenDisabled / 403 BadSecret/Suspended/Pending / 422 EmailInvalid/SessionRequired / 404 NoBecikAccount / 409 AmbiguousAccount | tukar email member portal → JWT Gov2Session (TTL bawaan 8 jam, maks 24 jam); wajib header X-Sdi-Agen-Secret; hanya member terdaftar, tunggal, dan aktif; GET tidak berguna karena email dibaca dari body |
 
 ```json manifest
 {
@@ -99,7 +99,7 @@ Konteks: Endpoint headless untuk MCP gov3sdi: menukar email pengguna kancil menj
         "ttl",
         "klien"
       ],
-      "balasan": "{token, exp, csrf, member:{id, account_id, fullname, email, role, status}} | 503 AgenDisabled | 403 BadSecret/Suspended/Pending | 422 EmailInvalid/SessionRequired | 404 NoBecikAccount | 409 AmbiguousAccount"
+      "balasan": "{token, exp, csrf, member:{id, account_id, fullname, email, role, status}} / 503 AgenDisabled / 403 BadSecret/Suspended/Pending / 422 EmailInvalid/SessionRequired / 404 NoBecikAccount / 409 AmbiguousAccount"
     }
   },
   "field": [],

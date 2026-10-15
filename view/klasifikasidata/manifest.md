@@ -8,7 +8,7 @@
   "mvc": "klasifikasidata",
   "judul": "Klasifikasi Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,11 +60,11 @@ Konteks: Klasifikasi per daftar data (master-detail daftar_data → klasifikasi_
 | breadcrumb | GET | /sdi/klasifikasidata/breadcrumb/{id} | opsional: id | [{caption:'UTAMA', id:0, level:0}, {caption: nama daftar data, id, level:1, level_label:'Daftar Data'}] | jejak UTAMA → daftar data; id = id daftar_data (0 = akar) dan SEKALIGUS menyimpan daftar data aktif di sesi (klasifikasidata_id) yang dipakai table instance_klasifikasidata & add |
 | fields | GET | /sdi/klasifikasidata/fields | — | array field | definisi field form (json/klasifikasidata.json); field pertama cmd |
 | count | GET | /sdi/klasifikasidata/count/{id} | wajib: id | {totalRecord} | jumlah daftar_data milik instansi konteks (opd_id sesi; tanpa instansi = semua) — juga dipakai boks klasifikasi sehingga totalnya salah (bug); id diabaikan |
-| table | GET | /sdi/klasifikasidata/table/{scroll}/{id} | wajib: scroll, id | array baris daftar_data | array {id, daftar_data_id, nama_klasifikasi, keterangan, …} | {data:'empty'} | lewat /sdi/instance_daftardata/table/{scroll}/0 (atau /sdi/klasifikasidata/table) = daftar data instansi konteks; lewat /sdi/instance_klasifikasidata/table/{scroll}/0 = klasifikasi milik daftar data aktif sesi; id di URL diabaikan — tanpa cek login |
+| table | GET | /sdi/klasifikasidata/table/{scroll}/{id} | wajib: scroll, id | array baris daftar_data / array {id, daftar_data_id, nama_klasifikasi, keterangan, …} / {data:'empty'} | lewat /sdi/instance_daftardata/table/{scroll}/0 (atau /sdi/klasifikasidata/table) = daftar data instansi konteks; lewat /sdi/instance_klasifikasidata/table/{scroll}/0 = klasifikasi milik daftar data aktif sesi; id di URL diabaikan — tanpa cek login |
 | add | POST | `{cmd:'add', nama_klasifikasi, keterangan}` → /sdi/klasifikasidata | wajib: nama_klasifikasi; opsional: keterangan | class is-primary + id (422 is-warning bila kolom wajib kosong / belum memilih daftar data) | tambah klasifikasi untuk daftar data aktif sesi (breadcrumb/{daftar_data_id} dulu; tanpa itu data kosong → 422) — TIDAK memeriksa login/role maupun kepemilikan instansi |
 | edit | GET | /sdi/klasifikasidata/edit/{id} | wajib: id | objek baris {id, daftar_data_id, nama_klasifikasi, keterangan, …} | satu baris klasifikasi_data (id klasifikasi, bukan id daftar data) — tampilkan sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, nama_klasifikasi, keterangan}` → /sdi/klasifikasidata | wajib: id, nama_klasifikasi; opsional: keterangan | class is-info | ubah nama/keterangan klasifikasi (daftar_data_id tidak berubah) — TIDAK memeriksa login/role |
-| del | POST | `{cmd:'del', id}` → /sdi/klasifikasidata | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen klasifikasi — destruktif, TIDAK memeriksa login/role; standar_data.klasifikasi_data_id yang merujuk jadi yatim; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/klasifikasidata | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen klasifikasi — destruktif, TIDAK memeriksa login/role; standar_data.klasifikasi_data_id yang merujuk jadi yatim; panggil `edit` dulu, minta konfirmasi pengguna |
 
 Alur: **telusuri** breadcrumb → table · **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del.
 
@@ -120,7 +120,7 @@ Field form (* = wajib): nama_klasifikasi* text · keterangan textarea
         "id"
       ],
       "ringkas": "lewat /sdi/instance_daftardata/table/{scroll}/0 (atau /sdi/klasifikasidata/table) = daftar data instansi konteks; lewat /sdi/instance_klasifikasidata/table/{scroll}/0 = klasifikasi milik daftar data aktif sesi; id di URL diabaikan — tanpa cek login",
-      "balasan": "array baris daftar_data | array {id, daftar_data_id, nama_klasifikasi, keterangan, …} | {data:'empty'}"
+      "balasan": "array baris daftar_data / array {id, daftar_data_id, nama_klasifikasi, keterangan, …} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -173,7 +173,7 @@ Field form (* = wajib): nama_klasifikasi* text · keterangan textarea
         "id"
       ],
       "ringkas": "hapus permanen klasifikasi — destruktif, TIDAK memeriksa login/role; standar_data.klasifikasi_data_id yang merujuk jadi yatim",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     }
   },

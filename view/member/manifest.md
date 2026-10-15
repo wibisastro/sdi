@@ -8,7 +8,7 @@
   "mvc": "member",
   "judul": "Member",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,7 +58,7 @@ Konteks: Daftar akun portal (tabel framework `member`) baca-saja, disaring menur
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/member/count/{id} | wajib: id | {totalRecord} | jumlah SELURUH baris member tanpa saring role (tidak sama dengan isi table); kirim id 0 — id lain memicu galat SQL karena member tidak punya parent_id; tanpa cek login |
-| table | GET | /sdi/member/table/{scroll}/{id} | wajib: scroll, id | array baris member (SELECT *: id, account_id, fullname, email, role, status, lastlogin_at, …) | {data:'empty', level:'1'} | semua akun yang boleh dilihat role pemanggil (webmaster: admin+member+guest, admin: member+guest, lainnya: guest) tanpa LIMIT — scroll dan id diabaikan; tanpa cek login |
+| table | GET | /sdi/member/table/{scroll}/{id} | wajib: scroll, id | array baris member (SELECT *: id, account_id, fullname, email, role, status, lastlogin_at, …) / {data:'empty', level:'1'} | semua akun yang boleh dilihat role pemanggil (webmaster: admin+member+guest, admin: member+guest, lainnya: guest) tanpa LIMIT — scroll dan id diabaikan; tanpa cek login |
 | children | GET | /sdi/member/children/{id} | wajib: id | galat 500 (Call to undefined method) | RUSAK — memanggil method model readLevel yang tidak ada (galat fatal); jangan dipakai |
 
 ```json manifest
@@ -91,7 +91,7 @@ Konteks: Daftar akun portal (tabel framework `member`) baca-saja, disaring menur
         "id"
       ],
       "ringkas": "semua akun yang boleh dilihat role pemanggil (webmaster: admin+member+guest, admin: member+guest, lainnya: guest) tanpa LIMIT — scroll dan id diabaikan; tanpa cek login",
-      "balasan": "array baris member (SELECT *: id, account_id, fullname, email, role, status, lastlogin_at, …) | {data:'empty', level:'1'}"
+      "balasan": "array baris member (SELECT *: id, account_id, fullname, email, role, status, lastlogin_at, …) / {data:'empty', level:'1'}"
     },
     "children": {
       "method": "GET",

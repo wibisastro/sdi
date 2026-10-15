@@ -8,7 +8,7 @@
   "mvc": "stunting",
   "judul": "Stunting",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -59,16 +59,16 @@ Konteks: Data tematik stunting by-name-by-address (BNBA) balita: rekap berjenjan
 |---|---|---|---|---|---|
 | fields | GET | /sdi/stunting/fields | — | array field | definisi field form (json/stunting.json); field pertama cmd |
 | count | GET | /sdi/stunting/count/{id} | wajib: id | {totalRecord} | jumlah seluruh baris `stunting2` (tidak tersaring wilayah); id selalu 0 |
-| table | GET | /sdi/stunting/table/{scroll}/{id} | wajib: scroll, id | array baris (kab/kec: angka ditimbang, stunting, wasting, underweight + persen; kel: {id, nik, name, status}) | {data:'empty', level:'1'} | rekap per wilayah lewat alias: `/sdi/instance_rekapkab/table/{scroll}/0` (per kecamatan & puskesmas), `instance_rekapkec/table/{scroll}/{kec_id}` (per kelurahan & puskesmas), `instance_rekapkel/table/{scroll}/{kel_id}` (daftar balita); tanpa alias = rekap kabupaten tanpa persen |
+| table | GET | /sdi/stunting/table/{scroll}/{id} | wajib: scroll, id | array baris (kab/kec: angka ditimbang, stunting, wasting, underweight + persen; kel: {id, nik, name, status}) / {data:'empty', level:'1'} | rekap per wilayah lewat alias: `/sdi/instance_rekapkab/table/{scroll}/0` (per kecamatan & puskesmas), `instance_rekapkec/table/{scroll}/{kec_id}` (per kelurahan & puskesmas), `instance_rekapkel/table/{scroll}/{kel_id}` (daftar balita); tanpa alias = rekap kabupaten tanpa persen |
 | add | POST | `{cmd:'add', nik, name, jk, tgl_lahir, bb_lahir, tb_lahir, nama_ortu, prov, kota, kec, puskesmas, desa, posyandu, rt, rw, alamat, usia_saat_ukur, tanggal_pengukuran, berat, tinggi, bb_u, tb_u, bb_tb, naik_bb}` → /sdi/stunting | wajib: nik, name, jk, tgl_lahir, bb_lahir, tb_lahir, nama_ortu, prov, kota, kec, puskesmas, desa, posyandu, rt, rw, alamat, usia_saat_ukur, tanggal_pengukuran, berat, tinggi, bb_u, tb_u, bb_tb, naik_bb | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah satu balita lewat form; kec_id/kel_id tidak diisi sehingga baris tidak muncul di rekap maupun daftar kelurahan |
 | edit | GET | /sdi/stunting/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, nik, name, jk, tgl_lahir, bb_lahir, tb_lahir, nama_ortu, prov, kota, kec, puskesmas, desa, posyandu, rt, rw, alamat, usia_saat_ukur, tanggal_pengukuran, berat, tinggi, bb_u, tb_u, bb_tb, naik_bb}` → /sdi/stunting | wajib: id, nik, name, jk, tgl_lahir, bb_lahir, tb_lahir, nama_ortu, prov, kota, kec, puskesmas, desa, posyandu, rt, rw, alamat, usia_saat_ukur, tanggal_pengukuran, berat, tinggi, bb_u, tb_u, bb_tb, naik_bb | class is-info | ubah baris (panggil edit/{id} dulu) |
-| del | POST | `{cmd:'del', id}` → /sdi/stunting | wajib: id | class is-primary (confirmClose) | is-danger | hapus baris — edit/{id} dulu, minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/stunting | wajib: id | class is-primary (confirmClose) / is-danger | hapus baris — edit/{id} dulu, minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
 | detail | GET | /sdi/stunting/detail/{id} | wajib: id | objek baris | satu baris balita (`stunting2.id`) untuk baris yang dibentangkan di boks Kelurahan |
 | getWilayah | GET | /sdi/stunting/getWilayah/{id} | wajib: id | {kecamatan:[nama], kelurahan:[nama, …]} | nama kecamatan {id} dan daftar nama kelurahannya, sumber dropdown Kec dan Desa/Kel di webgrid |
-| save | POST | `{cmd:'save', data}` → /sdi/stunting | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | galat 'ERROR:<Kolom> baris ke=N …' | {class:'error', notification} | simpan massal baris webgrid ke kecamatan data.id, upsert per NIK setelah seluruh batch divalidasi (satu baris salah = semua batal); RUSAK saat ini: validasi mengunci provinsi 'KALIMANTAN TIMUR'/kabupaten 'KUTAI KARTANEGARA' dan `trim($row)[15]` melempar TypeError di PHP 8; tanpa cek penugasan |
+| save | POST | `{cmd:'save', data}` → /sdi/stunting | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / galat 'ERROR:<Kolom> baris ke=N …' / {class:'error', notification} | simpan massal baris webgrid ke kecamatan data.id, upsert per NIK setelah seluruh batch divalidasi (satu baris salah = semua batal); RUSAK saat ini: validasi mengunci provinsi 'KALIMANTAN TIMUR'/kabupaten 'KUTAI KARTANEGARA' dan `trim($row)[15]` melempar TypeError di PHP 8; tanpa cek penugasan |
 | validate | GET | /sdi/stunting/validate | — | galat 500 | BUKAN endpoint: helper validasi milik save yang ikut terbuka sebagai cmd karena public; bila dipanggil langsung selalu gagal (ArgumentCountError) — jangan dipanggil |
-| saveStatus | POST | `{cmd:'saveStatus', data}` → /sdi/instance_rekapkel | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Status berhasil disimpan.'} | {class:'error', notification} | ubah status verifikasi satu balita dan isi verify_at (dipakai badge status boks Kelurahan); tidak memeriksa role maupun penugasan |
+| saveStatus | POST | `{cmd:'saveStatus', data}` → /sdi/instance_rekapkel | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Status berhasil disimpan.'} / {class:'error', notification} | ubah status verifikasi satu balita dan isi verify_at (dipakai badge status boks Kelurahan); tidak memeriksa role maupun penugasan |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del · **rincian** table → detail.
 
@@ -117,7 +117,7 @@ Field form (* = wajib): nik* text · name* text · jk* select (L, P) · tgl_lahi
         "id"
       ],
       "ringkas": "rekap per wilayah lewat alias: `/sdi/instance_rekapkab/table/{scroll}/0` (per kecamatan & puskesmas), `instance_rekapkec/table/{scroll}/{kec_id}` (per kelurahan & puskesmas), `instance_rekapkel/table/{scroll}/{kel_id}` (daftar balita); tanpa alias = rekap kabupaten tanpa persen",
-      "balasan": "array baris (kab/kec: angka ditimbang, stunting, wasting, underweight + persen; kel: {id, nik, name, status}) | {data:'empty', level:'1'}"
+      "balasan": "array baris (kab/kec: angka ditimbang, stunting, wasting, underweight + persen; kel: {id, nik, name, status}) / {data:'empty', level:'1'}"
     },
     "add": {
       "method": "POST",
@@ -212,7 +212,7 @@ Field form (* = wajib): nik* text · name* text · jk* select (L, P) · tgl_lahi
         "id"
       ],
       "ringkas": "hapus baris — edit/{id} dulu, minta konfirmasi pengguna",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     },
     "detail": {
@@ -247,7 +247,7 @@ Field form (* = wajib): nik* text · name* text · jk* select (L, P) · tgl_lahi
         "data"
       ],
       "ringkas": "simpan massal baris webgrid ke kecamatan data.id, upsert per NIK setelah seluruh batch divalidasi (satu baris salah = semua batal); RUSAK saat ini: validasi mengunci provinsi 'KALIMANTAN TIMUR'/kabupaten 'KUTAI KARTANEGARA' dan `trim($row)[15]` melempar TypeError di PHP 8; tanpa cek penugasan",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | galat 'ERROR:<Kolom> baris ke=N …' | {class:'error', notification}"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / galat 'ERROR:<Kolom> baris ke=N …' / {class:'error', notification}"
     },
     "validate": {
       "method": "GET",
@@ -270,7 +270,7 @@ Field form (* = wajib): nik* text · name* text · jk* select (L, P) · tgl_lahi
         "data"
       ],
       "ringkas": "ubah status verifikasi satu balita dan isi verify_at (dipakai badge status boks Kelurahan); tidak memeriksa role maupun penugasan",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Status berhasil disimpan.'} | {class:'error', notification}"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Status berhasil disimpan.'} / {class:'error', notification}"
     }
   },
   "field": [

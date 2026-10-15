@@ -8,7 +8,7 @@
   "mvc": "opd",
   "judul": "Organisasi Perangkat Daerah",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,11 +60,11 @@ Konteks: Master instansi/OPD dua tingkat (tabel `kementerian`, eselon1 → eselo
 | count | GET | /sdi/opd/count/{id} | wajib: id | {totalRecord} | jumlah instansi anak dari induk id (0 = seluruh baris tabel); id ≠ 0 ikut ditulis ke sesi opd_id; tanpa cek login |
 | breadcrumb | GET | /sdi/opd/breadcrumb/{id} | opsional: id | array [{caption, id, level, code, level_label}] | jejak dari akar 'Opd' sampai id (tanpa id: induk terakhir di sesi opd_id); tanpa cek login |
 | fields | GET | /sdi/opd/fields | — | array field | definisi form json/opd.json (kode, portal, nama, tahun, level tersembunyi); field pertama cmd |
-| edit | GET | /sdi/opd/edit/{id} | wajib: id | objek baris kementerian | {data:'empty', level:'1'} | satu baris instansi — tampilkan ke pengguna sebelum update/del; efek samping menulis sesi opd_id=id; tanpa cek login; **konfirmasi** sebelum ubah/hapus |
-| table | GET | /sdi/opd/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty', level:'1'} | satu halaman instansi: id 0 = SEMUA baris semua level (bukan hanya eselon1), id induk = anaknya; tanpa cek login |
-| add | POST | `{cmd:'add', kode, portal, nama, tahun}` → /sdi/opd | wajib: kode, portal, nama, tahun | class is-primary + id | 422 is-warning bila kolom wajib kosong | tambah instansi — selalu sebagai eselon2 di bawah parent_id 35 (hard-code), level/induk dari form diabaikan; tidak memeriksa login/role |
-| update | POST | `{cmd:'update', id, kode, portal, nama, tahun}` → /sdi/opd | wajib: id, kode, portal, nama, tahun | class is-info | is-danger | ubah instansi (edit/{id} dulu) — memaksa parent_id 35/eselon2 sehingga eselon1 ikut dipindah; validasi kolom wajib tidak berjalan; TANPA cek login/role |
-| del | POST | `{cmd:'del', id}` → /sdi/opd | wajib: id | class is-primary (confirmClose) | 422 {id:'No ID number'} | hapus instansi (destruktif; rujukan daftar_data/penugasan tidak dicek) — TANPA cek login/role; edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
+| edit | GET | /sdi/opd/edit/{id} | wajib: id | objek baris kementerian / {data:'empty', level:'1'} | satu baris instansi — tampilkan ke pengguna sebelum update/del; efek samping menulis sesi opd_id=id; tanpa cek login; **konfirmasi** sebelum ubah/hapus |
+| table | GET | /sdi/opd/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty', level:'1'} | satu halaman instansi: id 0 = SEMUA baris semua level (bukan hanya eselon1), id induk = anaknya; tanpa cek login |
+| add | POST | `{cmd:'add', kode, portal, nama, tahun}` → /sdi/opd | wajib: kode, portal, nama, tahun | class is-primary + id / 422 is-warning bila kolom wajib kosong | tambah instansi — selalu sebagai eselon2 di bawah parent_id 35 (hard-code), level/induk dari form diabaikan; tidak memeriksa login/role |
+| update | POST | `{cmd:'update', id, kode, portal, nama, tahun}` → /sdi/opd | wajib: id, kode, portal, nama, tahun | class is-info / is-danger | ubah instansi (edit/{id} dulu) — memaksa parent_id 35/eselon2 sehingga eselon1 ikut dipindah; validasi kolom wajib tidak berjalan; TANPA cek login/role |
+| del | POST | `{cmd:'del', id}` → /sdi/opd | wajib: id | class is-primary (confirmClose) / 422 {id:'No ID number'} | hapus instansi (destruktif; rujukan daftar_data/penugasan tidak dicek) — TANPA cek login/role; edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
 | getOpd | GET | /sdi/opd/getOpd | — | array baris kementerian {id, parent_id, kode, portal, nama, tahun, level, level_label, …} | daftar instansi eselon2 (semua, atau hanya instansi konteks bila sesi opd_id terisi) dikembalikan mentah tanpa responseGet; sumber dropdown field-opd.vue; tanpa cek login |
 | bulk | GET | /sdi/opd/bulk | — | array {id, portal, nama} | sumber dropdown semua instansi eselon2; tanpa cek login |
 
@@ -121,7 +121,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
         "id"
       ],
       "ringkas": "satu baris instansi — tampilkan ke pengguna sebelum update/del; efek samping menulis sesi opd_id=id; tanpa cek login",
-      "balasan": "objek baris kementerian | {data:'empty', level:'1'}",
+      "balasan": "objek baris kementerian / {data:'empty', level:'1'}",
       "peran": "konfirmasi"
     },
     "table": {
@@ -132,7 +132,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
         "id"
       ],
       "ringkas": "satu halaman instansi: id 0 = SEMUA baris semua level (bukan hanya eselon1), id induk = anaknya; tanpa cek login",
-      "balasan": "array baris | {data:'empty', level:'1'}"
+      "balasan": "array baris / {data:'empty', level:'1'}"
     },
     "add": {
       "method": "POST",
@@ -148,7 +148,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
       ],
       "opsional": [],
       "ringkas": "tambah instansi — selalu sebagai eselon2 di bawah parent_id 35 (hard-code), level/induk dari form diabaikan; tidak memeriksa login/role",
-      "balasan": "class is-primary + id | 422 is-warning bila kolom wajib kosong"
+      "balasan": "class is-primary + id / 422 is-warning bila kolom wajib kosong"
     },
     "update": {
       "method": "POST",
@@ -165,7 +165,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
       ],
       "opsional": [],
       "ringkas": "ubah instansi (edit/{id} dulu) — memaksa parent_id 35/eselon2 sehingga eselon1 ikut dipindah; validasi kolom wajib tidak berjalan; TANPA cek login/role",
-      "balasan": "class is-info | is-danger"
+      "balasan": "class is-info / is-danger"
     },
     "del": {
       "method": "POST",
@@ -177,7 +177,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
         "id"
       ],
       "ringkas": "hapus instansi (destruktif; rujukan daftar_data/penugasan tidak dicek) — TANPA cek login/role; edit/{id} dulu dan minta konfirmasi pengguna",
-      "balasan": "class is-primary (confirmClose) | 422 {id:'No ID number'}",
+      "balasan": "class is-primary (confirmClose) / 422 {id:'No ID number'}",
       "konfirmasi": "edit"
     },
     "getOpd": {

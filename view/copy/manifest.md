@@ -8,7 +8,7 @@
   "mvc": "copy",
   "judul": "Copy Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,7 +58,7 @@ Konteks: Utilitas migrasi sekali-jalan tanpa menu: menyalin nilai `dataset` ke `
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/copy/count | — | {total} | jumlah seluruh baris dataset (tanpa saringan) untuk menghitung potongan; id tidak dipakai |
-| copy | POST | `{cmd:'copy', data}` → /sdi/copy | wajib: data.start, data.end | {class:'success', callback:'infoSnackbar', notification:'Copy Data Selesai !'} | {class:'danger', notification} | MENULIS MASSAL: salin baris dataset OFFSET start LIMIT (end-start) ke history_dataset dalam satu transaksi, melewati sel yang sudah punya riwayat — minta konfirmasi; start/end tidak divalidasi |
+| copy | POST | `{cmd:'copy', data}` → /sdi/copy | wajib: data.start, data.end | {class:'success', callback:'infoSnackbar', notification:'Copy Data Selesai !'} / {class:'danger', notification} | MENULIS MASSAL: salin baris dataset OFFSET start LIMIT (end-start) ke history_dataset dalam satu transaksi, melewati sel yang sudah punya riwayat — minta konfirmasi; start/end tidak divalidasi |
 
 ```json manifest
 {
@@ -95,7 +95,7 @@ Konteks: Utilitas migrasi sekali-jalan tanpa menu: menyalin nilai `dataset` ke `
         "data.end"
       ],
       "ringkas": "MENULIS MASSAL: salin baris dataset OFFSET start LIMIT (end-start) ke history_dataset dalam satu transaksi, melewati sel yang sudah punya riwayat — minta konfirmasi; start/end tidak divalidasi",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Copy Data Selesai !'} | {class:'danger', notification}"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Copy Data Selesai !'} / {class:'danger', notification}"
     }
   },
   "field": [],

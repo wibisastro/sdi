@@ -8,7 +8,7 @@
   "mvc": "daftardata",
   "judul": "Daftar Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -59,13 +59,13 @@ Konteks: Daftar nama data (tabel `daftar_data`) di tahap Perencanaan: tambah/uba
 |---|---|---|---|---|---|
 | fields | GET | /sdi/daftardata/fields | — | array field | definisi field form (json/daftardata.json); field pertama cmd |
 | count | GET | /sdi/daftardata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data dengan saringan instansi & panel filter yang sama dengan table; id tidak dipakai (kirim 0) |
-| table | GET | /sdi/daftardata/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty'} | satu halaman {id, nama, opd, urusan, satuan}; login ber-instansi → hanya opd_id instansi konteks (portal bps melihat semua); nomor scroll disimpan di sesi untuk unduhan & webgrid Ubah |
-| add | POST | `{cmd:'add', nama}` → /sdi/daftardata | wajib: nama | {class:'is-primary', id} | 422 is-warning bila nama kosong | tambah satu daftar data hanya dengan nama (periode_tahun = tahun aktif) dan catat versi awal ke history_metadata; tidak memeriksa role |
+| table | GET | /sdi/daftardata/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty'} | satu halaman {id, nama, opd, urusan, satuan}; login ber-instansi → hanya opd_id instansi konteks (portal bps melihat semua); nomor scroll disimpan di sesi untuk unduhan & webgrid Ubah |
+| add | POST | `{cmd:'add', nama}` → /sdi/daftardata | wajib: nama | {class:'is-primary', id} / 422 is-warning bila nama kosong | tambah satu daftar data hanya dengan nama (periode_tahun = tahun aktif) dan catat versi awal ke history_metadata; tidak memeriksa role |
 | edit | GET | /sdi/daftardata/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, nama}` → /sdi/daftardata | wajib: id, nama | {class:'is-info'} | ganti nama satu daftar data (panggil edit/{id} dulu) dan catat perubahan ke history_metadata; tidak memeriksa role |
-| del | POST | `{cmd:'del', id}` → /sdi/daftardata | wajib: id | {class:'is-primary', callback:'confirmClose', id} | {class:'danger', notification:'Error Log History: …'} | DESTRUKTIF: salin baris ke history_daftar_data lalu hapus dari daftar_data (pulihkan lewat datadelete, webmaster); penugasan tagging_datamember tidak ikut dibersihkan; tidak memeriksa role — tampilkan edit/{id} dan minta konfirmasi; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/daftardata | wajib: id | {class:'is-primary', callback:'confirmClose', id} / {class:'danger', notification:'Error Log History: …'} | DESTRUKTIF: salin baris ke history_daftar_data lalu hapus dari daftar_data (pulihkan lewat datadelete, webmaster); penugasan tagging_datamember tidak ikut dibersihkan; tidak memeriksa role — tampilkan edit/{id} dan minta konfirmasi; panggil `edit` dulu, minta konfirmasi pengguna |
 | detail | GET | /sdi/daftardata/detail/{id} | wajib: id | objek detail | kartu metadata satu daftar data (id = daftar_data.id): instansi, jadwal rilis, periode, type/formula, cara hitung, DCAT, jenis, urusan, satuan+rekap, sifat, definisi standar, pembuat/pengubah; referensi sebagai daftar nama |
-| save | POST | `{cmd:'save', data}` → /sdi/daftardata | wajib: data.type, data.data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | {class:'error', notification} | simpan massal webgrid: create menambah nama baru (nama yang sudah ada diperbarui, bukan diduplikasi), edit mengganti nama per id; tiap baris dicatat ke history_metadata; tanpa validasi server dan tanpa cek role |
+| save | POST | `{cmd:'save', data}` → /sdi/daftardata | wajib: data.type, data.data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / {class:'error', notification} | simpan massal webgrid: create menambah nama baru (nama yang sudah ada diperbarui, bukan diduplikasi), edit mengganti nama per id; tiap baris dicatat ke history_metadata; tanpa validasi server dan tanpa cek role |
 | getListEditWebgrid | GET | /sdi/daftardata/getListEditWebgrid | — | {list:[[id, nama], …]} | isi awal webgrid Ubah: baris [id, nama] dari halaman tabel terakhir (scroll di sesi, filter aktif) |
 | xlsAll | GET | /sdi/daftardata/xlsAll | — | berkas Daftar_Data_Semua_{waktu}.xlsx (Content-Disposition) | unduh seluruh baris (filter instansi & panel aktif, tanpa batas halaman) sebagai XLSX; tidak memeriksa login; balasan berkas |
 | xlsPerPage | GET | /sdi/daftardata/xlsPerPage | — | berkas Daftar_Data_Page_{scroll}_{waktu}.xlsx (Content-Disposition) | unduh halaman tabel terakhir (nomor scroll dari sesi) sebagai XLSX; tidak memeriksa login; balasan berkas |
@@ -132,7 +132,7 @@ Field form (* = wajib): nama* text
         "id"
       ],
       "ringkas": "satu halaman {id, nama, opd, urusan, satuan}; login ber-instansi → hanya opd_id instansi konteks (portal bps melihat semua); nomor scroll disimpan di sesi untuk unduhan & webgrid Ubah",
-      "balasan": "array baris | {data:'empty'}"
+      "balasan": "array baris / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -145,7 +145,7 @@ Field form (* = wajib): nama* text
       ],
       "opsional": [],
       "ringkas": "tambah satu daftar data hanya dengan nama (periode_tahun = tahun aktif) dan catat versi awal ke history_metadata; tidak memeriksa role",
-      "balasan": "{class:'is-primary', id} | 422 is-warning bila nama kosong"
+      "balasan": "{class:'is-primary', id} / 422 is-warning bila nama kosong"
     },
     "edit": {
       "method": "GET",
@@ -181,7 +181,7 @@ Field form (* = wajib): nama* text
         "id"
       ],
       "ringkas": "DESTRUKTIF: salin baris ke history_daftar_data lalu hapus dari daftar_data (pulihkan lewat datadelete, webmaster); penugasan tagging_datamember tidak ikut dibersihkan; tidak memeriksa role — tampilkan edit/{id} dan minta konfirmasi",
-      "balasan": "{class:'is-primary', callback:'confirmClose', id} | {class:'danger', notification:'Error Log History: …'}",
+      "balasan": "{class:'is-primary', callback:'confirmClose', id} / {class:'danger', notification:'Error Log History: …'}",
       "konfirmasi": "edit"
     },
     "detail": {
@@ -208,7 +208,7 @@ Field form (* = wajib): nama* text
         "data.data"
       ],
       "ringkas": "simpan massal webgrid: create menambah nama baru (nama yang sudah ada diperbarui, bukan diduplikasi), edit mengganti nama per id; tiap baris dicatat ke history_metadata; tanpa validasi server dan tanpa cek role",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | {class:'error', notification}"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / {class:'error', notification}"
     },
     "getListEditWebgrid": {
       "method": "GET",

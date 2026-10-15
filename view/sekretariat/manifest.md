@@ -58,7 +58,7 @@ Konteks: Monitoring petugas (Narasi SEKRETARIAT - MONITORING): daftar member bes
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/sekretariat/count/{id} | wajib: id | {totalRecord} | jumlah baris view sekretariat; id=0 |
-| table | GET | /sdi/sekretariat/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty'} | satu halaman petugas (scroll mulai 1, 300 baris per scroll; id diabaikan): kolom view sekretariat — akun, nama, role, penugasan |
+| table | GET | /sdi/sekretariat/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty'} | satu halaman petugas (scroll mulai 1, 300 baris per scroll; id diabaikan): kolom view sekretariat — akun, nama, role, penugasan |
 | detail | GET | /sdi/sekretariat/detail/{id} | wajib: id | {terakhir_login, counter, email, data:[{nama}]} | rincian satu petugas — id = account_id (BUKAN id baris): login terakhir, jumlah login, email, daftar data yang ditugaskan |
 | bulk | GET | /sdi/sekretariat/bulk | — | array baris | SEMUA baris view sekretariat tanpa paginasi (bisa besar) — sumber dropdown |
 
@@ -101,7 +101,7 @@ Field form (* = wajib): personel* text · level hidden (1, 2) · opd_id* gov2com
         "id"
       ],
       "ringkas": "satu halaman petugas (scroll mulai 1, 300 baris per scroll; id diabaikan): kolom view sekretariat — akun, nama, role, penugasan",
-      "balasan": "array baris | {data:'empty'}"
+      "balasan": "array baris / {data:'empty'}"
     },
     "detail": {
       "method": "GET",

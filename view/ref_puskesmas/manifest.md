@@ -8,7 +8,7 @@
   "mvc": "ref_puskesmas",
   "judul": "Referensi Puskesmas",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -59,11 +59,11 @@ Konteks: Master puskesmas (kode, nama, alamat) di tabel `ref_puskesmas` — hala
 |---|---|---|---|---|---|
 | fields | GET | /sdi/ref_puskesmas/fields | — | array field | definisi field form (json/ref_puskesmas.json); field pertama cmd |
 | count | GET | /sdi/ref_puskesmas/count/{id} | wajib: id | {totalRecord} | jumlah seluruh baris; kirim id=0 (tabel datar tanpa parent_id — id≠0 membuat kueri gagal) |
-| table | GET | /sdi/ref_puskesmas/table/{scroll}/{id} | wajib: scroll, id | array baris {id, kec_id, kel_id, kode, nama, alamat, …} | {data:'empty'} | satu halaman (100 baris per scroll) tanpa filter/cari server; id diabaikan |
+| table | GET | /sdi/ref_puskesmas/table/{scroll}/{id} | wajib: scroll, id | array baris {id, kec_id, kel_id, kode, nama, alamat, …} / {data:'empty'} | satu halaman (100 baris per scroll) tanpa filter/cari server; id diabaikan |
 | add | POST | `{cmd:'add', kode, nama, alamat}` → /sdi/ref_puskesmas | wajib: kode, nama, alamat | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah baris |
 | edit | GET | /sdi/ref_puskesmas/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, kode, nama, alamat}` → /sdi/ref_puskesmas | wajib: id, kode, nama, alamat | class is-info | ubah baris (panggil edit/{id} dulu) |
-| del | POST | `{cmd:'del', id}` → /sdi/ref_puskesmas | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen satu puskesmas (tanpa arsip) — edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/ref_puskesmas | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen satu puskesmas (tanpa arsip) — edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del.
 
@@ -107,7 +107,7 @@ Field form (* = wajib): kode* text · nama* text · alamat* textarea
         "id"
       ],
       "ringkas": "satu halaman (100 baris per scroll) tanpa filter/cari server; id diabaikan",
-      "balasan": "array baris {id, kec_id, kel_id, kode, nama, alamat, …} | {data:'empty'}"
+      "balasan": "array baris {id, kec_id, kel_id, kode, nama, alamat, …} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -160,7 +160,7 @@ Field form (* = wajib): kode* text · nama* text · alamat* textarea
         "id"
       ],
       "ringkas": "hapus permanen satu puskesmas (tanpa arsip) — edit/{id} dulu dan minta konfirmasi pengguna",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     }
   },

@@ -8,7 +8,7 @@
   "mvc": "ref_referensi",
   "judul": "Referensi Referensi",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,11 +60,11 @@ Konteks: Data dasar tema/referensi indikator (IKU, SDGs, RPJMD, …) yang dipili
 | fields | GET | /sdi/ref_referensi/fields | — | array field | definisi field form (json/ref_referensi.json); field pertama cmd |
 | edit | GET | /sdi/ref_referensi/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | count | GET | /sdi/ref_referensi/count/{id} | wajib: id | {totalRecord} | jumlah seluruh referensi; kirim id=0 (tabel datar) — tanpa cek login |
-| table | GET | /sdi/ref_referensi/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, …} | {data:'empty'} | satu halaman (300 baris per scroll), id diabaikan; dipakai juga sebagai sumber opsi dropdown Referensi di form metadata — tanpa cek login |
+| table | GET | /sdi/ref_referensi/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, …} / {data:'empty'} | satu halaman (300 baris per scroll), id diabaikan; dipakai juga sebagai sumber opsi dropdown Referensi di form metadata — tanpa cek login |
 | add | POST | `{cmd:'add', nama}` → /sdi/ref_referensi | wajib: nama | class is-primary + id (422 is-warning bila nama kosong) | tambah referensi — TIDAK memeriksa login/role (J09) |
 | update | POST | `{cmd:'update', id, nama}` → /sdi/ref_referensi | wajib: id, nama | class is-info | ubah nama referensi (edit/{id} dulu) — TIDAK memeriksa login/role (J09) |
-| del | POST | `{cmd:'del', id}` → /sdi/ref_referensi | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen referensi — destruktif, TIDAK memeriksa login/role; metadata yang merujuk id ini kehilangan temanya; panggil `edit` dulu, minta konfirmasi pengguna |
-| bulk | GET | /sdi/ref_referensi/bulk | — | array {id, nama} | {class:'danger', notification} | semua referensi {id, nama} tanpa paginasi; saat ini tidak dipakai komponen app (dropdown memakai table) — tanpa cek login |
+| del | POST | `{cmd:'del', id}` → /sdi/ref_referensi | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen referensi — destruktif, TIDAK memeriksa login/role; metadata yang merujuk id ini kehilangan temanya; panggil `edit` dulu, minta konfirmasi pengguna |
+| bulk | GET | /sdi/ref_referensi/bulk | — | array {id, nama} / {class:'danger', notification} | semua referensi {id, nama} tanpa paginasi; saat ini tidak dipakai komponen app (dropdown memakai table) — tanpa cek login |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del · **pilihan** bulk.
 
@@ -120,7 +120,7 @@ Field form (* = wajib): nama* text
         "id"
       ],
       "ringkas": "satu halaman (300 baris per scroll), id diabaikan; dipakai juga sebagai sumber opsi dropdown Referensi di form metadata — tanpa cek login",
-      "balasan": "array baris {id, nama, …} | {data:'empty'}"
+      "balasan": "array baris {id, nama, …} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -159,14 +159,14 @@ Field form (* = wajib): nama* text
         "id"
       ],
       "ringkas": "hapus permanen referensi — destruktif, TIDAK memeriksa login/role; metadata yang merujuk id ini kehilangan temanya",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     },
     "bulk": {
       "method": "GET",
       "uri": "/sdi/ref_referensi/bulk",
       "ringkas": "semua referensi {id, nama} tanpa paginasi; saat ini tidak dipakai komponen app (dropdown memakai table) — tanpa cek login",
-      "balasan": "array {id, nama} | {class:'danger', notification}"
+      "balasan": "array {id, nama} / {class:'danger', notification}"
     }
   },
   "field": [

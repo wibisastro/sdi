@@ -8,7 +8,7 @@
   "mvc": "ewalidata_ref_dssd",
   "judul": "E-Wali Data Reference",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,11 +57,11 @@ Konteks: Cache lokal referensi indikator DSSD e-Walidata SIPD (tabel dssd_ref): 
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| table | GET | /sdi/ewalidata_ref_dssd/table/{scroll}/{id} | wajib: scroll, id | array baris dssd_ref {kodeindikator, uraian_indikator, satuan, tag, bidangurusan, status, lastupdate, last_sync, …} | {data:'empty'} | satu halaman dssd_ref urut kodeindikator menurun; menyimpan scroll/total ke sesi dan mengirim header X-Row-Total; id diabaikan |
+| table | GET | /sdi/ewalidata_ref_dssd/table/{scroll}/{id} | wajib: scroll, id | array baris dssd_ref {kodeindikator, uraian_indikator, satuan, tag, bidangurusan, status, lastupdate, last_sync, …} / {data:'empty'} | satu halaman dssd_ref urut kodeindikator menurun; menyimpan scroll/total ke sesi dan mengirim header X-Row-Total; id diabaikan |
 | count | GET | /sdi/ewalidata_ref_dssd/count/{id} | wajib: id | {totalRecord} | jumlah baris dssd_ref; panggil /count/0 — tanpa id (seperti dipanggil tombol Copy to Local) penghitung menerima null dan galat |
 | detail | GET | /sdi/ewalidata_ref_dssd/detail/{id} | wajib: id | objek baris dssd_ref | satu baris dssd_ref lengkap (id = dssd_ref.id) |
-| sync | GET | /sdi/ewalidata_ref_dssd/sync | — | string JSON {status:200, message:'Sync success in …', data:{new, updated, skipped, total}} | {status, message} | MENULIS: tarik seluruh referensi DSSD dari SIPD per halaman 10.000 baris, sisipkan/perbarui dssd_ref berdasarkan kodeindikator & lastupdate lalu set last_sync semua baris, dalam satu transaksi; hanya cek login member |
-| copy | POST | `{cmd:'copy', data}` → /sdi/ewalidata_ref_dssd | wajib: data | {class:'success'|'danger', callback:'infoSnackbar', notification:'Copy Data Selesai !'|pesan galat} | MENULIS DATA INDUK: salin baris dssd_ref [start, end) menjadi daftar_data (jenis Statistik, type angka, tanpa instansi) + standar_data (kode, definisi), dan upsert ref_satuan (rekap dipaksa akumulasi) serta ref_urusan (kategori, kode dipaksa 1) yang sudah ada; hanya cek login member |
+| sync | GET | /sdi/ewalidata_ref_dssd/sync | — | string JSON {status:200, message:'Sync success in …', data:{new, updated, skipped, total}} / {status, message} | MENULIS: tarik seluruh referensi DSSD dari SIPD per halaman 10.000 baris, sisipkan/perbarui dssd_ref berdasarkan kodeindikator & lastupdate lalu set last_sync semua baris, dalam satu transaksi; hanya cek login member |
+| copy | POST | `{cmd:'copy', data}` → /sdi/ewalidata_ref_dssd | wajib: data | {class:'success' / 'danger', callback:'infoSnackbar', notification:'Copy Data Selesai !' / pesan galat} | MENULIS DATA INDUK: salin baris dssd_ref [start, end) menjadi daftar_data (jenis Statistik, type angka, tanpa instansi) + standar_data (kode, definisi), dan upsert ref_satuan (rekap dipaksa akumulasi) serta ref_urusan (kategori, kode dipaksa 1) yang sudah ada; hanya cek login member |
 
 Alur: **rincian** table → detail.
 
@@ -89,7 +89,7 @@ Alur: **rincian** table → detail.
         "id"
       ],
       "ringkas": "satu halaman dssd_ref urut kodeindikator menurun; menyimpan scroll/total ke sesi dan mengirim header X-Row-Total; id diabaikan",
-      "balasan": "array baris dssd_ref {kodeindikator, uraian_indikator, satuan, tag, bidangurusan, status, lastupdate, last_sync, …} | {data:'empty'}"
+      "balasan": "array baris dssd_ref {kodeindikator, uraian_indikator, satuan, tag, bidangurusan, status, lastupdate, last_sync, …} / {data:'empty'}"
     },
     "count": {
       "method": "GET",
@@ -114,7 +114,7 @@ Alur: **rincian** table → detail.
       "uri": "/sdi/ewalidata_ref_dssd/sync",
       "wajib": [],
       "ringkas": "MENULIS: tarik seluruh referensi DSSD dari SIPD per halaman 10.000 baris, sisipkan/perbarui dssd_ref berdasarkan kodeindikator & lastupdate lalu set last_sync semua baris, dalam satu transaksi; hanya cek login member",
-      "balasan": "string JSON {status:200, message:'Sync success in …', data:{new, updated, skipped, total}} | {status, message}"
+      "balasan": "string JSON {status:200, message:'Sync success in …', data:{new, updated, skipped, total}} / {status, message}"
     },
     "copy": {
       "method": "POST",
@@ -130,7 +130,7 @@ Alur: **rincian** table → detail.
         "data"
       ],
       "ringkas": "MENULIS DATA INDUK: salin baris dssd_ref [start, end) menjadi daftar_data (jenis Statistik, type angka, tanpa instansi) + standar_data (kode, definisi), dan upsert ref_satuan (rekap dipaksa akumulasi) serta ref_urusan (kategori, kode dipaksa 1) yang sudah ada; hanya cek login member",
-      "balasan": "{class:'success'|'danger', callback:'infoSnackbar', notification:'Copy Data Selesai !'|pesan galat}"
+      "balasan": "{class:'success' / 'danger', callback:'infoSnackbar', notification:'Copy Data Selesai !' / pesan galat}"
     }
   },
   "field": [],

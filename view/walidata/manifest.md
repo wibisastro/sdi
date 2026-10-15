@@ -8,7 +8,7 @@
   "mvc": "walidata",
   "judul": "Wali Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,15 +58,15 @@ Konteks: Meja telaah sektoral berjenjang: daftar data non-Spasial instansi konte
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/walidata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data non-Spasial instansi konteks (id diabaikan; tidak menyaring wilayah) |
-| table | GET | /sdi/walidata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, opd_id, nama, satuan, opd, portal, status, nilai, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama, detail_telaah[]} | {data:'empty'} | satu halaman daftar data non-Spasial instansi konteks pada wilayah {id} dan tahun aktif + nilai, status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_walidata_kab|kec|kel |
+| table | GET | /sdi/walidata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, opd_id, nama, satuan, opd, portal, status, nilai, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama, detail_telaah[]} / {data:'empty'} | satu halaman daftar data non-Spasial instansi konteks pada wilayah {id} dan tahun aktif + nilai, status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_walidata_kab / kec / kel |
 | detail | GET | /sdi/walidata/detail/{id} | wajib: id | objek detail | kartu detail satu daftar data (id = daftar_data.id): kode indikator, jadwal rilis, periode, type/formula, urusan, satuan rekap, sifat, pembuat, definisi standar, referensi |
 | history | GET | /sdi/walidata/history/{id} | wajib: id | {fields:[timestamp,penelaah,member,review,note], data:[…]} | riwayat telaah (aktif + terarsip) satu daftar data (id = daftar_data.id) pada wilayah terakhir yang dibuka di tabel (dari sesi) dan tahun aktif |
-| approvalKabupaten | POST | `{cmd:'approvalKabupaten', data}` → /sdi/walidata | wajib: data | {class:'success', callback:'infoSnackbar', notification:'<nama> berhasil di (<review>)'} | simpan telaah level kabupaten: tulis baris telaah untuk SELURUH wilayah portal (kabupaten+kecamatan+kelurahan), arsipkan telaah lama penelaah itu, hitung ulang status; menulis ribuan baris; tanpa cek role di server (cukup login member) (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama) |
-| approvalKecamatan | POST | `{cmd:'approvalKecamatan', data}` → /sdi/walidata | wajib: data | {class:'success', callback:'infoSnackbar', notification} | simpan telaah kecamatan item.wilayah_id + semua kelurahannya, hapus lalu tulis ulang status (klausa OR tanpa kurung ikut menghapus/mengarsipkan baris tahun/data lain di wilayah anak), lalu naik otomatis ke kabupaten bila semua kecamatan sudah ditelaah penelaah yang sama; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama) |
-| approvalKelurahan | POST | `{cmd:'approvalKelurahan', data}` → /sdi/walidata | wajib: data | {class:'success'|'danger', callback:'infoSnackbar', notification} | simpan telaah satu kelurahan (item.wilayah_id, butuh item.wilayah_parent_id & wilayah_level); bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan induk ikut ditulis; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama) |
+| approvalKabupaten | POST | `{cmd:'approvalKabupaten', data}` → /sdi/walidata | wajib: data | {class:'success', callback:'infoSnackbar', notification:'<nama> berhasil di (<review>)'} | simpan telaah level kabupaten: tulis baris telaah untuk SELURUH wilayah portal (kabupaten+kecamatan+kelurahan), arsipkan telaah lama penelaah itu, hitung ulang status; menulis ribuan baris; tanpa cek role di server (cukup login member) (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama) |
+| approvalKecamatan | POST | `{cmd:'approvalKecamatan', data}` → /sdi/walidata | wajib: data | {class:'success', callback:'infoSnackbar', notification} | simpan telaah kecamatan item.wilayah_id + semua kelurahannya, hapus lalu tulis ulang status (klausa OR tanpa kurung ikut menghapus/mengarsipkan baris tahun/data lain di wilayah anak), lalu naik otomatis ke kabupaten bila semua kecamatan sudah ditelaah penelaah yang sama; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama) |
+| approvalKelurahan | POST | `{cmd:'approvalKelurahan', data}` → /sdi/walidata | wajib: data | {class:'success' / 'danger', callback:'infoSnackbar', notification} | simpan telaah satu kelurahan (item.wilayah_id, butuh item.wilayah_parent_id & wilayah_level); bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan induk ikut ditulis; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama) |
 | saveApproval | GET | /sdi/walidata/saveApproval | — | galat 500 | helper internal (simpan satu telaah + arsip telaah lama + status), bukan cmd: dipanggil lewat HTTP gagal ArgumentCountError (HTTP 500) |
 | resaveStatus | GET | /sdi/walidata/resaveStatus | — | galat 500 | helper internal (hitung ulang & upsert status satu wilayah), bukan cmd: dipanggil lewat HTTP gagal ArgumentCountError (HTTP 500) |
-| getApproval | POST | `{cmd:'getApproval', data}` → /sdi/walidata | wajib: data | {id, nama, approval: review|null, pendukung: 'Walidata Pendukung'|null} | isi modal Approval: review aktif penelaah sesi pada wilayah+level item dan apakah Walidata Pendukung sudah menelaah (modal Walidata Daerah menahan form bila belum) (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama) |
+| getApproval | POST | `{cmd:'getApproval', data}` → /sdi/walidata | wajib: data | {id, nama, approval: review / null, pendukung: 'Walidata Pendukung' / null} | isi modal Approval: review aktif penelaah sesi pada wilayah+level item dan apakah Walidata Pendukung sudah menelaah (modal Walidata Daerah menahan form bila belum) (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama) |
 
 Alur: **rincian** table → detail.
 
@@ -105,8 +105,8 @@ Alur: **rincian** table → detail.
         "scroll",
         "id"
       ],
-      "ringkas": "satu halaman daftar data non-Spasial instansi konteks pada wilayah {id} dan tahun aktif + nilai, status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_walidata_kab|kec|kel",
-      "balasan": "array baris {id, opd_id, nama, satuan, opd, portal, status, nilai, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama, detail_telaah[]} | {data:'empty'}"
+      "ringkas": "satu halaman daftar data non-Spasial instansi konteks pada wilayah {id} dan tahun aktif + nilai, status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_walidata_kab / kec / kel",
+      "balasan": "array baris {id, opd_id, nama, satuan, opd, portal, status, nilai, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama, detail_telaah[]} / {data:'empty'}"
     },
     "detail": {
       "method": "GET",
@@ -140,7 +140,7 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan telaah level kabupaten: tulis baris telaah untuk SELURUH wilayah portal (kabupaten+kecamatan+kelurahan), arsipkan telaah lama penelaah itu, hitung ulang status; menulis ribuan baris; tanpa cek role di server (cukup login member) (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama)",
+      "ringkas": "simpan telaah level kabupaten: tulis baris telaah untuk SELURUH wilayah portal (kabupaten+kecamatan+kelurahan), arsipkan telaah lama penelaah itu, hitung ulang status; menulis ribuan baris; tanpa cek role di server (cukup login member) (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama)",
       "balasan": "{class:'success', callback:'infoSnackbar', notification:'<nama> berhasil di (<review>)'}"
     },
     "approvalKecamatan": {
@@ -157,7 +157,7 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan telaah kecamatan item.wilayah_id + semua kelurahannya, hapus lalu tulis ulang status (klausa OR tanpa kurung ikut menghapus/mengarsipkan baris tahun/data lain di wilayah anak), lalu naik otomatis ke kabupaten bila semua kecamatan sudah ditelaah penelaah yang sama; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama)",
+      "ringkas": "simpan telaah kecamatan item.wilayah_id + semua kelurahannya, hapus lalu tulis ulang status (klausa OR tanpa kurung ikut menghapus/mengarsipkan baris tahun/data lain di wilayah anak), lalu naik otomatis ke kabupaten bila semua kecamatan sudah ditelaah penelaah yang sama; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama)",
       "balasan": "{class:'success', callback:'infoSnackbar', notification}"
     },
     "approvalKelurahan": {
@@ -174,8 +174,8 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan telaah satu kelurahan (item.wilayah_id, butuh item.wilayah_parent_id & wilayah_level); bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan induk ikut ditulis; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama)",
-      "balasan": "{class:'success'|'danger', callback:'infoSnackbar', notification}"
+      "ringkas": "simpan telaah satu kelurahan (item.wilayah_id, butuh item.wilayah_parent_id & wilayah_level); bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan induk ikut ditulis; tanpa cek role di server (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama)",
+      "balasan": "{class:'success' / 'danger', callback:'infoSnackbar', notification}"
     },
     "saveApproval": {
       "method": "GET",
@@ -207,8 +207,8 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "isi modal Approval: review aktif penelaah sesi pada wilayah+level item dan apakah Walidata Pendukung sudah menelaah (modal Walidata Daerah menahan form bila belum) (UI mengirim ke alias /sdi/instance_walidata_kab|kec|kel — handler sama)",
-      "balasan": "{id, nama, approval: review|null, pendukung: 'Walidata Pendukung'|null}"
+      "ringkas": "isi modal Approval: review aktif penelaah sesi pada wilayah+level item dan apakah Walidata Pendukung sudah menelaah (modal Walidata Daerah menahan form bila belum) (UI mengirim ke alias /sdi/instance_walidata_kab / kec / kel — handler sama)",
+      "balasan": "{id, nama, approval: review / null, pendukung: 'Walidata Pendukung' / null}"
     }
   },
   "field": [],

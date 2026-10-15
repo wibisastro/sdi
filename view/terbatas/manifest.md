@@ -8,7 +8,7 @@
   "mvc": "terbatas",
   "judul": "Dataset Terbatas",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,8 +58,8 @@ Konteks: Penyebarluasan: daftar data bersifat Terbatas beserta nilai per tahun u
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/terbatas/count/{id} | wajib: id | {totalRecord} | jumlah daftar data bersifat Terbatas milik instansi konteks (semua instansi bila sesi tanpa opd_id) — TIDAK mengikuti panel filter maupun wilayah, jadi bisa berbeda dari isi tabel; id diabaikan (login member ke atas) |
-| table | GET | /sdi/terbatas/table/{scroll}/{id} | wajib: scroll, id | array baris {id, kodeindikator, jenis, urusan, nama, sifat, satuan, cara_hitung, referensi, wilayah_id, <tahun>: nilai…} | {data:'empty', level:'1'} | satu halaman daftar data bersifat Terbatas (instansi konteks, panel filter) dengan nilai per tahun untuk wilayah {id} — id = wilayah (kabupaten/kecamatan/desa) dari konteks topbar, diingat di sesi terbatas_id untuk unduhan; dipanggil lewat alias instance_terbatas_{kab,kec,kel} (login member ke atas) |
-| detail | GET | /sdi/terbatas/detail/{id} | wajib: id | objek detail (referensi:[{nama}]|null; pertumbuhan hanya bila type pertumbuhan) | kartu metadata satu daftar data (jadwal rilis, periode, referensi, opd, type, formula, cara hitung, rekap satuan, deskripsi, kata kunci, lisensi, kontak, tanggal terbit, jenis, urusan, sifat, pembuat); id = daftar_data.id — hasilnya tidak tersaring sifat (login member ke atas) |
+| table | GET | /sdi/terbatas/table/{scroll}/{id} | wajib: scroll, id | array baris {id, kodeindikator, jenis, urusan, nama, sifat, satuan, cara_hitung, referensi, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'} | satu halaman daftar data bersifat Terbatas (instansi konteks, panel filter) dengan nilai per tahun untuk wilayah {id} — id = wilayah (kabupaten/kecamatan/desa) dari konteks topbar, diingat di sesi terbatas_id untuk unduhan; dipanggil lewat alias instance_terbatas_{kab,kec,kel} (login member ke atas) |
+| detail | GET | /sdi/terbatas/detail/{id} | wajib: id | objek detail (referensi:[{nama}] / null; pertumbuhan hanya bila type pertumbuhan) | kartu metadata satu daftar data (jadwal rilis, periode, referensi, opd, type, formula, cara hitung, rekap satuan, deskripsi, kata kunci, lisensi, kontak, tanggal terbit, jenis, urusan, sifat, pembuat); id = daftar_data.id — hasilnya tidak tersaring sifat (login member ke atas) |
 | xlsAll | GET | /sdi/terbatas/xlsAll | — | berkas Dataset_{level}_{wilayah}_Semua_{waktu}.xlsx (Content-Disposition) | unduh XLSX SEMUA baris Terbatas (tanpa batas halaman) untuk wilayah terakhir yang dibuka (sesi terbatas_id) dan filter aktif (login member ke atas); balasan berkas |
 | xlsPerPage | GET | /sdi/terbatas/xlsPerPage | — | berkas Dataset_{level}_{wilayah}_Page_{n}_{waktu}.xlsx | unduh XLSX halaman tabel terakhir (scroll sesi terbatas_scroll) untuk wilayah terakhir & filter aktif (login member ke atas); balasan berkas |
 | csvAll | GET | /sdi/terbatas/csvAll | — | berkas Dataset_…_Semua_{waktu}.csv (text/csv) | unduh CSV semua baris Terbatas untuk wilayah terakhir & filter aktif — BUG: hasil kosong membuat array_keys(null) gagal sehingga berkas rusak (login member ke atas); balasan berkas |
@@ -116,7 +116,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "satu halaman daftar data bersifat Terbatas (instansi konteks, panel filter) dengan nilai per tahun untuk wilayah {id} — id = wilayah (kabupaten/kecamatan/desa) dari konteks topbar, diingat di sesi terbatas_id untuk unduhan; dipanggil lewat alias instance_terbatas_{kab,kec,kel} (login member ke atas)",
-      "balasan": "array baris {id, kodeindikator, jenis, urusan, nama, sifat, satuan, cara_hitung, referensi, wilayah_id, <tahun>: nilai…} | {data:'empty', level:'1'}"
+      "balasan": "array baris {id, kodeindikator, jenis, urusan, nama, sifat, satuan, cara_hitung, referensi, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'}"
     },
     "detail": {
       "method": "GET",
@@ -125,7 +125,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "kartu metadata satu daftar data (jadwal rilis, periode, referensi, opd, type, formula, cara hitung, rekap satuan, deskripsi, kata kunci, lisensi, kontak, tanggal terbit, jenis, urusan, sifat, pembuat); id = daftar_data.id — hasilnya tidak tersaring sifat (login member ke atas)",
-      "balasan": "objek detail (referensi:[{nama}]|null; pertumbuhan hanya bila type pertumbuhan)"
+      "balasan": "objek detail (referensi:[{nama}] / null; pertumbuhan hanya bila type pertumbuhan)"
     },
     "xlsAll": {
       "method": "GET",

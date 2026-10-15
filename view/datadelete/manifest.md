@@ -8,7 +8,7 @@
   "mvc": "datadelete",
   "judul": "Daftar Data Terhapus",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,9 +58,9 @@ Konteks: Arsip daftar data yang dihapus dari `daftardata`/`metadata` (tabel `his
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/datadelete/count/{id} | wajib: id | {totalRecord} | jumlah baris arsip (saringan instansi sesi & panel filter); id tidak dipakai (kirim 0); bisa lebih besar dari jumlah yang tampil di table (lihat table) |
-| table | GET | /sdi/datadelete/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty'} | satu halaman arsip {id (arsip), data_id (daftar_data.id asli), referensi_id, nama, opd, satuan, deleted_at, deleted_by}; tersaring instansi sesi bila ada; arsip tanpa instansi atau tanpa penghapus tercatat tidak tampil (JOIN wajib ke instansi & member) |
+| table | GET | /sdi/datadelete/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty'} | satu halaman arsip {id (arsip), data_id (daftar_data.id asli), referensi_id, nama, opd, satuan, deleted_at, deleted_by}; tersaring instansi sesi bila ada; arsip tanpa instansi atau tanpa penghapus tercatat tidak tampil (JOIN wajib ke instansi & member) |
 | detail | GET | /sdi/datadelete/detail/{id} | wajib: id | objek detail | rincian metadata satu arsip (id = history_daftar_data.id); definisi standar dan nama pertumbuhan bisa salah karena di-JOIN memakai id arsip |
-| rollbackData | GET | /sdi/datadelete/rollbackData/{id} | wajib: id | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil dipulihkan'} | {class:'danger', notification:'Error Save Data: …'} | pulihkan satu arsip (id = history_daftar_data.id, bukan data_id): sisipkan kembali ke daftar_data dengan id aslinya lalu hapus baris arsip; mengubah data lewat GET — tampilkan rincian dan minta konfirmasi; gagal bila id asli sudah terpakai; panggil `detail` dulu, minta konfirmasi pengguna |
+| rollbackData | GET | /sdi/datadelete/rollbackData/{id} | wajib: id | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil dipulihkan'} / {class:'danger', notification:'Error Save Data: …'} | pulihkan satu arsip (id = history_daftar_data.id, bukan data_id): sisipkan kembali ke daftar_data dengan id aslinya lalu hapus baris arsip; mengubah data lewat GET — tampilkan rincian dan minta konfirmasi; gagal bila id asli sudah terpakai; panggil `detail` dulu, minta konfirmasi pengguna |
 | xlsAll | GET | /sdi/datadelete/xlsAll | — | berkas Daftar_Data_Terhapus_Semua_{waktu}.xlsx (Content-Disposition) | unduh seluruh baris (filter instansi & panel aktif, tanpa batas halaman) sebagai XLSX; balasan berkas |
 | xlsPerPage | GET | /sdi/datadelete/xlsPerPage | — | berkas Daftar_Data_Terhapus_Page_{scroll}_{waktu}.xlsx (Content-Disposition) | unduh halaman tabel terakhir (nomor scroll dari sesi) sebagai XLSX; balasan berkas |
 | csvAll | GET | /sdi/datadelete/csvAll | — | berkas Daftar_Data_Terhapus_Semua_{waktu}.csv (Content-Disposition) | unduh seluruh baris (filter instansi & panel aktif, tanpa batas halaman) sebagai CSV; gagal (500) bila hasilnya kosong; balasan berkas |
@@ -112,7 +112,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "satu halaman arsip {id (arsip), data_id (daftar_data.id asli), referensi_id, nama, opd, satuan, deleted_at, deleted_by}; tersaring instansi sesi bila ada; arsip tanpa instansi atau tanpa penghapus tercatat tidak tampil (JOIN wajib ke instansi & member)",
-      "balasan": "array baris | {data:'empty'}"
+      "balasan": "array baris / {data:'empty'}"
     },
     "detail": {
       "method": "GET",
@@ -130,7 +130,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "pulihkan satu arsip (id = history_daftar_data.id, bukan data_id): sisipkan kembali ke daftar_data dengan id aslinya lalu hapus baris arsip; mengubah data lewat GET — tampilkan rincian dan minta konfirmasi; gagal bila id asli sudah terpakai",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil dipulihkan'} | {class:'danger', notification:'Error Save Data: …'}",
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil dipulihkan'} / {class:'danger', notification:'Error Save Data: …'}",
       "konfirmasi": "detail"
     },
     "xlsAll": {

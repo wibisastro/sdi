@@ -8,7 +8,7 @@
   "mvc": "payment",
   "judul": "Payment",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,7 +58,7 @@ Konteks: Halaman teknis/uji coba (bukan bagian proses SDI, warisan portal Kukar)
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | calculator | GET | /sdi/payment/calculator | — | galat 500 | BUKAN endpoint: helper hitung biaya layanan ceil(0,71 % × nominal) yang ikut terbuka karena public; bila dipanggil langsung gagal (argumen array → TypeError) — jangan dipanggil |
-| submit | POST | `{cmd:'submit', data}` → /sdi/payment | wajib: data | {qr_string, qr_link (gambar QR api.qrserver.com 400×400), amount} | galat 'Xendit API Error: {…}' | buat QRIS dinamis di Xendit (amount = total + ceil(0,71 % × total), kedaluwarsa 1 hari) — memicu tagihan pada akun merchant; cukup login member, nominal bebas, tidak dicatat di basis data |
+| submit | POST | `{cmd:'submit', data}` → /sdi/payment | wajib: data | {qr_string, qr_link (gambar QR api.qrserver.com 400×400), amount} / galat 'Xendit API Error: {…}' | buat QRIS dinamis di Xendit (amount = total + ceil(0,71 % × total), kedaluwarsa 1 hari) — memicu tagihan pada akun merchant; cukup login member, nominal bebas, tidak dicatat di basis data |
 | qrCode | GET | /sdi/payment/qrCode | — | galat 500 | BUKAN endpoint: helper pemanggil Xendit milik submit yang ikut terbuka karena public; dipanggil langsung gagal sebelum menghubungi Xendit (argumen array → TypeError) — jangan dipanggil |
 
 ```json manifest
@@ -96,7 +96,7 @@ Konteks: Halaman teknis/uji coba (bukan bagian proses SDI, warisan portal Kukar)
         "data"
       ],
       "ringkas": "buat QRIS dinamis di Xendit (amount = total + ceil(0,71 % × total), kedaluwarsa 1 hari) — memicu tagihan pada akun merchant; cukup login member, nominal bebas, tidak dicatat di basis data",
-      "balasan": "{qr_string, qr_link (gambar QR api.qrserver.com 400×400), amount} | galat 'Xendit API Error: {…}'"
+      "balasan": "{qr_string, qr_link (gambar QR api.qrserver.com 400×400), amount} / galat 'Xendit API Error: {…}'"
     },
     "qrCode": {
       "method": "GET",

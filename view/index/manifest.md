@@ -8,7 +8,7 @@
   "mvc": "index",
   "judul": "Portal SDI",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -62,19 +62,19 @@ Konteks: Landing app (`GET /`, `GET /sdi`) sekaligus layanan sesi bersama semua 
 | breadcrumb | GET | /sdi/index/breadcrumb | — | galat 500 | RUSAK — memanggil menubar()/breadcrumb() pada model (method tidak ada) → galat fatal; xml/pageID/className juga tidak tersedia dari rute |
 | getHeaders | GET | /sdi/index/getHeaders | — | string JSON (perlu di-decode lagi) | isi xml/header.xml (contoh notifikasi bawaan template) sebagai string JSON |
 | getMenus | GET | /sdi/index/getMenus | — | pohon menu (gov2nav::menubar) | pohon menu sesuai role: guest → menu_guest.xml, domain karo.kab.web.id + login → menu_karo.xml, member/admin/webmaster → menu_all.xml, anonim → menu.xml; dipanggil menu-custom.vue framework |
-| getPageroles | GET | /sdi/index/getPageroles | — | string JSON | 0 | level role dari xml/pageroles.xml (guest 1, member 2, admin 3, webmaster 4) |
-| changePortal | GET | /sdi/index/changePortal/{id}?next={url}[&action=reload] | wajib: id, next; opsional: action | 302 (kembali ke halaman asal) | galat 500 | ganti instansi konteks sesi (id = 'opd_id;portal;nama') lalu alihkan ke halaman asal — tidak memeriksa role; RUSAK di PHP 8 tanpa action ($_SERVER[REQUEST_URI] tanpa kutip = galat fatal sebelum sesi instansi tersimpan), hanya action=reload yang jalan |
-| option_reset | GET | /sdi/index/option_reset?next={url}[&action=reload] | wajib: next; opsional: action | 302 (kembali ke halaman asal) | galat 500 | hapus instansi konteks dari sesi dan set lastvisited_unit=0 lalu alihkan ke halaman asal; untuk akun login tanpa action berakhir galat fatal PHP 8 sesudah sesi direset |
+| getPageroles | GET | /sdi/index/getPageroles | — | string JSON / 0 | level role dari xml/pageroles.xml (guest 1, member 2, admin 3, webmaster 4) |
+| changePortal | GET | /sdi/index/changePortal/{id}?next={url}[&action=reload] | wajib: id, next; opsional: action | 302 (kembali ke halaman asal) / galat 500 | ganti instansi konteks sesi (id = 'opd_id;portal;nama') lalu alihkan ke halaman asal — tidak memeriksa role; RUSAK di PHP 8 tanpa action ($_SERVER[REQUEST_URI] tanpa kutip = galat fatal sebelum sesi instansi tersimpan), hanya action=reload yang jalan |
+| option_reset | GET | /sdi/index/option_reset?next={url}[&action=reload] | wajib: next; opsional: action | 302 (kembali ke halaman asal) / galat 500 | hapus instansi konteks dari sesi dan set lastvisited_unit=0 lalu alihkan ke halaman asal; untuk akun login tanpa action berakhir galat fatal PHP 8 sesudah sesi direset |
 | portal | GET | /sdi/index/portal | — | array baris | semua instansi non-akar (kementerian parent_id ≠ 0: id, parent_id, nama, kode, level_label, portal) untuk pemilih portal warisan; tanpa login |
-| konteks | GET | /sdi/index/konteks | — | {wilayah, wilayah_parent, wilayah_path, wilayah_kab, wilayah_sumber:'panel'|'default', instansi:{id, nama, portal, tagging}|null, locked, role} | konteks topbar untuk sdi-konteks.vue/field-opd.vue: wilayah sesi (atau kabupaten portal) + jalur kab→kec→desa, instansi sesi, locked, role; juga menyinkronkan role ke cookie |
-| getListConfig | GET | /sdi/index/getListConfig | — | {tagging_opd: baris|null, userRole} | baris tagging_opdmember milik akun sesi + userRole |
-| downloadFileKml | GET | /sdi/index/downloadFileKml/{id} | wajib: id | application/zip (attachment) | kosong | zip semua berkas di folder dokumen daftar data id (jalur folder warisan produksi Kukar); folder tak ada → 200 kosong; balasan berkas |
+| konteks | GET | /sdi/index/konteks | — | {wilayah, wilayah_parent, wilayah_path, wilayah_kab, wilayah_sumber:'panel' / 'default', instansi:{id, nama, portal, tagging} / null, locked, role} | konteks topbar untuk sdi-konteks.vue/field-opd.vue: wilayah sesi (atau kabupaten portal) + jalur kab→kec→desa, instansi sesi, locked, role; juga menyinkronkan role ke cookie |
+| getListConfig | GET | /sdi/index/getListConfig | — | {tagging_opd: baris / null, userRole} | baris tagging_opdmember milik akun sesi + userRole |
+| downloadFileKml | GET | /sdi/index/downloadFileKml/{id} | wajib: id | application/zip (attachment) / kosong | zip semua berkas di folder dokumen daftar data id (jalur folder warisan produksi Kukar); folder tak ada → 200 kosong; balasan berkas |
 | downloadFileXls | GET | /sdi/index/downloadFileXls/{id} | wajib: id | berkas xlsx (Content-Disposition) | XLSX nilai dataset tahun aktif per kecamatan/kelurahan untuk daftar_data id (judul ID/NAMA/SATUAN/TAHUN); hasilnya tidak tersaring status/sifat — jangan dianggap data publik; balasan berkas |
 | downloadFileCsv | GET | /sdi/index/downloadFileCsv/{id} | wajib: id | berkas text/csv (Content-Disposition) | data sama dengan downloadFileXls dalam CSV (baris SATUAN tertulis dua kali, TAHUN hilang); tidak tersaring status/sifat; balasan berkas |
 | getTemplate | GET | /sdi/index/getTemplate | — | objek entri <portal> | entri tema portal dari xml/theme.xml untuk domain sekarang (dev/prod, logo, banner, name, organization, …); dipakai index-banner.vue |
-| loadConfig | GET | /sdi/index/loadConfig | — | {profile:{name, level, data, opd, wilayah[, opd_id]}|[], options_tahun:[{nama}], active_year} | hitung persona SDI dari role + penugasan OPD/wilayah/data (xml/userroles.xml; admin tanpa OPD = Walidata Daerah opd_id 14, OPD 7/42/28 khusus), simpan nama_profile ke sesi, plus daftar tahun dan tahun aktif |
+| loadConfig | GET | /sdi/index/loadConfig | — | {profile:{name, level, data, opd, wilayah[, opd_id]} / [], options_tahun:[{nama}], active_year} | hitung persona SDI dari role + penugasan OPD/wilayah/data (xml/userroles.xml; admin tanpa OPD = Walidata Daerah opd_id 14, OPD 7/42/28 khusus), simpan nama_profile ke sesi, plus daftar tahun dan tahun aktif |
 | setYear | GET | /sdi/index/setYear/{id} | wajib: id | 302 Location / | simpan tahun aktif (id = tahun) ke member.attr akun sesi — menimpa seluruh attr, tanpa validasi, mengubah data lewat GET; lalu redirect ke / |
-| bulk | GET | /sdi/index/bulk/{id} | wajib: id | array baris daftar_data + {<tahun>: nilai|null} | daftar_data milik instansi id beserta satu kolom per tahun berisi nilai dataset berstatus approved (view_dataset_status); sumber dropdown/webgrid; tanpa login |
+| bulk | GET | /sdi/index/bulk/{id} | wajib: id | array baris daftar_data + {<tahun>: nilai / null} | daftar_data milik instansi id beserta satu kolom per tahun berisi nilai dataset berstatus approved (view_dataset_status); sumber dropdown/webgrid; tanpa login |
 
 Alur: **pilihan** bulk.
 
@@ -138,7 +138,7 @@ Alur: **pilihan** bulk.
       "uri": "/sdi/index/getPageroles",
       "wajib": [],
       "ringkas": "level role dari xml/pageroles.xml (guest 1, member 2, admin 3, webmaster 4)",
-      "balasan": "string JSON | 0"
+      "balasan": "string JSON / 0"
     },
     "changePortal": {
       "method": "GET",
@@ -151,7 +151,7 @@ Alur: **pilihan** bulk.
       "opsional": [
         "action"
       ],
-      "balasan": "302 (kembali ke halaman asal) | galat 500"
+      "balasan": "302 (kembali ke halaman asal) / galat 500"
     },
     "option_reset": {
       "method": "GET",
@@ -163,7 +163,7 @@ Alur: **pilihan** bulk.
       "opsional": [
         "action"
       ],
-      "balasan": "302 (kembali ke halaman asal) | galat 500"
+      "balasan": "302 (kembali ke halaman asal) / galat 500"
     },
     "portal": {
       "method": "GET",
@@ -177,14 +177,14 @@ Alur: **pilihan** bulk.
       "uri": "/sdi/index/konteks",
       "wajib": [],
       "ringkas": "konteks topbar untuk sdi-konteks.vue/field-opd.vue: wilayah sesi (atau kabupaten portal) + jalur kab→kec→desa, instansi sesi, locked, role; juga menyinkronkan role ke cookie",
-      "balasan": "{wilayah, wilayah_parent, wilayah_path, wilayah_kab, wilayah_sumber:'panel'|'default', instansi:{id, nama, portal, tagging}|null, locked, role}"
+      "balasan": "{wilayah, wilayah_parent, wilayah_path, wilayah_kab, wilayah_sumber:'panel' / 'default', instansi:{id, nama, portal, tagging} / null, locked, role}"
     },
     "getListConfig": {
       "method": "GET",
       "uri": "/sdi/index/getListConfig",
       "wajib": [],
       "ringkas": "baris tagging_opdmember milik akun sesi + userRole",
-      "balasan": "{tagging_opd: baris|null, userRole}"
+      "balasan": "{tagging_opd: baris / null, userRole}"
     },
     "downloadFileKml": {
       "method": "GET",
@@ -194,7 +194,7 @@ Alur: **pilihan** bulk.
       ],
       "ringkas": "zip semua berkas di folder dokumen daftar data id (jalur folder warisan produksi Kukar); folder tak ada → 200 kosong",
       "download": true,
-      "balasan": "application/zip (attachment) | kosong"
+      "balasan": "application/zip (attachment) / kosong"
     },
     "downloadFileXls": {
       "method": "GET",
@@ -228,7 +228,7 @@ Alur: **pilihan** bulk.
       "uri": "/sdi/index/loadConfig",
       "wajib": [],
       "ringkas": "hitung persona SDI dari role + penugasan OPD/wilayah/data (xml/userroles.xml; admin tanpa OPD = Walidata Daerah opd_id 14, OPD 7/42/28 khusus), simpan nama_profile ke sesi, plus daftar tahun dan tahun aktif",
-      "balasan": "{profile:{name, level, data, opd, wilayah[, opd_id]}|[], options_tahun:[{nama}], active_year}"
+      "balasan": "{profile:{name, level, data, opd, wilayah[, opd_id]} / [], options_tahun:[{nama}], active_year}"
     },
     "setYear": {
       "method": "GET",
@@ -246,7 +246,7 @@ Alur: **pilihan** bulk.
         "id"
       ],
       "ringkas": "daftar_data milik instansi id beserta satu kolom per tahun berisi nilai dataset berstatus approved (view_dataset_status); sumber dropdown/webgrid; tanpa login",
-      "balasan": "array baris daftar_data + {<tahun>: nilai|null}"
+      "balasan": "array baris daftar_data + {<tahun>: nilai / null}"
     }
   },
   "field": [],

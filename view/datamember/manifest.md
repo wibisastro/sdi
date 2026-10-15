@@ -8,7 +8,7 @@
   "mvc": "datamember",
   "judul": "Penugasan Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,11 +58,11 @@ Konteks: Penugasan akun ke daftar data tertentu (Produsen Data Tematik/UPTD): gr
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/datamember/count/{id} | wajib: id | {totalRecord} | jumlah daftar data (disaring instansi konteks bila pemanggil ber-tagging/ganti portal); id diabaikan — kirim 0 |
-| setTag | POST | `{cmd:'setTag', source_id, target_id}` → /sdi/datamember | wajib: source_id, target_id | class is-primary + id | 422 is-danger 'User <nama> sudah ada ditugaskan di <data>' | 422 is-warning 'Pasangan ID tidak lengkap' | tugaskan akun (target_id = member.id) ke daftar data (source_id = daftar_data.id); hanya pasangan yang sama yang ditolak |
-| unSetTag | POST | `{cmd:'unSetTag', id}` → /sdi/datamember | wajib: id | class is-primary | 422 {id:'No ID number'} | lepas penugasan (id = id baris tagging_datamember dari getTags) — destruktif, tanpa cek instansi/pemilik selain role admin; panggil `getTags` dulu, minta konfirmasi pengguna |
-| getTags | GET | /sdi/datamember/getTags/{id} | wajib: id | array {id, data_id, data_nama, member_id, member_fullname, account_id, source_id, target_id, target_fullname} | {data:'empty'} | SEMUA baris tagging_datamember tanpa filter (id diabaikan) — saring source_id = daftar_data.id di klien; **konfirmasi** sebelum ubah/hapus |
-| table | GET | /sdi/datamember/table/{scroll}/{id} | wajib: scroll, id | array baris daftar_data + opd | {data:'empty', level:'1'} | boks kiri: daftar data (nama berformat '(id) nama' + kolom opd), disaring instansi konteks bila ada; id diabaikan |
-| table2 | GET | /sdi/datamember/table2/{scroll}/{id} | wajib: scroll; opsional: id | array baris member | {data:'empty', level:'1'} | boks kanan/dropdown akun: admin ber-tagging OPD hanya akun role member yang ditugaskan di instansinya; selain itu SELURUH tabel member (SELECT *, termasuk email) tanpa LIMIT |
+| setTag | POST | `{cmd:'setTag', source_id, target_id}` → /sdi/datamember | wajib: source_id, target_id | class is-primary + id / 422 is-danger 'User <nama> sudah ada ditugaskan di <data>' / 422 is-warning 'Pasangan ID tidak lengkap' | tugaskan akun (target_id = member.id) ke daftar data (source_id = daftar_data.id); hanya pasangan yang sama yang ditolak |
+| unSetTag | POST | `{cmd:'unSetTag', id}` → /sdi/datamember | wajib: id | class is-primary / 422 {id:'No ID number'} | lepas penugasan (id = id baris tagging_datamember dari getTags) — destruktif, tanpa cek instansi/pemilik selain role admin; panggil `getTags` dulu, minta konfirmasi pengguna |
+| getTags | GET | /sdi/datamember/getTags/{id} | wajib: id | array {id, data_id, data_nama, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'} | SEMUA baris tagging_datamember tanpa filter (id diabaikan) — saring source_id = daftar_data.id di klien; **konfirmasi** sebelum ubah/hapus |
+| table | GET | /sdi/datamember/table/{scroll}/{id} | wajib: scroll, id | array baris daftar_data + opd / {data:'empty', level:'1'} | boks kiri: daftar data (nama berformat '(id) nama' + kolom opd), disaring instansi konteks bila ada; id diabaikan |
+| table2 | GET | /sdi/datamember/table2/{scroll}/{id} | wajib: scroll; opsional: id | array baris member / {data:'empty', level:'1'} | boks kanan/dropdown akun: admin ber-tagging OPD hanya akun role member yang ditugaskan di instansinya; selain itu SELURUH tabel member (SELECT *, termasuk email) tanpa LIMIT |
 
 Alur: **tag** table → table2 → setTag · **lepas** getTags → unSetTag · **daftar_tag** getTags.
 
@@ -105,7 +105,7 @@ Alur: **tag** table → table2 → setTag · **lepas** getTags → unSetTag · *
         "target_id"
       ],
       "ringkas": "tugaskan akun (target_id = member.id) ke daftar data (source_id = daftar_data.id); hanya pasangan yang sama yang ditolak",
-      "balasan": "class is-primary + id | 422 is-danger 'User <nama> sudah ada ditugaskan di <data>' | 422 is-warning 'Pasangan ID tidak lengkap'"
+      "balasan": "class is-primary + id / 422 is-danger 'User <nama> sudah ada ditugaskan di <data>' / 422 is-warning 'Pasangan ID tidak lengkap'"
     },
     "unSetTag": {
       "method": "POST",
@@ -118,7 +118,7 @@ Alur: **tag** table → table2 → setTag · **lepas** getTags → unSetTag · *
         "id"
       ],
       "ringkas": "lepas penugasan (id = id baris tagging_datamember dari getTags) — destruktif, tanpa cek instansi/pemilik selain role admin",
-      "balasan": "class is-primary | 422 {id:'No ID number'}",
+      "balasan": "class is-primary / 422 {id:'No ID number'}",
       "konfirmasi": "getTags"
     },
     "getTags": {
@@ -128,7 +128,7 @@ Alur: **tag** table → table2 → setTag · **lepas** getTags → unSetTag · *
         "id"
       ],
       "ringkas": "SEMUA baris tagging_datamember tanpa filter (id diabaikan) — saring source_id = daftar_data.id di klien",
-      "balasan": "array {id, data_id, data_nama, member_id, member_fullname, account_id, source_id, target_id, target_fullname} | {data:'empty'}",
+      "balasan": "array {id, data_id, data_nama, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'}",
       "peran": "konfirmasi"
     },
     "table": {
@@ -139,7 +139,7 @@ Alur: **tag** table → table2 → setTag · **lepas** getTags → unSetTag · *
         "id"
       ],
       "ringkas": "boks kiri: daftar data (nama berformat '(id) nama' + kolom opd), disaring instansi konteks bila ada; id diabaikan",
-      "balasan": "array baris daftar_data + opd | {data:'empty', level:'1'}"
+      "balasan": "array baris daftar_data + opd / {data:'empty', level:'1'}"
     },
     "table2": {
       "method": "GET",
@@ -151,7 +151,7 @@ Alur: **tag** table → table2 → setTag · **lepas** getTags → unSetTag · *
         "id"
       ],
       "ringkas": "boks kanan/dropdown akun: admin ber-tagging OPD hanya akun role member yang ditugaskan di instansinya; selain itu SELURUH tabel member (SELECT *, termasuk email) tanpa LIMIT",
-      "balasan": "array baris member | {data:'empty', level:'1'}"
+      "balasan": "array baris member / {data:'empty', level:'1'}"
     }
   },
   "field": [],

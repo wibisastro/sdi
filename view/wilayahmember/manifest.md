@@ -8,7 +8,7 @@
   "mvc": "wilayahmember",
   "judul": "Penugasan Wilayah",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,10 +57,10 @@ Konteks: Penugasan akun ke wilayah (kecamatan atau kelurahan/desa di kabupaten p
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| setTag | POST | `{cmd:'setTag', source_id, target_id}` → /sdi/wilayahmember | wajib: source_id, target_id | class is-primary + id | 422 is-danger ' AlreadyTagged <nama> source_id=<id>' | 422 is-warning 'Pasangan ID tidak lengkap' | tugaskan akun (target_id = member.id) ke kecamatan/kelurahan (source_id = wilayah.id); ditolak bila akun sudah punya wilayah mana pun; tanpa cek role/pemilik selain login member |
-| unSetTag | POST | `{cmd:'unSetTag', id}` → /sdi/wilayahmember | wajib: id | class is-primary | 422 {id:'No ID number'} | lepas penugasan (id = id baris tagging_wilayahmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member; panggil `getTags` dulu, minta konfirmasi pengguna |
-| getTags | GET | /sdi/wilayahmember/getTags/{id} | wajib: id | array {id, wilayah_id, wilayah_nama, wilayah_level, member_id, member_fullname, account_id, source_id, target_id, target_fullname} | {data:'empty'} | penugasan untuk wilayah ANAK dari induk id (id kabupaten → tag kecamatan, id kecamatan → tag kelurahan; -2 = kabupaten portal); efek samping menulis sesi wilayah_id=id (konteks wilayah topbar); **konfirmasi** sebelum ubah/hapus |
-| table | GET | /sdi/wilayahmember/table/{scroll}/{id} | wajib: scroll, id | array baris wilayah | {data:'empty', level:'1'} | boks kiri: id 0 = kecamatan di kabupaten portal (id domain konfigurasi), id kecamatan = kelurahan/desanya |
+| setTag | POST | `{cmd:'setTag', source_id, target_id}` → /sdi/wilayahmember | wajib: source_id, target_id | class is-primary + id / 422 is-danger ' AlreadyTagged <nama> source_id=<id>' / 422 is-warning 'Pasangan ID tidak lengkap' | tugaskan akun (target_id = member.id) ke kecamatan/kelurahan (source_id = wilayah.id); ditolak bila akun sudah punya wilayah mana pun; tanpa cek role/pemilik selain login member |
+| unSetTag | POST | `{cmd:'unSetTag', id}` → /sdi/wilayahmember | wajib: id | class is-primary / 422 {id:'No ID number'} | lepas penugasan (id = id baris tagging_wilayahmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member; panggil `getTags` dulu, minta konfirmasi pengguna |
+| getTags | GET | /sdi/wilayahmember/getTags/{id} | wajib: id | array {id, wilayah_id, wilayah_nama, wilayah_level, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'} | penugasan untuk wilayah ANAK dari induk id (id kabupaten → tag kecamatan, id kecamatan → tag kelurahan; -2 = kabupaten portal); efek samping menulis sesi wilayah_id=id (konteks wilayah topbar); **konfirmasi** sebelum ubah/hapus |
+| table | GET | /sdi/wilayahmember/table/{scroll}/{id} | wajib: scroll, id | array baris wilayah / {data:'empty', level:'1'} | boks kiri: id 0 = kecamatan di kabupaten portal (id domain konfigurasi), id kecamatan = kelurahan/desanya |
 
 Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag** getTags.
 
@@ -93,7 +93,7 @@ Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag
         "target_id"
       ],
       "ringkas": "tugaskan akun (target_id = member.id) ke kecamatan/kelurahan (source_id = wilayah.id); ditolak bila akun sudah punya wilayah mana pun; tanpa cek role/pemilik selain login member",
-      "balasan": "class is-primary + id | 422 is-danger ' AlreadyTagged <nama> source_id=<id>' | 422 is-warning 'Pasangan ID tidak lengkap'"
+      "balasan": "class is-primary + id / 422 is-danger ' AlreadyTagged <nama> source_id=<id>' / 422 is-warning 'Pasangan ID tidak lengkap'"
     },
     "unSetTag": {
       "method": "POST",
@@ -106,7 +106,7 @@ Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag
         "id"
       ],
       "ringkas": "lepas penugasan (id = id baris tagging_wilayahmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member",
-      "balasan": "class is-primary | 422 {id:'No ID number'}",
+      "balasan": "class is-primary / 422 {id:'No ID number'}",
       "konfirmasi": "getTags"
     },
     "getTags": {
@@ -116,7 +116,7 @@ Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag
         "id"
       ],
       "ringkas": "penugasan untuk wilayah ANAK dari induk id (id kabupaten → tag kecamatan, id kecamatan → tag kelurahan; -2 = kabupaten portal); efek samping menulis sesi wilayah_id=id (konteks wilayah topbar)",
-      "balasan": "array {id, wilayah_id, wilayah_nama, wilayah_level, member_id, member_fullname, account_id, source_id, target_id, target_fullname} | {data:'empty'}",
+      "balasan": "array {id, wilayah_id, wilayah_nama, wilayah_level, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'}",
       "peran": "konfirmasi"
     },
     "table": {
@@ -127,7 +127,7 @@ Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag
         "id"
       ],
       "ringkas": "boks kiri: id 0 = kecamatan di kabupaten portal (id domain konfigurasi), id kecamatan = kelurahan/desanya",
-      "balasan": "array baris wilayah | {data:'empty', level:'1'}"
+      "balasan": "array baris wilayah / {data:'empty', level:'1'}"
     }
   },
   "field": [],

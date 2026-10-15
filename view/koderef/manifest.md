@@ -8,7 +8,7 @@
   "mvc": "koderef",
   "judul": "Kode Referensi",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,11 +60,11 @@ Konteks: Kode referensi tiga tingkat (arsitektur → referensi → taksonomi) di
 | breadcrumb | GET | /sdi/koderef/breadcrumb/{id} | opsional: id | array jejak {caption (referensi_arsitektur), id, level, level_label} | jejak Kode Referensi → arsitektur → referensi untuk induk id (0 = akar); sekaligus menyimpan induk aktif di sesi (koderef_id) yang dipakai add |
 | fields | GET | /sdi/koderef/fields | — | array field | definisi field form (json/koderef.json); field pertama cmd |
 | count | GET | /sdi/koderef/count/{id} | wajib: id | {totalRecord} | jumlah anak dari induk id (0 = seluruh baris) |
-| table | GET | /sdi/koderef/table/{scroll}/{id} | wajib: scroll, id | array baris {id, parent_id, level, level_label, kode, referensi_arsitektur, deskripsi_referensi, children, …} | {data:'empty'} | anak dari induk id (0 = arsitektur level 1); id juga disimpan di sesi sebagai induk aktif |
+| table | GET | /sdi/koderef/table/{scroll}/{id} | wajib: scroll, id | array baris {id, parent_id, level, level_label, kode, referensi_arsitektur, deskripsi_referensi, children, …} / {data:'empty'} | anak dari induk id (0 = arsitektur level 1); id juga disimpan di sesi sebagai induk aktif |
 | add | POST | `{cmd:'add', kode, referensi_arsitektur, deskripsi_referensi, level}` → /sdi/koderef | wajib: kode, referensi_arsitektur, deskripsi_referensi; opsional: level | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah di bawah induk aktif sesi: tanpa induk → arsitektur (1); induk arsitektur → referensi (2); induk referensi → taksonomi (3); induk taksonomi → diam-diam jadi arsitektur di akar |
 | edit | GET | /sdi/koderef/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, parent_id, level, kode, referensi_arsitektur, deskripsi_referensi, level}` → /sdi/koderef | wajib: id, parent_id, level, kode, referensi_arsitektur, deskripsi_referensi; opsional: level | class is-info | ubah baris; level (1/2/3) dan parent_id ditulis apa adanya dari body — kirim balik nilai dari edit/{id} agar hierarki tidak rusak |
-| del | POST | `{cmd:'del', id}` → /sdi/koderef | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen satu baris (anak tidak ikut dihapus) — edit/{id} dulu, minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/koderef | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen satu baris (anak tidak ikut dihapus) — edit/{id} dulu, minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
 
 Alur: **telusuri** breadcrumb → table · **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del.
 
@@ -117,7 +117,7 @@ Field form (* = wajib): kode* text · referensi_arsitektur* textarea · deskrips
         "id"
       ],
       "ringkas": "anak dari induk id (0 = arsitektur level 1); id juga disimpan di sesi sebagai induk aktif",
-      "balasan": "array baris {id, parent_id, level, level_label, kode, referensi_arsitektur, deskripsi_referensi, children, …} | {data:'empty'}"
+      "balasan": "array baris {id, parent_id, level, level_label, kode, referensi_arsitektur, deskripsi_referensi, children, …} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -176,7 +176,7 @@ Field form (* = wajib): kode* text · referensi_arsitektur* textarea · deskrips
         "id"
       ],
       "ringkas": "hapus permanen satu baris (anak tidak ikut dihapus) — edit/{id} dulu, minta konfirmasi pengguna",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     }
   },

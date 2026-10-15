@@ -8,7 +8,7 @@
   "mvc": "produsendata",
   "judul": "Input Data Realisasi (Per Wilayah)",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,15 +57,15 @@ Konteks: Pengumpulan nilai (tabel `dataset`) per daftar data × wilayah × tahun
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| accessPage | GET | /sdi/produsendata/accessPage | — | null | galat 'AccessDenied:Akses Halaman ditolak.' | BUKAN endpoint data: gerbang halaman yang dipanggil index() — member tanpa penugasan instansi → AccessDenied; role lain lolos |
+| accessPage | GET | /sdi/produsendata/accessPage | — | null / galat 'AccessDenied:Akses Halaman ditolak.' | BUKAN endpoint data: gerbang halaman yang dipanggil index() — member tanpa penugasan instansi → AccessDenied; role lain lolos |
 | count | GET | /sdi/produsendata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks (disaring referensi 'kec' bila akun berpenugasan wilayah); id diabaikan |
-| table | GET | /sdi/produsendata/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty'} | satu halaman daftar data instansi konteks + nilai tahun aktif di wilayah {id} (kabupaten/kecamatan/kelurahan) {id, nama, jenis, opd, satuan, rekap, nilai|'Kosong'|'Spasial', formula, type, cara_hitung, wilayah_*, referensi}; dipanggil lewat alias instance_produsendata_kab|kec|kel; dibatasi penugasan data & wilayah; id wilayah disimpan di sesi |
-| save | POST | `{cmd:'save', data}` → /sdi/produsendata | wajib: data.id, data.data | {class:'success', notification:'Data Berhasil disimpan'} | {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} | galat 'ERROR:Angka baris ke=N Numerik' | simpan nilai webgrid satu kelurahan pada tahun aktif: hanya level kelurahan, nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server, nilai lama dicatat ke history_dataset; TIDAK memeriksa login maupun penugasan instansi/wilayah/data |
+| table | GET | /sdi/produsendata/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty'} | satu halaman daftar data instansi konteks + nilai tahun aktif di wilayah {id} (kabupaten/kecamatan/kelurahan) {id, nama, jenis, opd, satuan, rekap, nilai / 'Kosong' / 'Spasial', formula, type, cara_hitung, wilayah_*, referensi}; dipanggil lewat alias instance_produsendata_kab / kec / kel; dibatasi penugasan data & wilayah; id wilayah disimpan di sesi |
+| save | POST | `{cmd:'save', data}` → /sdi/produsendata | wajib: data.id, data.data | {class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} / galat 'ERROR:Angka baris ke=N Numerik' | simpan nilai webgrid satu kelurahan pada tahun aktif: hanya level kelurahan, nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server, nilai lama dicatat ke history_dataset; TIDAK memeriksa login maupun penugasan instansi/wilayah/data |
 | validate | GET | /sdi/produsendata/validate | — | tidak bermakna | BUKAN endpoint: helper validasi angka milik save yang ikut terbuka karena public; jangan dipanggil langsung |
 | getDaftarData | GET | /sdi/produsendata/getDaftarData | — | [nama, …] | nama seluruh daftar data instansi konteks (tanpa saringan penugasan) |
 | webgridData | GET | /sdi/produsendata/webgridData/{id} | wajib: id | [[id, nama, nilai, formula, type, cara_hitung], …] | isi webgrid entri untuk wilayah {id}: daftar data non-Spasial instansi konteks (dibatasi penugasan) dengan nilai tahun aktif |
 | uploadHandler | POST | `{cmd:'uploadHandler', id, wilayah_id}` → /sdi/produsendata | wajib: id, wilayah_id | objek $_FILES (nama baru & path) | unggah berkas pendukung/KML (multipart: id = daftar_data_id, wilayah_id, file-N) ke folder dokumen {id}; nama dinormalisasi dan diberi prefiks {kec}_{kel}_ / {kec}_0_ / 0_0_ sesuai level wilayah, menimpa berkas bernama sama; tidak memeriksa login/penugasan; multipart (berkas) |
-| downloadFile | POST | `{cmd:'downloadFile', data}` → /sdi/produsendata | wajib: data.id, data.filename | stream berkas (Content-Disposition) | 404 + galat FileNotFound/DirectoryNotFound | unduh satu berkas dari folder dokumen {id}; balasan berkas |
+| downloadFile | POST | `{cmd:'downloadFile', data}` → /sdi/produsendata | wajib: data.id, data.filename | stream berkas (Content-Disposition) / 404 + galat FileNotFound/DirectoryNotFound | unduh satu berkas dari folder dokumen {id}; balasan berkas |
 | getFiles | POST | `{cmd:'getFiles', data}` → /sdi/produsendata | wajib: data.id, data.wilayah_id | {data:[{label, filename}, …]} | daftar berkas terunggah milik daftar data {id} yang cocok dengan prefiks wilayah (kelurahan/kecamatan; kabupaten = semua) |
 | getFilesTematik | GET | /sdi/produsendata/getFilesTematik | — | galat 500 | BUKAN endpoint: helper getListMap (butuh 2 argumen) untuk daftar KML tematik; dipanggil langsung gagal |
 | getListMap | POST | `{cmd:'getListMap', data}` → /sdi/produsendata | wajib: data.id, data.wilayah_id | {data:[{id, key, label, detail:[{label, filename}]}, …]} | daftar lapisan KML untuk pop-up peta: berkas daftar data itu di wilayah terpilih, ditambah berkas data rujukan formula bila jenis_spasial kombinasi/tematik |
@@ -74,15 +74,15 @@ Konteks: Pengumpulan nilai (tabel `dataset`) per daftar data × wilayah × tahun
 | xls | GET | /sdi/produsendata/xls | — | berkas Dataset_{waktu}.xlsx (Content-Disposition) | unduh XLSX satu sheet per daftar data instansi konteks: identitas (kode, nama, referensi, definisi, satuan, tahun aktif) + nilai kabupaten, per kecamatan, per kelurahan; tombol hanya tampil bila instansi konteks terpilih; balasan berkas |
 | getKecamatan | GET | /sdi/produsendata/getKecamatan | — | [{id, nama}] | kecamatan dalam kabupaten domain |
 | getKelurahan | GET | /sdi/produsendata/getKelurahan | — | [{id, kec_id, nama_kel, nama_kec}] | seluruh kelurahan/desa dalam kabupaten domain beserta kecamatannya (id di URL diabaikan) — pilihan wilayah untuk Hitung Formula |
-| hitungRekapKecamatan | GET | /sdi/produsendata/hitungRekapKecamatan/{id} | wajib: id | {class:'success'|'danger', notification} | MENULIS MASSAL: hitung nilai kecamatan {id} dari kelurahannya untuk semua daftar data angka/pertumbuhan instansi konteks (akumulasi/rata-rata sesuai satuan; approved dilewati) — minta konfirmasi; tanpa cek login |
-| hitungRekapKabupaten | GET | /sdi/produsendata/hitungRekapKabupaten | — | {class:'success', notification:'Hitung Rekap Kabupaten Selesai !'} | {class:'danger', notification} | MENULIS MASSAL: hitung nilai kabupaten dari kecamatan untuk semua daftar data angka/pertumbuhan instansi konteks (approved dilewati) — minta konfirmasi; tanpa cek login |
+| hitungRekapKecamatan | GET | /sdi/produsendata/hitungRekapKecamatan/{id} | wajib: id | {class:'success' / 'danger', notification} | MENULIS MASSAL: hitung nilai kecamatan {id} dari kelurahannya untuk semua daftar data angka/pertumbuhan instansi konteks (akumulasi/rata-rata sesuai satuan; approved dilewati) — minta konfirmasi; tanpa cek login |
+| hitungRekapKabupaten | GET | /sdi/produsendata/hitungRekapKabupaten | — | {class:'success', notification:'Hitung Rekap Kabupaten Selesai !'} / {class:'danger', notification} | MENULIS MASSAL: hitung nilai kabupaten dari kecamatan untuk semua daftar data angka/pertumbuhan instansi konteks (approved dilewati) — minta konfirmasi; tanpa cek login |
 | getDaftarDataAll | GET | /sdi/produsendata/getDaftarDataAll | — | [{id, referensi_id, kodeindikator, nama, type, portal, rekap, satuan, definisi}] | daftar data non-Spasial instansi konteks dengan satuan, rekap, definisi — pilihan modal Rekap Per Data |
-| hitungRekapDataKabupaten | GET | /sdi/produsendata/hitungRekapDataKabupaten/{id} | wajib: id | {class:'success', notification:'Hitung Rekap Selesai !'} | {class:'danger', notification} | MENULIS: rekap satu daftar data {id} ke semua kecamatan lalu ke kabupaten (formula/pertumbuhan dihitung, approved dilewati, nilai lama ke history_dataset) — minta konfirmasi; tanpa cek login |
-| hitungRekapDataKecamatan | GET | /sdi/produsendata/hitungRekapDataKecamatan/{id} | wajib: id | {class:'success'|'danger', notification} | MENULIS: rekap satu daftar data {id} untuk kecamatan yang sedang dipilih (wilayah dari sesi table) — minta konfirmasi; tanpa cek login |
+| hitungRekapDataKabupaten | GET | /sdi/produsendata/hitungRekapDataKabupaten/{id} | wajib: id | {class:'success', notification:'Hitung Rekap Selesai !'} / {class:'danger', notification} | MENULIS: rekap satu daftar data {id} ke semua kecamatan lalu ke kabupaten (formula/pertumbuhan dihitung, approved dilewati, nilai lama ke history_dataset) — minta konfirmasi; tanpa cek login |
+| hitungRekapDataKecamatan | GET | /sdi/produsendata/hitungRekapDataKecamatan/{id} | wajib: id | {class:'success' / 'danger', notification} | MENULIS: rekap satu daftar data {id} untuk kecamatan yang sedang dipilih (wilayah dari sesi table) — minta konfirmasi; tanpa cek login |
 | getDaftarDataFormula | GET | /sdi/produsendata/getDaftarDataFormula | — | [{id, nama, type, portal, formula}] | daftar data type formula/pertumbuhan non-Spasial instansi konteks — pilihan modal Hitung Formula |
-| hitungUlangFormula | POST | `{cmd:'hitungUlangFormula', data}` → /sdi/produsendata | wajib: data.list, data.wilayah_id | {class:'success', notification:'Hitung Formula Selesai !'} | {class:'danger', notification} | MENULIS: hitung ulang nilai formula/pertumbuhan terpilih di satu kelurahan (hanya memperbarui nilai yang sudah ada; formula approved dilewati) — tanpa cek login |
+| hitungUlangFormula | POST | `{cmd:'hitungUlangFormula', data}` → /sdi/produsendata | wajib: data.list, data.wilayah_id | {class:'success', notification:'Hitung Formula Selesai !'} / {class:'danger', notification} | MENULIS: hitung ulang nilai formula/pertumbuhan terpilih di satu kelurahan (hanya memperbarui nilai yang sudah ada; formula approved dilewati) — tanpa cek login |
 | getHistory | POST | `{cmd:'getHistory', data}` → /sdi/produsendata | wajib: data.id, data.wilayah_id, data.wilayah_level | [{nama, fullname, nilai, created_at}] | riwayat nilai lama satu daftar data di satu wilayah pada tahun aktif, terbaru dulu (hanya lihat — tidak ada pulihkan) |
-| bulk | GET | /sdi/produsendata/bulk/{opd_id}/{tahun} | wajib: opd_id, tahun | [baris view_dataset] | {class:'danger', notification} | bukan dropdown: seluruh baris view_dataset untuk satu instansi dan tahun (rekap massal nilai); tanpa cek login |
+| bulk | GET | /sdi/produsendata/bulk/{opd_id}/{tahun} | wajib: opd_id, tahun | [baris view_dataset] / {class:'danger', notification} | bukan dropdown: seluruh baris view_dataset untuk satu instansi dan tahun (rekap massal nilai); tanpa cek login |
 
 Alur: **rincian** table → detail.
 
@@ -114,7 +114,7 @@ Alur: **rincian** table → detail.
       "uri": "/sdi/produsendata/accessPage",
       "wajib": [],
       "ringkas": "BUKAN endpoint data: gerbang halaman yang dipanggil index() — member tanpa penugasan instansi → AccessDenied; role lain lolos",
-      "balasan": "null | galat 'AccessDenied:Akses Halaman ditolak.'"
+      "balasan": "null / galat 'AccessDenied:Akses Halaman ditolak.'"
     },
     "count": {
       "method": "GET",
@@ -132,8 +132,8 @@ Alur: **rincian** table → detail.
         "scroll",
         "id"
       ],
-      "ringkas": "satu halaman daftar data instansi konteks + nilai tahun aktif di wilayah {id} (kabupaten/kecamatan/kelurahan) {id, nama, jenis, opd, satuan, rekap, nilai|'Kosong'|'Spasial', formula, type, cara_hitung, wilayah_*, referensi}; dipanggil lewat alias instance_produsendata_kab|kec|kel; dibatasi penugasan data & wilayah; id wilayah disimpan di sesi",
-      "balasan": "array baris | {data:'empty'}"
+      "ringkas": "satu halaman daftar data instansi konteks + nilai tahun aktif di wilayah {id} (kabupaten/kecamatan/kelurahan) {id, nama, jenis, opd, satuan, rekap, nilai / 'Kosong' / 'Spasial', formula, type, cara_hitung, wilayah_*, referensi}; dipanggil lewat alias instance_produsendata_kab / kec / kel; dibatasi penugasan data & wilayah; id wilayah disimpan di sesi",
+      "balasan": "array baris / {data:'empty'}"
     },
     "save": {
       "method": "POST",
@@ -150,7 +150,7 @@ Alur: **rincian** table → detail.
         "data.data"
       ],
       "ringkas": "simpan nilai webgrid satu kelurahan pada tahun aktif: hanya level kelurahan, nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server, nilai lama dicatat ke history_dataset; TIDAK memeriksa login maupun penugasan instansi/wilayah/data",
-      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} | {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} | galat 'ERROR:Angka baris ke=N Numerik'"
+      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} / galat 'ERROR:Angka baris ke=N Numerik'"
     },
     "validate": {
       "method": "GET",
@@ -206,7 +206,7 @@ Alur: **rincian** table → detail.
         "data.filename"
       ],
       "ringkas": "unduh satu berkas dari folder dokumen {id}",
-      "balasan": "stream berkas (Content-Disposition) | 404 + galat FileNotFound/DirectoryNotFound",
+      "balasan": "stream berkas (Content-Disposition) / 404 + galat FileNotFound/DirectoryNotFound",
       "download": true
     },
     "getFiles": {
@@ -305,14 +305,14 @@ Alur: **rincian** table → detail.
         "id"
       ],
       "ringkas": "MENULIS MASSAL: hitung nilai kecamatan {id} dari kelurahannya untuk semua daftar data angka/pertumbuhan instansi konteks (akumulasi/rata-rata sesuai satuan; approved dilewati) — minta konfirmasi; tanpa cek login",
-      "balasan": "{class:'success'|'danger', notification}"
+      "balasan": "{class:'success' / 'danger', notification}"
     },
     "hitungRekapKabupaten": {
       "method": "GET",
       "uri": "/sdi/produsendata/hitungRekapKabupaten",
       "wajib": [],
       "ringkas": "MENULIS MASSAL: hitung nilai kabupaten dari kecamatan untuk semua daftar data angka/pertumbuhan instansi konteks (approved dilewati) — minta konfirmasi; tanpa cek login",
-      "balasan": "{class:'success', notification:'Hitung Rekap Kabupaten Selesai !'} | {class:'danger', notification}"
+      "balasan": "{class:'success', notification:'Hitung Rekap Kabupaten Selesai !'} / {class:'danger', notification}"
     },
     "getDaftarDataAll": {
       "method": "GET",
@@ -328,7 +328,7 @@ Alur: **rincian** table → detail.
         "id"
       ],
       "ringkas": "MENULIS: rekap satu daftar data {id} ke semua kecamatan lalu ke kabupaten (formula/pertumbuhan dihitung, approved dilewati, nilai lama ke history_dataset) — minta konfirmasi; tanpa cek login",
-      "balasan": "{class:'success', notification:'Hitung Rekap Selesai !'} | {class:'danger', notification}"
+      "balasan": "{class:'success', notification:'Hitung Rekap Selesai !'} / {class:'danger', notification}"
     },
     "hitungRekapDataKecamatan": {
       "method": "GET",
@@ -337,7 +337,7 @@ Alur: **rincian** table → detail.
         "id"
       ],
       "ringkas": "MENULIS: rekap satu daftar data {id} untuk kecamatan yang sedang dipilih (wilayah dari sesi table) — minta konfirmasi; tanpa cek login",
-      "balasan": "{class:'success'|'danger', notification}"
+      "balasan": "{class:'success' / 'danger', notification}"
     },
     "getDaftarDataFormula": {
       "method": "GET",
@@ -361,7 +361,7 @@ Alur: **rincian** table → detail.
         "data.wilayah_id"
       ],
       "ringkas": "MENULIS: hitung ulang nilai formula/pertumbuhan terpilih di satu kelurahan (hanya memperbarui nilai yang sudah ada; formula approved dilewati) — tanpa cek login",
-      "balasan": "{class:'success', notification:'Hitung Formula Selesai !'} | {class:'danger', notification}"
+      "balasan": "{class:'success', notification:'Hitung Formula Selesai !'} / {class:'danger', notification}"
     },
     "getHistory": {
       "method": "POST",
@@ -386,7 +386,7 @@ Alur: **rincian** table → detail.
       "method": "GET",
       "uri": "/sdi/produsendata/bulk/{opd_id}/{tahun}",
       "ringkas": "bukan dropdown: seluruh baris view_dataset untuk satu instansi dan tahun (rekap massal nilai); tanpa cek login",
-      "balasan": "[baris view_dataset] | {class:'danger', notification}",
+      "balasan": "[baris view_dataset] / {class:'danger', notification}",
       "wajib": [
         "opd_id",
         "tahun"

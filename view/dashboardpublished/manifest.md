@@ -8,7 +8,7 @@
   "mvc": "dashboardpublished",
   "judul": "Dashboard Penyebarluasan",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,7 +57,7 @@ Konteks: Dashboard tahap Penyebarluasan: halaman saat ini hanya menyematkan lapo
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| dataPerTahun | GET | /sdi/dashboardpublished/dataPerTahun | — | JSON array [{opd, tahun (string tahun aktif), jumlah}] | 422 {class, notification} bila kueri gagal | jumlah daftar data berstatus approved per OPD untuk tahun aktif (VIEW view_status), satu baris per instansi (atau hanya OPD konteks); tidak dipanggil UI saat ini |
+| dataPerTahun | GET | /sdi/dashboardpublished/dataPerTahun | — | JSON array [{opd, tahun (string tahun aktif), jumlah}] / 422 {class, notification} bila kueri gagal | jumlah daftar data berstatus approved per OPD untuk tahun aktif (VIEW view_status), satu baris per instansi (atau hanya OPD konteks); tidak dipanggil UI saat ini |
 | dataSemuaTahun | GET | /sdi/dashboardpublished/dataSemuaTahun | — | JSON {label: [tahun…], data: [{name: nama OPD, data: [jumlah per tahun…]}]} | deret jumlah data approved per OPD untuk setiap tahun di opsi Tahun (tabel options), bahan grafik garis; tidak dipanggil UI saat ini |
 
 ```json manifest
@@ -82,7 +82,7 @@ Konteks: Dashboard tahap Penyebarluasan: halaman saat ini hanya menyematkan lapo
       "uri": "/sdi/dashboardpublished/dataPerTahun",
       "wajib": [],
       "ringkas": "jumlah daftar data berstatus approved per OPD untuk tahun aktif (VIEW view_status), satu baris per instansi (atau hanya OPD konteks); tidak dipanggil UI saat ini",
-      "balasan": "JSON array [{opd, tahun (string tahun aktif), jumlah}] | 422 {class, notification} bila kueri gagal"
+      "balasan": "JSON array [{opd, tahun (string tahun aktif), jumlah}] / 422 {class, notification} bila kueri gagal"
     },
     "dataSemuaTahun": {
       "method": "GET",

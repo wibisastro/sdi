@@ -8,7 +8,7 @@
   "mvc": "p3kebnba",
   "judul": "P3KE BNBA",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -59,13 +59,13 @@ Konteks: Data tematik P3KE (Pensasaran Percepatan Penghapusan Kemiskinan Ekstrem
 |---|---|---|---|---|---|
 | fields | GET | /sdi/p3kebnba/fields | — | array field | definisi field form (json/p3kebnba.json); field pertama cmd |
 | count | GET | /sdi/p3kebnba/count/{id} | wajib: id | {totalRecord} | jumlah seluruh baris `p3ke_bnba` (tidak tersaring wilayah); id selalu 0 |
-| table | GET | /sdi/p3kebnba/table/{scroll}/{id} | wajib: scroll, id | array baris (kab/kec: {program}_ya/{program}_tidak per program; kel: {id, nik, nama}) | {data:'empty', level:'1'} | rekap penerima bansos lewat alias: `/sdi/instance_p3kebnba_kab/table/{scroll}/0` (per kecamatan), `instance_p3kebnba_kec/table/{scroll}/{kec_id}` (per kelurahan), `instance_p3kebnba_kel/table/{scroll}/{kel_id}` (daftar id, nik, nama); sekaligus menyimpan id ke sesi sebagai konteks wilayah add/save |
+| table | GET | /sdi/p3kebnba/table/{scroll}/{id} | wajib: scroll, id | array baris (kab/kec: {program}_ya/{program}_tidak per program; kel: {id, nik, nama}) / {data:'empty', level:'1'} | rekap penerima bansos lewat alias: `/sdi/instance_p3kebnba_kab/table/{scroll}/0` (per kecamatan), `instance_p3kebnba_kec/table/{scroll}/{kec_id}` (per kelurahan), `instance_p3kebnba_kel/table/{scroll}/{kel_id}` (daftar id, nik, nama); sekaligus menyimpan id ke sesi sebagai konteks wilayah add/save |
 | add | POST | `{cmd:'add', individu_id, kode_dagri, desil_kesejahteraan, persentil, prioritas_verval, pemutakhiran, padan_dukcapil, nik, nama, tgl_lahir, jenis_kelamin, alamat, hubungan_kk, status_kawin, pekerjaan, status_pekerjaan, pendidikan, usia, kelompok_usia, bpnt, bpum, bst, pkh, sembako, prakerja, kur}` → /sdi/p3kebnba | wajib: individu_id, kode_dagri, desil_kesejahteraan, persentil, prioritas_verval, pemutakhiran, padan_dukcapil, nik, nama, tgl_lahir, jenis_kelamin, alamat, hubungan_kk, status_kawin, pekerjaan, status_pekerjaan, pendidikan, usia, kelompok_usia, bpnt, bpum, bst, pkh, sembako, prakerja, kur | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah satu individu lewat form; wilayah_id/kec_id/kel_id/provinsi/kabupaten/kecamatan/kelurahan diisi server dari wilayah sesi (buka daftar kelurahan dulu, bila tidak kolom wilayah kosong) |
 | edit | GET | /sdi/p3kebnba/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, individu_id, kode_dagri, desil_kesejahteraan, persentil, prioritas_verval, pemutakhiran, padan_dukcapil, nik, nama, tgl_lahir, jenis_kelamin, alamat, hubungan_kk, status_kawin, pekerjaan, status_pekerjaan, pendidikan, usia, kelompok_usia, bpnt, bpum, bst, pkh, sembako, prakerja, kur}` → /sdi/p3kebnba | wajib: id, individu_id, kode_dagri, desil_kesejahteraan, persentil, prioritas_verval, pemutakhiran, padan_dukcapil, nik, nama, tgl_lahir, jenis_kelamin, alamat, hubungan_kk, status_kawin, pekerjaan, status_pekerjaan, pendidikan, usia, kelompok_usia, bpnt, bpum, bst, pkh, sembako, prakerja, kur | class is-info | ubah baris (panggil edit/{id} dulu) |
-| del | POST | `{cmd:'del', id}` → /sdi/p3kebnba | wajib: id | class is-primary (confirmClose) | is-danger | hapus baris — edit/{id} dulu, minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/p3kebnba | wajib: id | class is-primary (confirmClose) / is-danger | hapus baris — edit/{id} dulu, minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
 | detail | GET | /sdi/p3kebnba/detail/{id} | wajib: id | objek baris | satu baris (`p3ke_bnba.id`) untuk baris yang dibentangkan di boks Kelurahan |
-| save | POST | `{cmd:'save', data}` → /sdi/p3kebnba | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | {class:'error', notification} | simpan massal baris webgrid (31 kolom) ke kelurahan pada sesi; kolom provinsi–kelurahan diambil dari wilayah sesi, bukan dari grid; upsert per NIK (kolom ke-14); tanpa validasi isi, tanpa trim, tanpa cek penugasan |
+| save | POST | `{cmd:'save', data}` → /sdi/p3kebnba | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / {class:'error', notification} | simpan massal baris webgrid (31 kolom) ke kelurahan pada sesi; kolom provinsi–kelurahan diambil dari wilayah sesi, bukan dari grid; upsert per NIK (kolom ke-14); tanpa validasi isi, tanpa trim, tanpa cek penugasan |
 | getWilayahWebgrid | GET | /sdi/p3kebnba/getWilayahWebgrid | — | {kecamatan:[nama], kelurahan:[nama]} | nama kecamatan & kelurahan dari wilayah sesi (harus kelurahan) sebagai pilihan tunggal dropdown webgrid; tanpa argumen |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del · **rincian** table → detail.
@@ -114,7 +114,7 @@ Field form (* = wajib): individu_id* number · kode_dagri* number · desil_kesej
         "id"
       ],
       "ringkas": "rekap penerima bansos lewat alias: `/sdi/instance_p3kebnba_kab/table/{scroll}/0` (per kecamatan), `instance_p3kebnba_kec/table/{scroll}/{kec_id}` (per kelurahan), `instance_p3kebnba_kel/table/{scroll}/{kel_id}` (daftar id, nik, nama); sekaligus menyimpan id ke sesi sebagai konteks wilayah add/save",
-      "balasan": "array baris (kab/kec: {program}_ya/{program}_tidak per program; kel: {id, nik, nama}) | {data:'empty', level:'1'}"
+      "balasan": "array baris (kab/kec: {program}_ya/{program}_tidak per program; kel: {id, nik, nama}) / {data:'empty', level:'1'}"
     },
     "add": {
       "method": "POST",
@@ -213,7 +213,7 @@ Field form (* = wajib): individu_id* number · kode_dagri* number · desil_kesej
         "id"
       ],
       "ringkas": "hapus baris — edit/{id} dulu, minta konfirmasi pengguna",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     },
     "detail": {
@@ -236,7 +236,7 @@ Field form (* = wajib): individu_id* number · kode_dagri* number · desil_kesej
         "data"
       ],
       "ringkas": "simpan massal baris webgrid (31 kolom) ke kelurahan pada sesi; kolom provinsi–kelurahan diambil dari wilayah sesi, bukan dari grid; upsert per NIK (kolom ke-14); tanpa validasi isi, tanpa trim, tanpa cek penugasan",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | {class:'error', notification}"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Data Berhasil disimpan'} / {class:'error', notification}"
     },
     "getWilayahWebgrid": {
       "method": "GET",

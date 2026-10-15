@@ -8,7 +8,7 @@
   "mvc": "apispatial",
   "judul": "API Spasial (penyaji KML)",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,8 +58,8 @@ Konteks: Endpoint headless tanpa login yang menyajikan berkas KML dari folder do
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | getMap | GET | /sdi/apispatial/getMap?filename={filename} | wajib: filename | isi berkas mentah (KML) lalu exit; berkas tidak ada → kosong + warning | kirim isi berkas KML batas wilayah (folder daftar data 'wilayah') apa adanya; tanpa login; tanpa Content-Type; balasan berkas |
-| getLayerStunting | GET | /sdi/apispatial/getLayerStunting?nama={nama}&color={color} | wajib: nama, color | KML (application/vnd.google-earth.kml+xml, Content-Disposition) | tanpa isi bila berkas tidak ada | baca {nama}.kml di folder dataset 'wilayah', beri setiap Placemark warna garis/poligon = color (KML AABBGGRR) dan nama = NAMA wilayah, kirim ulang sebagai KML; tanpa login; balasan berkas |
-| getLayerPuskesmas | GET | /sdi/apispatial/getLayerPuskesmas?id={id}&filename={filename} | wajib: id, filename | KML (application/vnd.google-earth.kml+xml) | tanpa isi bila berkas tidak ada | ambil titik koordinat Placemark dari {filename} di folder daftar data {id}, bangun poligon lingkaran dengan color & radius dari meta_data.interoperabilitas daftar data itu, kirim KML; tanpa login; balasan berkas |
+| getLayerStunting | GET | /sdi/apispatial/getLayerStunting?nama={nama}&color={color} | wajib: nama, color | KML (application/vnd.google-earth.kml+xml, Content-Disposition) / tanpa isi bila berkas tidak ada | baca {nama}.kml di folder dataset 'wilayah', beri setiap Placemark warna garis/poligon = color (KML AABBGGRR) dan nama = NAMA wilayah, kirim ulang sebagai KML; tanpa login; balasan berkas |
+| getLayerPuskesmas | GET | /sdi/apispatial/getLayerPuskesmas?id={id}&filename={filename} | wajib: id, filename | KML (application/vnd.google-earth.kml+xml) / tanpa isi bila berkas tidak ada | ambil titik koordinat Placemark dari {filename} di folder daftar data {id}, bangun poligon lingkaran dengan color & radius dari meta_data.interoperabilitas daftar data itu, kirim KML; tanpa login; balasan berkas |
 
 ```json manifest
 {
@@ -96,7 +96,7 @@ Konteks: Endpoint headless tanpa login yang menyajikan berkas KML dari folder do
       ],
       "ringkas": "baca {nama}.kml di folder dataset 'wilayah', beri setiap Placemark warna garis/poligon = color (KML AABBGGRR) dan nama = NAMA wilayah, kirim ulang sebagai KML; tanpa login",
       "download": true,
-      "balasan": "KML (application/vnd.google-earth.kml+xml, Content-Disposition) | tanpa isi bila berkas tidak ada"
+      "balasan": "KML (application/vnd.google-earth.kml+xml, Content-Disposition) / tanpa isi bila berkas tidak ada"
     },
     "getLayerPuskesmas": {
       "method": "GET",
@@ -107,7 +107,7 @@ Konteks: Endpoint headless tanpa login yang menyajikan berkas KML dari folder do
       ],
       "ringkas": "ambil titik koordinat Placemark dari {filename} di folder daftar data {id}, bangun poligon lingkaran dengan color & radius dari meta_data.interoperabilitas daftar data itu, kirim KML; tanpa login",
       "download": true,
-      "balasan": "KML (application/vnd.google-earth.kml+xml) | tanpa isi bila berkas tidak ada"
+      "balasan": "KML (application/vnd.google-earth.kml+xml) / tanpa isi bila berkas tidak ada"
     }
   },
   "field": [],

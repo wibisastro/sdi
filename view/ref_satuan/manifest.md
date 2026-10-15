@@ -8,7 +8,7 @@
   "mvc": "ref_satuan",
   "judul": "Referensi Satuan",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,11 +60,11 @@ Konteks: Data dasar satuan indikator beserta cara rekapnya (akumulasi / rata-rat
 | fields | GET | /sdi/ref_satuan/fields | — | array field | definisi field form (json/ref_satuan.json); field pertama cmd |
 | edit | GET | /sdi/ref_satuan/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | count | GET | /sdi/ref_satuan/count/{id} | wajib: id | {totalRecord} | jumlah seluruh satuan; kirim id=0 (tabel datar) — tanpa cek login |
-| table | GET | /sdi/ref_satuan/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, rekap, …} | {data:'empty'} | satu halaman (300 baris per scroll), id diabaikan; dipakai juga sebagai sumber opsi dropdown Satuan di form metadata — tanpa cek login |
+| table | GET | /sdi/ref_satuan/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, rekap, …} / {data:'empty'} | satu halaman (300 baris per scroll), id diabaikan; dipakai juga sebagai sumber opsi dropdown Satuan di form metadata — tanpa cek login |
 | add | POST | `{cmd:'add', nama, rekap}` → /sdi/ref_satuan | wajib: nama, rekap | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah satuan dengan cara rekap — TIDAK memeriksa login/role (J09) |
 | update | POST | `{cmd:'update', id, nama, rekap}` → /sdi/ref_satuan | wajib: id, nama, rekap | class is-info | ubah nama/rekap satuan (edit/{id} dulu) — TIDAK memeriksa login/role; mengubah rekap memengaruhi hasil Hitung Rekap berikutnya |
-| del | POST | `{cmd:'del', id}` → /sdi/ref_satuan | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen satuan — destruktif, TIDAK memeriksa login/role; daftar data yang merujuk id ini kehilangan satuan; panggil `edit` dulu, minta konfirmasi pengguna |
-| bulk | GET | /sdi/ref_satuan/bulk | — | array {id, nama, rekap} | {class:'danger', notification} | semua satuan {id, nama, rekap} tanpa paginasi; saat ini tidak dipakai komponen app — tanpa cek login |
+| del | POST | `{cmd:'del', id}` → /sdi/ref_satuan | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen satuan — destruktif, TIDAK memeriksa login/role; daftar data yang merujuk id ini kehilangan satuan; panggil `edit` dulu, minta konfirmasi pengguna |
+| bulk | GET | /sdi/ref_satuan/bulk | — | array {id, nama, rekap} / {class:'danger', notification} | semua satuan {id, nama, rekap} tanpa paginasi; saat ini tidak dipakai komponen app — tanpa cek login |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del · **pilihan** bulk.
 
@@ -120,7 +120,7 @@ Field form (* = wajib): nama* text · rekap* select (akumulasi, rata-rata, formu
         "id"
       ],
       "ringkas": "satu halaman (300 baris per scroll), id diabaikan; dipakai juga sebagai sumber opsi dropdown Satuan di form metadata — tanpa cek login",
-      "balasan": "array baris {id, nama, rekap, …} | {data:'empty'}"
+      "balasan": "array baris {id, nama, rekap, …} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -161,14 +161,14 @@ Field form (* = wajib): nama* text · rekap* select (akumulasi, rata-rata, formu
         "id"
       ],
       "ringkas": "hapus permanen satuan — destruktif, TIDAK memeriksa login/role; daftar data yang merujuk id ini kehilangan satuan",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     },
     "bulk": {
       "method": "GET",
       "uri": "/sdi/ref_satuan/bulk",
       "ringkas": "semua satuan {id, nama, rekap} tanpa paginasi; saat ini tidak dipakai komponen app — tanpa cek login",
-      "balasan": "array {id, nama, rekap} | {class:'danger', notification}"
+      "balasan": "array {id, nama, rekap} / {class:'danger', notification}"
     }
   },
   "field": [

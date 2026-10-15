@@ -8,7 +8,7 @@
   "mvc": "apidata",
   "judul": "API Data (referensi Puskesmas)",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,7 +57,7 @@ Konteks: Endpoint JSON referensi tanpa halaman, diakses di URL /sdi/api/… (buk
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| getPuskesmas | GET | /sdi/api/getPuskesmas | — | JSON array baris puskesmas | {data:'empty', level:'1'} bila kosong | 422 bila tabel belum ada | seluruh baris tabel puskesmas (SELECT *) sebagai opsi dropdown field Puskesmas; tanpa login dan tanpa saring instansi/wilayah |
+| getPuskesmas | GET | /sdi/api/getPuskesmas | — | JSON array baris puskesmas / {data:'empty', level:'1'} bila kosong / 422 bila tabel belum ada | seluruh baris tabel puskesmas (SELECT *) sebagai opsi dropdown field Puskesmas; tanpa login dan tanpa saring instansi/wilayah |
 
 ```json manifest
 {
@@ -79,7 +79,7 @@ Konteks: Endpoint JSON referensi tanpa halaman, diakses di URL /sdi/api/… (buk
       "uri": "/sdi/api/getPuskesmas",
       "wajib": [],
       "ringkas": "seluruh baris tabel puskesmas (SELECT *) sebagai opsi dropdown field Puskesmas; tanpa login dan tanpa saring instansi/wilayah",
-      "balasan": "JSON array baris puskesmas | {data:'empty', level:'1'} bila kosong | 422 bila tabel belum ada"
+      "balasan": "JSON array baris puskesmas / {data:'empty', level:'1'} bila kosong / 422 bila tabel belum ada"
     }
   },
   "field": [],

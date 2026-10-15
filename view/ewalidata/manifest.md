@@ -8,7 +8,7 @@
   "mvc": "ewalidata",
   "judul": "E-Walidata",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,10 +58,10 @@ Konteks: Jembatan keluar ke e-Walidata SIPD Kemendagri (DSSD, sipd.go.id): dafta
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/ewalidata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data (instansi konteks bila ada); id diabaikan; tidak menerapkan filter 'Tampilkan yang approve saja' |
-| table | GET | /sdi/ewalidata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, kodeindikator, nama, opd, data, satuan, status, pushed_at, pushed_by} | {data:'empty'} | satu halaman daftar data dengan kode indikator, nilai & status kabupaten pada Tahun E-Walidata, serta push terakhir (pushed_at, pushed_by); opsi 'Tampilkan yang approve saja' = 1 hanya menampilkan status approved; id diabaikan |
-| validate | GET | /sdi/ewalidata/validate | — | null | galat | helper pemeriksa Pengaturan (Nama Produsen Data, Email Produsen Data, API Key) yang dipakai push/disable; dipanggil langsung hanya mengembalikan null atau galat 'E-Walidata > … di Pengaturan wajib diisi' |
-| push | GET | /sdi/ewalidata/push/{id} | wajib: id | {class:'success'|'danger', callback:'infoSnackbar', notification:'Push Data Selesai !'|pesan galat} | BERDAMPAK KE SISTEM LUAR lewat GET: kirim nilai kabupaten satu daftar data (id = daftar_data.id) ke e-Walidata SIPD (push_dssd) lalu catat di history_ewalidata; tidak memeriksa status approved, kode indikator, maupun instansi; respons 2xx dianggap sukses walau isi balasan menolak |
-| disable | POST | `{cmd:'disable', data}` → /sdi/ewalidata | wajib: data | {class:'success'|'danger', callback:'infoSnackbar', notification:'Disable Data Selesai !'|pesan galat} | BERDAMPAK KE SISTEM LUAR: kirim usulan disable kode indikator satu daftar data ke e-Walidata SIPD dengan catatan, lalu catat di history_ewalidata (tercampur dengan push, tanpa penanda jenis) |
+| table | GET | /sdi/ewalidata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, kodeindikator, nama, opd, data, satuan, status, pushed_at, pushed_by} / {data:'empty'} | satu halaman daftar data dengan kode indikator, nilai & status kabupaten pada Tahun E-Walidata, serta push terakhir (pushed_at, pushed_by); opsi 'Tampilkan yang approve saja' = 1 hanya menampilkan status approved; id diabaikan |
+| validate | GET | /sdi/ewalidata/validate | — | null / galat | helper pemeriksa Pengaturan (Nama Produsen Data, Email Produsen Data, API Key) yang dipakai push/disable; dipanggil langsung hanya mengembalikan null atau galat 'E-Walidata > … di Pengaturan wajib diisi' |
+| push | GET | /sdi/ewalidata/push/{id} | wajib: id | {class:'success' / 'danger', callback:'infoSnackbar', notification:'Push Data Selesai !' / pesan galat} | BERDAMPAK KE SISTEM LUAR lewat GET: kirim nilai kabupaten satu daftar data (id = daftar_data.id) ke e-Walidata SIPD (push_dssd) lalu catat di history_ewalidata; tidak memeriksa status approved, kode indikator, maupun instansi; respons 2xx dianggap sukses walau isi balasan menolak |
+| disable | POST | `{cmd:'disable', data}` → /sdi/ewalidata | wajib: data | {class:'success' / 'danger', callback:'infoSnackbar', notification:'Disable Data Selesai !' / pesan galat} | BERDAMPAK KE SISTEM LUAR: kirim usulan disable kode indikator satu daftar data ke e-Walidata SIPD dengan catatan, lalu catat di history_ewalidata (tercampur dengan push, tanpa penanda jenis) |
 
 ```json manifest
 {
@@ -96,14 +96,14 @@ Konteks: Jembatan keluar ke e-Walidata SIPD Kemendagri (DSSD, sipd.go.id): dafta
         "id"
       ],
       "ringkas": "satu halaman daftar data dengan kode indikator, nilai & status kabupaten pada Tahun E-Walidata, serta push terakhir (pushed_at, pushed_by); opsi 'Tampilkan yang approve saja' = 1 hanya menampilkan status approved; id diabaikan",
-      "balasan": "array baris {id, kodeindikator, nama, opd, data, satuan, status, pushed_at, pushed_by} | {data:'empty'}"
+      "balasan": "array baris {id, kodeindikator, nama, opd, data, satuan, status, pushed_at, pushed_by} / {data:'empty'}"
     },
     "validate": {
       "method": "GET",
       "uri": "/sdi/ewalidata/validate",
       "wajib": [],
       "ringkas": "helper pemeriksa Pengaturan (Nama Produsen Data, Email Produsen Data, API Key) yang dipakai push/disable; dipanggil langsung hanya mengembalikan null atau galat 'E-Walidata > … di Pengaturan wajib diisi'",
-      "balasan": "null | galat"
+      "balasan": "null / galat"
     },
     "push": {
       "method": "GET",
@@ -112,7 +112,7 @@ Konteks: Jembatan keluar ke e-Walidata SIPD Kemendagri (DSSD, sipd.go.id): dafta
         "id"
       ],
       "ringkas": "BERDAMPAK KE SISTEM LUAR lewat GET: kirim nilai kabupaten satu daftar data (id = daftar_data.id) ke e-Walidata SIPD (push_dssd) lalu catat di history_ewalidata; tidak memeriksa status approved, kode indikator, maupun instansi; respons 2xx dianggap sukses walau isi balasan menolak",
-      "balasan": "{class:'success'|'danger', callback:'infoSnackbar', notification:'Push Data Selesai !'|pesan galat}"
+      "balasan": "{class:'success' / 'danger', callback:'infoSnackbar', notification:'Push Data Selesai !' / pesan galat}"
     },
     "disable": {
       "method": "POST",
@@ -128,7 +128,7 @@ Konteks: Jembatan keluar ke e-Walidata SIPD Kemendagri (DSSD, sipd.go.id): dafta
         "data"
       ],
       "ringkas": "BERDAMPAK KE SISTEM LUAR: kirim usulan disable kode indikator satu daftar data ke e-Walidata SIPD dengan catatan, lalu catat di history_ewalidata (tercampur dengan push, tanpa penanda jenis)",
-      "balasan": "{class:'success'|'danger', callback:'infoSnackbar', notification:'Disable Data Selesai !'|pesan galat}"
+      "balasan": "{class:'success' / 'danger', callback:'infoSnackbar', notification:'Disable Data Selesai !' / pesan galat}"
     }
   },
   "field": [],

@@ -8,7 +8,7 @@
   "mvc": "dashboard",
   "judul": "Dashboard Admin",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,7 +57,7 @@ Konteks: Dashboard admin gabungan seluruh tahap SDI: progres pengisian data (OPD
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| dataPerTahun | GET | /sdi/dashboard/dataPerTahun | — | JSON array [{opd, tahun, jumlah}] | 422 {class, notification} bila kueri gagal | jumlah daftar data yang sudah terisi per OPD untuk tahun aktif (VIEW chart_dashboard), disaring ke OPD konteks bila ada |
+| dataPerTahun | GET | /sdi/dashboard/dataPerTahun | — | JSON array [{opd, tahun, jumlah}] / 422 {class, notification} bila kueri gagal | jumlah daftar data yang sudah terisi per OPD untuk tahun aktif (VIEW chart_dashboard), disaring ke OPD konteks bila ada |
 | dataSemuaTahun | GET | /sdi/dashboard/dataSemuaTahun | — | JSON {label: [tahun…], data: [{name: nama OPD, data: [jumlah per tahun…]}]} | deret jumlah data terisi per OPD untuk semua tahun yang ada di daftar_data (non-spasial), bahan grafik garis |
 | jumlahDaftarDataChart | GET | /sdi/dashboard/jumlahDaftarDataChart | — | JSON {terisi, belum} | donat Data: jumlah daftar data non-spasial yang sudah terisi pada tahun aktif vs belum (total tidak dibatasi tahun); tidak dipanggil UI halaman ini |
 | jumlahDaftarDataOpdChart | GET | /sdi/dashboard/jumlahDaftarDataOpdChart | — | JSON {terisi, belum} | donat OPD: jumlah OPD yang punya dataset tahun aktif vs sisa instansi (mengabaikan konteks OPD); tidak dipanggil UI halaman ini |
@@ -68,7 +68,7 @@ Konteks: Dashboard admin gabungan seluruh tahap SDI: progres pengisian data (OPD
 | table2 | GET | /sdi/dashboard/table2/{scroll}/{id} | wajib: scroll; opsional: id | JSON array [{title, type, value}] | daftar statis 8 kartu tabel Kecamatan (type kec_data_opd/kec/kec_status); scroll dan id diabaikan |
 | getDataDetail | POST | `{cmd:'getDataDetail', data}` → /sdi/dashboard | wajib: data | JSON array [{id, nama, opd}] (type opd: nama '-'; type kec: [{id, nama}] atau [{nama}]) | isi modal detail satu kartu: daftar data/OPD/kecamatan sesuai data.type (data_opd, opd, status, kec_data_opd, kec, kec_status, status_walidata) dan data.value (+ data.label untuk status_walidata: Walidata Pendukung/Walidata/Pembina Data); kec_status+pending selalu galat SQL |
 | getDaftarData | GET | /sdi/dashboard/getDaftarData | — | JSON array [{id, nama, opd (portal), satuan, rekap}] | pilihan daftar data untuk panel Wilayah: data yang punya nilai desa/kelurahan pada tahun aktif (disaring OPD konteks) |
-| getDatasetKecamatan | GET | /sdi/dashboard/getDatasetKecamatan/{id} | wajib: id | JSON {total: {nilai} | null, list: [{id, nama, level_label, nilai}]} | nilai satu daftar data per kecamatan tahun aktif + total nilai kabupaten; id = daftar_data.id |
+| getDatasetKecamatan | GET | /sdi/dashboard/getDatasetKecamatan/{id} | wajib: id | JSON {total: {nilai} / null, list: [{id, nama, level_label, nilai}]} | nilai satu daftar data per kecamatan tahun aktif + total nilai kabupaten; id = daftar_data.id |
 | getDatasetKelurahan | POST | `{cmd:'getDatasetKelurahan', data}` → /sdi/dashboard | wajib: data | JSON array [{id, nama, level_label, nilai}] | nilai satu daftar data per desa/kelurahan dalam satu kecamatan, tahun aktif |
 
 ```json manifest
@@ -93,7 +93,7 @@ Konteks: Dashboard admin gabungan seluruh tahap SDI: progres pengisian data (OPD
       "uri": "/sdi/dashboard/dataPerTahun",
       "wajib": [],
       "ringkas": "jumlah daftar data yang sudah terisi per OPD untuk tahun aktif (VIEW chart_dashboard), disaring ke OPD konteks bila ada",
-      "balasan": "JSON array [{opd, tahun, jumlah}] | 422 {class, notification} bila kueri gagal"
+      "balasan": "JSON array [{opd, tahun, jumlah}] / 422 {class, notification} bila kueri gagal"
     },
     "dataSemuaTahun": {
       "method": "GET",
@@ -192,7 +192,7 @@ Konteks: Dashboard admin gabungan seluruh tahap SDI: progres pengisian data (OPD
         "id"
       ],
       "ringkas": "nilai satu daftar data per kecamatan tahun aktif + total nilai kabupaten; id = daftar_data.id",
-      "balasan": "JSON {total: {nilai} | null, list: [{id, nama, level_label, nilai}]}"
+      "balasan": "JSON {total: {nilai} / null, list: [{id, nama, level_label, nilai}]}"
     },
     "getDatasetKelurahan": {
       "method": "POST",

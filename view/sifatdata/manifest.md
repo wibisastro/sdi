@@ -8,7 +8,7 @@
   "mvc": "sifatdata",
   "judul": "Sifat Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,10 +60,10 @@ Konteks: Master sifat data (Terbuka/Terbatas/Tertutup) + matriks hak akses per j
 | fields | GET | /sdi/sifatdata/fields | — | array field | definisi field form (json/sifatdata.json); field pertama cmd |
 | edit | GET | /sdi/sifatdata/edit/{id} | wajib: id | objek baris | satu baris — tampilkan ke pengguna sebelum update/del; **konfirmasi** sebelum ubah/hapus |
 | count | GET | /sdi/sifatdata/count/{id} | wajib: id | {totalRecord} | jumlah seluruh baris; kirim id=0 (tabel datar) |
-| table | GET | /sdi/sifatdata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, sifat, pengertian, hak_akses, kepala … penegak_hukum (kode v/A–E)} | {data:'empty'} | satu halaman (100 baris per scroll); dipakai juga field-sifat-data.vue (GET /sdi/sifatdata/table) sebagai opsi Sifat Data di form metadata |
+| table | GET | /sdi/sifatdata/table/{scroll}/{id} | wajib: scroll, id | array baris {id, sifat, pengertian, hak_akses, kepala … penegak_hukum (kode v/A–E)} / {data:'empty'} | satu halaman (100 baris per scroll); dipakai juga field-sifat-data.vue (GET /sdi/sifatdata/table) sebagai opsi Sifat Data di form metadata |
 | add | POST | `{cmd:'add', sifat, pengertian, hak_akses, kepala, deputi, direktur, kasubdit, kabag, pegawai, pengawas_internal, auditor_eksternal, penegak_hukum}` → /sdi/sifatdata | wajib: sifat, pengertian, hak_akses, kepala, deputi, direktur, kasubdit, kabag, pegawai, pengawas_internal, auditor_eksternal, penegak_hukum | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah baris |
 | update | POST | `{cmd:'update', id, sifat, pengertian, hak_akses, kepala, deputi, direktur, kasubdit, kabag, pegawai, pengawas_internal, auditor_eksternal, penegak_hukum}` → /sdi/sifatdata | wajib: id, sifat, pengertian, hak_akses, kepala, deputi, direktur, kasubdit, kabag, pegawai, pengawas_internal, auditor_eksternal, penegak_hukum | class is-info | ubah baris (panggil edit/{id} dulu) |
-| del | POST | `{cmd:'del', id}` → /sdi/sifatdata | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen sifat data — destruktif: metadata yang merujuk kehilangan sifat dan keluar dari halaman penyebarluasan; edit/{id} dulu, minta konfirmasi; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/sifatdata | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen sifat data — destruktif: metadata yang merujuk kehilangan sifat dan keluar dari halaman penyebarluasan; edit/{id} dulu, minta konfirmasi; panggil `edit` dulu, minta konfirmasi pengguna |
 | detail | GET | /sdi/sifatdata/detail/{id} | wajib: id | objek baris dengan kepala…penegak_hukum berisi label '(A) Dengan Izin …' | kartu detail baris: kode hak akses tiap jabatan diterjemahkan ke label panjang (id tak ada → galat PHP, tanpa guard) |
 
 Alur: **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del · **rincian** table → detail.
@@ -119,7 +119,7 @@ Field form (* = wajib): sifat* select (Tertutup, Terbatas, Terbuka) · pengertia
         "id"
       ],
       "ringkas": "satu halaman (100 baris per scroll); dipakai juga field-sifat-data.vue (GET /sdi/sifatdata/table) sebagai opsi Sifat Data di form metadata",
-      "balasan": "array baris {id, sifat, pengertian, hak_akses, kepala … penegak_hukum (kode v/A–E)} | {data:'empty'}"
+      "balasan": "array baris {id, sifat, pengertian, hak_akses, kepala … penegak_hukum (kode v/A–E)} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -180,7 +180,7 @@ Field form (* = wajib): sifat* select (Tertutup, Terbatas, Terbuka) · pengertia
         "id"
       ],
       "ringkas": "hapus permanen sifat data — destruktif: metadata yang merujuk kehilangan sifat dan keluar dari halaman penyebarluasan; edit/{id} dulu, minta konfirmasi",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     },
     "detail": {

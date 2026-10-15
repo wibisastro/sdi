@@ -8,7 +8,7 @@
   "mvc": "perdataset",
   "judul": "Per Data Set",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,10 +57,10 @@ Konteks: Pengumpulan per dataset: satu daftar data diisi untuk banyak wilayah (k
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| accessPage | GET | /sdi/perdataset/accessPage | — | kosong bila lolos | AccessDenied: Akses Halaman ditolak. | gerbang halaman (member wajib punya penugasan OPD; admin/webmaster lolos) yang ikut terekspos sebagai cmd — dipanggil langsung hanya menguji gerbang |
+| accessPage | GET | /sdi/perdataset/accessPage | — | kosong bila lolos / AccessDenied: Akses Halaman ditolak. | gerbang halaman (member wajib punya penugasan OPD; admin/webmaster lolos) yang ikut terekspos sebagai cmd — dipanggil langsung hanya menguji gerbang |
 | count | GET | /sdi/perdataset/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks (opd_id sesi) yang lolos panel filter; id diabaikan |
-| table | GET | /sdi/perdataset/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} | {data:'empty', level:'1'} | satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422) |
-| getDetail | GET | /sdi/perdataset/getDetail/{id} | wajib: id | objek {jadwal_rilis, periode, referensi:[{nama}]|null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?} | metadata satu daftar data untuk pop-up Metadata (jadwal rilis, periode, referensi, type, formula, cara hitung, jenis, urusan, sifat, pembuat); tidak memeriksa instansi pemilik |
+| table | GET | /sdi/perdataset/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'} | satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422) |
+| getDetail | GET | /sdi/perdataset/getDetail/{id} | wajib: id | objek {jadwal_rilis, periode, referensi:[{nama}] / null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?} | metadata satu daftar data untuk pop-up Metadata (jadwal rilis, periode, referensi, type, formula, cara hitung, jenis, urusan, sifat, pembuat); tidak memeriksa instansi pemilik |
 | detail | GET | /sdi/perdataset/detail/{id} | wajib: id | {id, data, column, list_kecamatan, column_webgrid, data_webgrid, profile} | matriks nilai kecamatan × tahun satu daftar data, sekaligus bentuk webgrid (id, kecamatan, tahun…) untuk entri tingkat kecamatan; id = daftar_data.id — BUG: data tanpa nilai kecamatan memicu galat PHP |
 | getDetailKelurahan | POST | `{cmd:'getDetailKelurahan', data}` → /sdi/perdataset | wajib: data | {list:[[nama, nilai…]], list_webgrid:[[id, nama, nilai…]], column_webgrid:['id','desa/kelurahan', tahun…]} | matriks nilai desa/kelurahan × tahun dalam satu kecamatan + bentuk webgrid untuk entri tingkat desa |
 | getDataWebgrid | GET | /sdi/perdataset/getDataWebgrid | — | JSON {list:[[id, nama, nilai…]], column:['id','nama', tahun…]} | isi webgrid tingkat kabupaten (mode Input Data) untuk halaman tabel terakhir (scroll dari sesi): id, nama, nilai kabupaten per tahun; mengabaikan panel filter |
@@ -107,7 +107,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
       "uri": "/sdi/perdataset/accessPage",
       "wajib": [],
       "ringkas": "gerbang halaman (member wajib punya penugasan OPD; admin/webmaster lolos) yang ikut terekspos sebagai cmd — dipanggil langsung hanya menguji gerbang",
-      "balasan": "kosong bila lolos | AccessDenied: Akses Halaman ditolak."
+      "balasan": "kosong bila lolos / AccessDenied: Akses Halaman ditolak."
     },
     "count": {
       "method": "GET",
@@ -126,7 +126,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422)",
-      "balasan": "array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} | {data:'empty', level:'1'}"
+      "balasan": "array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'}"
     },
     "getDetail": {
       "method": "GET",
@@ -135,7 +135,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "metadata satu daftar data untuk pop-up Metadata (jadwal rilis, periode, referensi, type, formula, cara hitung, jenis, urusan, sifat, pembuat); tidak memeriksa instansi pemilik",
-      "balasan": "objek {jadwal_rilis, periode, referensi:[{nama}]|null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?}"
+      "balasan": "objek {jadwal_rilis, periode, referensi:[{nama}] / null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?}"
     },
     "detail": {
       "method": "GET",

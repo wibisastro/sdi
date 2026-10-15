@@ -8,7 +8,7 @@
   "mvc": "dcat",
   "judul": "Katalog DCAT (Data Terbuka)",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,14 +58,14 @@ Konteks: Penyebarluasan: katalog mesin-baca DCAT-US 1.1 (data.json) atas seluruh
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/dcat/count/{id} | wajib: id | {totalRecord} | jumlah daftar data Terbuka yang lolos panel filter (termasuk urusan beserta sub-urusannya) dan instansi konteks bila ada; id diabaikan |
-| table | GET | /sdi/dcat/table/{scroll}/{id} | wajib: scroll, id | array baris | {data:'empty', level:'1'} | satu halaman tabel katalog: kolom bernama field DCAT (id, kodeindikator, title, theme, publisher, license, accrualPeriodicity, temporal, modified); filter panel & instansi konteks ikut; id diabaikan |
-| detail | GET | /sdi/dcat/detail/{id} | wajib: id | objek detail | {class:'danger', notification:'Dataset #id tidak ditemukan atau bukan data terbuka'} | rekaman DCAT rata satu daftar data Terbuka untuk baris dibentangkan (identifier, title, description, keyword, theme, publisher, contactPoint, accessLevel, license, issued, modified, accrualPeriodicity, temporal, spatial, language, landingPage, distribution) |
+| table | GET | /sdi/dcat/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty', level:'1'} | satu halaman tabel katalog: kolom bernama field DCAT (id, kodeindikator, title, theme, publisher, license, accrualPeriodicity, temporal, modified); filter panel & instansi konteks ikut; id diabaikan |
+| detail | GET | /sdi/dcat/detail/{id} | wajib: id | objek detail / {class:'danger', notification:'Dataset #id tidak ditemukan atau bukan data terbuka'} | rekaman DCAT rata satu daftar data Terbuka untuk baris dibentangkan (identifier, title, description, keyword, theme, publisher, contactPoint, accessLevel, license, issued, modified, accrualPeriodicity, temporal, spatial, language, landingPage, distribution) |
 | catalog | GET | /sdi/dcat/catalog | — | JSON DCAT-US 1.1 {@context, @id, @type:'dcat:Catalog', conformsTo, title, description, publisher, contactPoint, license, spatial, language, modified, dataset:[…]} | data.json: dcat:Catalog lengkap seluruh daftar data bersifat Terbuka (tanpa filter sesi/instansi) — endpoint pemanenan; JSON kompak, CORS *, cache 1 jam |
 | datajson | GET | /sdi/dcat/datajson | — | sama dengan catalog | alias catalog (data.json) |
-| dataset | GET | /sdi/dcat/dataset/{id} | wajib: id | JSON dcat:Dataset (title, description, keyword, theme, publisher, contactPoint, identifier, accessLevel, license, issued, modified, accrualPeriodicity, temporal, landingPage, distribution, …) | 404 {error} | satu dcat:Dataset (URI identifier) untuk daftar data Terbuka; CORS * |
-| data | GET | /sdi/dcat/data/{id} | wajib: id | JSON {dataset:{identifier, title, satuan, publisher, license, modified, temporal}, kolom:['level','kode_wilayah','wilayah','tahun','nilai'], baris:[…]} | 404 {error} | distribusi JSON bentuk panjang: satu baris per wilayah (kabupaten, kecamatan, desa/kelurahan) per tahun untuk satu daftar data Terbuka; hanya nilai terisi |
-| csv | GET | /sdi/dcat/csv/{id} | wajib: id | berkas sdi-sumenep-{id}-{judul}.csv (text/csv) | 404 {error} | distribusi CSV bentuk lebar (level, kode_wilayah, wilayah, satu kolom per tahun) untuk satu daftar data Terbuka; CORS *; balasan berkas |
-| xlsx | GET | /sdi/dcat/xlsx/{id} | wajib: id | berkas sdi-sumenep-{id}-{judul}.xlsx | 404 {error} | distribusi XLSX: sheet Data (bentuk lebar seperti CSV) + sheet Metadata (rekaman DCAT) untuk satu daftar data Terbuka; balasan berkas |
+| dataset | GET | /sdi/dcat/dataset/{id} | wajib: id | JSON dcat:Dataset (title, description, keyword, theme, publisher, contactPoint, identifier, accessLevel, license, issued, modified, accrualPeriodicity, temporal, landingPage, distribution, …) / 404 {error} | satu dcat:Dataset (URI identifier) untuk daftar data Terbuka; CORS * |
+| data | GET | /sdi/dcat/data/{id} | wajib: id | JSON {dataset:{identifier, title, satuan, publisher, license, modified, temporal}, kolom:['level','kode_wilayah','wilayah','tahun','nilai'], baris:[…]} / 404 {error} | distribusi JSON bentuk panjang: satu baris per wilayah (kabupaten, kecamatan, desa/kelurahan) per tahun untuk satu daftar data Terbuka; hanya nilai terisi |
+| csv | GET | /sdi/dcat/csv/{id} | wajib: id | berkas sdi-sumenep-{id}-{judul}.csv (text/csv) / 404 {error} | distribusi CSV bentuk lebar (level, kode_wilayah, wilayah, satu kolom per tahun) untuk satu daftar data Terbuka; CORS *; balasan berkas |
+| xlsx | GET | /sdi/dcat/xlsx/{id} | wajib: id | berkas sdi-sumenep-{id}-{judul}.xlsx / 404 {error} | distribusi XLSX: sheet Data (bentuk lebar seperti CSV) + sheet Metadata (rekaman DCAT) untuk satu daftar data Terbuka; balasan berkas |
 | filterFields | GET | /sdi/dcat/filterFields | — | array elemen | definisi elemen panel filter (json/dcat_filter.json, M9) |
 | filterApply | POST | `{cmd:'filterApply', data}` → /sdi/dcat | wajib: data | success | terapkan nilai filter ke sesi (M9) |
 | filterReset | POST | `{cmd:'filterReset'}` → /sdi/dcat | — | success | hapus filter MVC ini (M9) |
@@ -114,7 +114,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "satu halaman tabel katalog: kolom bernama field DCAT (id, kodeindikator, title, theme, publisher, license, accrualPeriodicity, temporal, modified); filter panel & instansi konteks ikut; id diabaikan",
-      "balasan": "array baris | {data:'empty', level:'1'}"
+      "balasan": "array baris / {data:'empty', level:'1'}"
     },
     "detail": {
       "method": "GET",
@@ -123,7 +123,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "rekaman DCAT rata satu daftar data Terbuka untuk baris dibentangkan (identifier, title, description, keyword, theme, publisher, contactPoint, accessLevel, license, issued, modified, accrualPeriodicity, temporal, spatial, language, landingPage, distribution)",
-      "balasan": "objek detail | {class:'danger', notification:'Dataset #id tidak ditemukan atau bukan data terbuka'}"
+      "balasan": "objek detail / {class:'danger', notification:'Dataset #id tidak ditemukan atau bukan data terbuka'}"
     },
     "catalog": {
       "method": "GET",
@@ -146,7 +146,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "satu dcat:Dataset (URI identifier) untuk daftar data Terbuka; CORS *",
-      "balasan": "JSON dcat:Dataset (title, description, keyword, theme, publisher, contactPoint, identifier, accessLevel, license, issued, modified, accrualPeriodicity, temporal, landingPage, distribution, …) | 404 {error}"
+      "balasan": "JSON dcat:Dataset (title, description, keyword, theme, publisher, contactPoint, identifier, accessLevel, license, issued, modified, accrualPeriodicity, temporal, landingPage, distribution, …) / 404 {error}"
     },
     "data": {
       "method": "GET",
@@ -155,7 +155,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "id"
       ],
       "ringkas": "distribusi JSON bentuk panjang: satu baris per wilayah (kabupaten, kecamatan, desa/kelurahan) per tahun untuk satu daftar data Terbuka; hanya nilai terisi",
-      "balasan": "JSON {dataset:{identifier, title, satuan, publisher, license, modified, temporal}, kolom:['level','kode_wilayah','wilayah','tahun','nilai'], baris:[…]} | 404 {error}"
+      "balasan": "JSON {dataset:{identifier, title, satuan, publisher, license, modified, temporal}, kolom:['level','kode_wilayah','wilayah','tahun','nilai'], baris:[…]} / 404 {error}"
     },
     "csv": {
       "method": "GET",
@@ -165,7 +165,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
       ],
       "ringkas": "distribusi CSV bentuk lebar (level, kode_wilayah, wilayah, satu kolom per tahun) untuk satu daftar data Terbuka; CORS *",
       "download": true,
-      "balasan": "berkas sdi-sumenep-{id}-{judul}.csv (text/csv) | 404 {error}"
+      "balasan": "berkas sdi-sumenep-{id}-{judul}.csv (text/csv) / 404 {error}"
     },
     "xlsx": {
       "method": "GET",
@@ -175,7 +175,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
       ],
       "ringkas": "distribusi XLSX: sheet Data (bentuk lebar seperti CSV) + sheet Metadata (rekaman DCAT) untuk satu daftar data Terbuka",
       "download": true,
-      "balasan": "berkas sdi-sumenep-{id}-{judul}.xlsx | 404 {error}"
+      "balasan": "berkas sdi-sumenep-{id}-{judul}.xlsx / 404 {error}"
     },
     "filterFields": {
       "method": "GET",

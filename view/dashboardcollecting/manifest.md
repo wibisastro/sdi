@@ -8,7 +8,7 @@
   "mvc": "dashboardcollecting",
   "judul": "Dashboard Pengumpulan",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -63,7 +63,7 @@ Konteks: Dashboard tahap Pengumpulan: seberapa banyak daftar data yang sudah dii
 | table | GET | /sdi/dashboardcollecting/table/{scroll}/{id} | wajib: scroll; opsional: id | JSON array [{title, type, value?}] | daftar statis 5 kartu tabel OPD (data sudah/belum diisi, OPD sudah/belum mengisi, data diisi angka nol); scroll dan id diabaikan |
 | getDataDetail | POST | `{cmd:'getDataDetail', data}` → /sdi/dashboardcollecting | wajib: data | JSON array [{id, nama, opd}] (type opd: nama '-'; type kec: [{id, nama}] atau [{nama}]) | isi modal detail satu kartu sesuai data.type (data_opd, opd, dataset_nol; juga status, kec_data_opd, kec yang tidak dipakai UI) dan data.value; type status tidak dipakai UI — jangan dipanggil |
 | getDaftarData | GET | /sdi/dashboardcollecting/getDaftarData | — | JSON array [{id, nama, opd (portal), satuan, rekap}] | pilihan daftar data untuk panel Wilayah: data yang punya nilai desa/kelurahan pada tahun aktif (disaring OPD konteks) |
-| getDatasetKecamatan | GET | /sdi/dashboardcollecting/getDatasetKecamatan/{id} | wajib: id | JSON {total: {nilai} | null, list: [{id, nama, level_label, nilai}]} | nilai satu daftar data per kecamatan tahun aktif + total nilai kabupaten; id = daftar_data.id |
+| getDatasetKecamatan | GET | /sdi/dashboardcollecting/getDatasetKecamatan/{id} | wajib: id | JSON {total: {nilai} / null, list: [{id, nama, level_label, nilai}]} | nilai satu daftar data per kecamatan tahun aktif + total nilai kabupaten; id = daftar_data.id |
 | getDatasetKelurahan | POST | `{cmd:'getDatasetKelurahan', data}` → /sdi/dashboardcollecting | wajib: data | JSON array [{id, nama, level_label, nilai}] | nilai satu daftar data per desa/kelurahan dalam satu kecamatan, tahun aktif (data.id = daftar_data.id, data.kec_id = id wilayah kecamatan) |
 
 ```json manifest
@@ -146,7 +146,7 @@ Konteks: Dashboard tahap Pengumpulan: seberapa banyak daftar data yang sudah dii
         "id"
       ],
       "ringkas": "nilai satu daftar data per kecamatan tahun aktif + total nilai kabupaten; id = daftar_data.id",
-      "balasan": "JSON {total: {nilai} | null, list: [{id, nama, level_label, nilai}]}"
+      "balasan": "JSON {total: {nilai} / null, list: [{id, nama, level_label, nilai}]}"
     },
     "getDatasetKelurahan": {
       "method": "POST",

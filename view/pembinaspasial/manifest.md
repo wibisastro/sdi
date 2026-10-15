@@ -8,7 +8,7 @@
   "mvc": "pembinaspasial",
   "judul": "Pembina Spasial",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,15 +58,15 @@ Konteks: Telaah berjenjang data jenis Spasial (berkas KML) per wilayah: Admin Pe
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/pembinaspasial/count/{id} | wajib: id | {totalRecord} | jumlah daftar data jenis Spasial (instansi konteks bila bukan putr/diskominfo); id diabaikan, tidak menyaring wilayah |
-| table | GET | /sdi/pembinaspasial/table/{scroll}/{id} | wajib: scroll, id | array baris {id, opd_id, nama, jenis, satuan, rekap, opd, status, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama:null, detail_telaah[]} | {data:'empty'} | satu halaman daftar data Spasial pada wilayah {id} dan tahun aktif + status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_pembinaspasial_kab|kec|kel; penelaah_nama selalu kosong (variabel tak pernah diisi) |
+| table | GET | /sdi/pembinaspasial/table/{scroll}/{id} | wajib: scroll, id | array baris {id, opd_id, nama, jenis, satuan, rekap, opd, status, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama:null, detail_telaah[]} / {data:'empty'} | satu halaman daftar data Spasial pada wilayah {id} dan tahun aktif + status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_pembinaspasial_kab / kec / kel; penelaah_nama selalu kosong (variabel tak pernah diisi) |
 | detail | GET | /sdi/pembinaspasial/detail/{id} | wajib: id | objek detail | kartu detail satu daftar data (id = daftar_data.id): jadwal rilis, periode, type/formula, urusan, sifat, pembuat, referensi |
 | history | GET | /sdi/pembinaspasial/history/{id} | wajib: id | {fields:[timestamp,penelaah,member,review,note], data:[…]} | riwayat telaah (aktif + terarsip) satu daftar data (id = daftar_data.id) pada wilayah terakhir yang dibuka di tabel (dari sesi) dan tahun aktif |
-| approvalKabupaten | POST | `{cmd:'approvalKabupaten', data}` → /sdi/pembinaspasial | wajib: data | {class:'success', callback:'infoSnackbar', notification} | simpan telaah spasial level kabupaten ke SELURUH wilayah portal, arsipkan telaah lama penelaah itu, hitung ulang status; tanpa cek role di server selain login admin (approvalSpasial hanya menyembunyikan tombol) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama) |
-| approvalKecamatan | POST | `{cmd:'approvalKecamatan', data}` → /sdi/pembinaspasial | wajib: data | {class:'success', callback:'infoSnackbar', notification} | simpan telaah spasial kecamatan + semua kelurahannya, hapus/tulis ulang status (klausa OR tanpa kurung menyentuh baris lain), naik ke kabupaten bila semua kecamatan selesai; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama) |
-| approvalKelurahan | POST | `{cmd:'approvalKelurahan', data}` → /sdi/pembinaspasial | wajib: data | {class:'success'|'danger', callback:'infoSnackbar', notification} | simpan telaah spasial satu kelurahan; bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan ikut ditulis; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama) |
+| approvalKabupaten | POST | `{cmd:'approvalKabupaten', data}` → /sdi/pembinaspasial | wajib: data | {class:'success', callback:'infoSnackbar', notification} | simpan telaah spasial level kabupaten ke SELURUH wilayah portal, arsipkan telaah lama penelaah itu, hitung ulang status; tanpa cek role di server selain login admin (approvalSpasial hanya menyembunyikan tombol) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama) |
+| approvalKecamatan | POST | `{cmd:'approvalKecamatan', data}` → /sdi/pembinaspasial | wajib: data | {class:'success', callback:'infoSnackbar', notification} | simpan telaah spasial kecamatan + semua kelurahannya, hapus/tulis ulang status (klausa OR tanpa kurung menyentuh baris lain), naik ke kabupaten bila semua kecamatan selesai; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama) |
+| approvalKelurahan | POST | `{cmd:'approvalKelurahan', data}` → /sdi/pembinaspasial | wajib: data | {class:'success' / 'danger', callback:'infoSnackbar', notification} | simpan telaah spasial satu kelurahan; bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan ikut ditulis; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama) |
 | saveApproval | GET | /sdi/pembinaspasial/saveApproval | — | galat 500 | helper internal (simpan satu telaah + arsip + status), bukan cmd: dipanggil lewat HTTP gagal ArgumentCountError (HTTP 500) |
 | resaveStatus | GET | /sdi/pembinaspasial/resaveStatus | — | galat 500 | helper internal (hitung ulang & upsert status satu wilayah), bukan cmd: dipanggil lewat HTTP gagal ArgumentCountError (HTTP 500) |
-| getApproval | POST | `{cmd:'getApproval', data}` → /sdi/pembinaspasial | wajib: data | {id, nama, approval: review|null, pendukung: 'Walidata Pendukung'|null} | isi modal Approval: review aktif penelaah sesi (Walidata Pendukung bila instansi putr, selain itu Walidata Daerah, id = instansi sesi) dan apakah Walidata Pendukung sudah menelaah; tidak menyaring opd_id (klausa dikomentari) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama) |
+| getApproval | POST | `{cmd:'getApproval', data}` → /sdi/pembinaspasial | wajib: data | {id, nama, approval: review / null, pendukung: 'Walidata Pendukung' / null} | isi modal Approval: review aktif penelaah sesi (Walidata Pendukung bila instansi putr, selain itu Walidata Daerah, id = instansi sesi) dan apakah Walidata Pendukung sudah menelaah; tidak menyaring opd_id (klausa dikomentari) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama) |
 
 Alur: **rincian** table → detail.
 
@@ -106,8 +106,8 @@ Alur: **rincian** table → detail.
         "scroll",
         "id"
       ],
-      "ringkas": "satu halaman daftar data Spasial pada wilayah {id} dan tahun aktif + status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_pembinaspasial_kab|kec|kel; penelaah_nama selalu kosong (variabel tak pernah diisi)",
-      "balasan": "array baris {id, opd_id, nama, jenis, satuan, rekap, opd, status, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama:null, detail_telaah[]} | {data:'empty'}"
+      "ringkas": "satu halaman daftar data Spasial pada wilayah {id} dan tahun aktif + status, penelaah sesi, detail_telaah; id = wilayah_id (diingat di sesi); UI memakai alias instance_pembinaspasial_kab / kec / kel; penelaah_nama selalu kosong (variabel tak pernah diisi)",
+      "balasan": "array baris {id, opd_id, nama, jenis, satuan, rekap, opd, status, wilayah_id, wilayah_parent_id, wilayah_level, wilayah_nama, penelaah_id, penelaah, penelaah_nama:null, detail_telaah[]} / {data:'empty'}"
     },
     "detail": {
       "method": "GET",
@@ -141,7 +141,7 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan telaah spasial level kabupaten ke SELURUH wilayah portal, arsipkan telaah lama penelaah itu, hitung ulang status; tanpa cek role di server selain login admin (approvalSpasial hanya menyembunyikan tombol) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama)",
+      "ringkas": "simpan telaah spasial level kabupaten ke SELURUH wilayah portal, arsipkan telaah lama penelaah itu, hitung ulang status; tanpa cek role di server selain login admin (approvalSpasial hanya menyembunyikan tombol) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama)",
       "balasan": "{class:'success', callback:'infoSnackbar', notification}"
     },
     "approvalKecamatan": {
@@ -158,7 +158,7 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan telaah spasial kecamatan + semua kelurahannya, hapus/tulis ulang status (klausa OR tanpa kurung menyentuh baris lain), naik ke kabupaten bila semua kecamatan selesai; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama)",
+      "ringkas": "simpan telaah spasial kecamatan + semua kelurahannya, hapus/tulis ulang status (klausa OR tanpa kurung menyentuh baris lain), naik ke kabupaten bila semua kecamatan selesai; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama)",
       "balasan": "{class:'success', callback:'infoSnackbar', notification}"
     },
     "approvalKelurahan": {
@@ -175,8 +175,8 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "simpan telaah spasial satu kelurahan; bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan ikut ditulis; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama)",
-      "balasan": "{class:'success'|'danger', callback:'infoSnackbar', notification}"
+      "ringkas": "simpan telaah spasial satu kelurahan; bila semua kelurahan di kecamatan induk sudah ditelaah penelaah yang sama, telaah kecamatan ikut ditulis; tanpa cek role di server selain admin (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama)",
+      "balasan": "{class:'success' / 'danger', callback:'infoSnackbar', notification}"
     },
     "saveApproval": {
       "method": "GET",
@@ -208,8 +208,8 @@ Alur: **rincian** table → detail.
       "wajib": [
         "data"
       ],
-      "ringkas": "isi modal Approval: review aktif penelaah sesi (Walidata Pendukung bila instansi putr, selain itu Walidata Daerah, id = instansi sesi) dan apakah Walidata Pendukung sudah menelaah; tidak menyaring opd_id (klausa dikomentari) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab|kec|kel — handler sama)",
-      "balasan": "{id, nama, approval: review|null, pendukung: 'Walidata Pendukung'|null}"
+      "ringkas": "isi modal Approval: review aktif penelaah sesi (Walidata Pendukung bila instansi putr, selain itu Walidata Daerah, id = instansi sesi) dan apakah Walidata Pendukung sudah menelaah; tidak menyaring opd_id (klausa dikomentari) (UI mengirim ke alias /sdi/instance_pembinaspasial_kab / kec / kel — handler sama)",
+      "balasan": "{id, nama, approval: review / null, pendukung: 'Walidata Pendukung' / null}"
     }
   },
   "field": [],

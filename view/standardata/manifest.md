@@ -8,7 +8,7 @@
   "mvc": "standardata",
   "judul": "Standar Data",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,13 +60,13 @@ Konteks: Standar data per daftar data instansi konteks (definisi, klasifikasi, u
 | fields | GET | /sdi/standardata/fields | — | array field | definisi field form (json/standardata.json); field pertama cmd |
 | edit | GET | /sdi/standardata/edit/{id} | wajib: id | {id, daftar_data_id, konsep_data, standar_data_id, definisi, klasifikasi, ukuran, dasar_rujukan} | satu baris untuk form Ubah; id = daftar_data.id — membaca kolom standar_data.klasifikasi yang menurut kontrak lama tidak ada di DB (bisa galat SQL); **konfirmasi** sebelum ubah/hapus |
 | count | GET | /sdi/standardata/count/{id} | wajib: id | {totalRecord} | jumlah daftar_data instansi konteks (opd_id sesi; tanpa instansi = semua); id diabaikan |
-| table | GET | /sdi/standardata/table/{scroll}/{id} | wajib: scroll, id | array {id (=daftar_data_id), nama, konsep_data, standar_data_id|null, definisi, ukuran, dasar_rujukan, satuan, klasifikasi} | {data:'empty'} | satu halaman daftar data instansi konteks LEFT JOIN standar/satuan/klasifikasi; scroll disimpan di sesi dan menentukan baris yang dimuat webgrid; id diabaikan |
-| update | POST | `{cmd:'update', daftar_data_id, definisi, klasifikasi, ukuran, dasar_rujukan, standar_data_id}` → /sdi/standardata | wajib: daftar_data_id, definisi, klasifikasi, ukuran, dasar_rujukan; opsional: standar_data_id | class is-info (ubah) | is-primary + id (tambah) | 422 | upsert standar satu daftar data: standar_data_id terisi → ubah, kosong → tambah; menulis teks `klasifikasi` (bukan klasifikasi_data_id) — kemungkinan gagal di skema server, gunakan save/webgrid |
+| table | GET | /sdi/standardata/table/{scroll}/{id} | wajib: scroll, id | array {id (=daftar_data_id), nama, konsep_data, standar_data_id / null, definisi, ukuran, dasar_rujukan, satuan, klasifikasi} / {data:'empty'} | satu halaman daftar data instansi konteks LEFT JOIN standar/satuan/klasifikasi; scroll disimpan di sesi dan menentukan baris yang dimuat webgrid; id diabaikan |
+| update | POST | `{cmd:'update', daftar_data_id, definisi, klasifikasi, ukuran, dasar_rujukan, standar_data_id}` → /sdi/standardata | wajib: daftar_data_id, definisi, klasifikasi, ukuran, dasar_rujukan; opsional: standar_data_id | class is-info (ubah) / is-primary + id (tambah) / 422 | upsert standar satu daftar data: standar_data_id terisi → ubah, kosong → tambah; menulis teks `klasifikasi` (bukan klasifikasi_data_id) — kemungkinan gagal di skema server, gunakan save/webgrid |
 | detail | GET | /sdi/standardata/detail/{id} | wajib: id | {konsep_data, definisi, ukuran, dasar_rujukan, klasifikasi (nama)} | kartu detail; id = daftar_data.id |
 | permission | GET | /sdi/standardata/permission | opsional: id | {canAdd:false, canEdit:true, canDelete:false} | izin tombol tabel, statis untuk semua pengguna (query ?id diabaikan) |
 | getDataWebgrid | GET | /sdi/standardata/getDataWebgrid | — | {list: [[standar_data_id, daftar_data_id, konsep_data, satuan, definisi, klasifikasi, ukuran, dasar_rujukan], …], klasifikasi: {indeks_baris: [nama_klasifikasi, …]}} | isi webgrid Input: baris halaman tabel terakhir (scroll dari sesi, panggil table dulu) + daftar klasifikasi sah per baris |
-| save | POST | `{cmd:'save', data}` → /sdi/standardata | wajib: data | {class:'success', notification:'Data Berhasil disimpan'} | 422 'Definisi baris ke=N wajib diisi' | simpan massal webgrid: definisi wajib per baris; klasifikasi dicocokkan dengan NAMA ke klasifikasi_data (tanpa batas daftar data; aturan 'harus terdaftar' tidak pernah menyala — nama tak dikenal tersimpan NULL); upsert per standar_data_id |
-| validate | GET | /sdi/standardata/validate | — | tidak bermakna (kosong) | 422 bila galat | helper internal validasi baris webgrid yang ikut terekspos sebagai cmd — jangan dipanggil langsung (dipakai save) |
+| save | POST | `{cmd:'save', data}` → /sdi/standardata | wajib: data | {class:'success', notification:'Data Berhasil disimpan'} / 422 'Definisi baris ke=N wajib diisi' | simpan massal webgrid: definisi wajib per baris; klasifikasi dicocokkan dengan NAMA ke klasifikasi_data (tanpa batas daftar data; aturan 'harus terdaftar' tidak pernah menyala — nama tak dikenal tersimpan NULL); upsert per standar_data_id |
+| validate | GET | /sdi/standardata/validate | — | tidak bermakna (kosong) / 422 bila galat | helper internal validasi baris webgrid yang ikut terekspos sebagai cmd — jangan dipanggil langsung (dipakai save) |
 
 Alur: **tambah** fields · **ubah** table → edit → update · **hapus** table → edit · **rincian** table → detail.
 
@@ -123,7 +123,7 @@ Field form (* = wajib): standar_data_id hidden · daftar_data_id hidden · konse
         "id"
       ],
       "ringkas": "satu halaman daftar data instansi konteks LEFT JOIN standar/satuan/klasifikasi; scroll disimpan di sesi dan menentukan baris yang dimuat webgrid; id diabaikan",
-      "balasan": "array {id (=daftar_data_id), nama, konsep_data, standar_data_id|null, definisi, ukuran, dasar_rujukan, satuan, klasifikasi} | {data:'empty'}"
+      "balasan": "array {id (=daftar_data_id), nama, konsep_data, standar_data_id / null, definisi, ukuran, dasar_rujukan, satuan, klasifikasi} / {data:'empty'}"
     },
     "update": {
       "method": "POST",
@@ -142,7 +142,7 @@ Field form (* = wajib): standar_data_id hidden · daftar_data_id hidden · konse
         "standar_data_id"
       ],
       "ringkas": "upsert standar satu daftar data: standar_data_id terisi → ubah, kosong → tambah; menulis teks `klasifikasi` (bukan klasifikasi_data_id) — kemungkinan gagal di skema server, gunakan save/webgrid",
-      "balasan": "class is-info (ubah) | is-primary + id (tambah) | 422"
+      "balasan": "class is-info (ubah) / is-primary + id (tambah) / 422"
     },
     "detail": {
       "method": "GET",
@@ -183,14 +183,14 @@ Field form (* = wajib): standar_data_id hidden · daftar_data_id hidden · konse
         "data"
       ],
       "ringkas": "simpan massal webgrid: definisi wajib per baris; klasifikasi dicocokkan dengan NAMA ke klasifikasi_data (tanpa batas daftar data; aturan 'harus terdaftar' tidak pernah menyala — nama tak dikenal tersimpan NULL); upsert per standar_data_id",
-      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} | 422 'Definisi baris ke=N wajib diisi'"
+      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / 422 'Definisi baris ke=N wajib diisi'"
     },
     "validate": {
       "method": "GET",
       "uri": "/sdi/standardata/validate",
       "wajib": [],
       "ringkas": "helper internal validasi baris webgrid yang ikut terekspos sebagai cmd — jangan dipanggil langsung (dipakai save)",
-      "balasan": "tidak bermakna (kosong) | 422 bila galat"
+      "balasan": "tidak bermakna (kosong) / 422 bila galat"
     }
   },
   "field": [

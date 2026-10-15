@@ -8,7 +8,7 @@
   "mvc": "ref_urusan",
   "judul": "Referensi Urusan",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -60,11 +60,11 @@ Konteks: Data dasar urusan pemerintahan dua tingkat (kategori → urusan, urusan
 | breadcrumb | GET | /sdi/ref_urusan/breadcrumb/{id} | opsional: id | [{caption:'Utama', id:0, level:0}, {caption: nama kategori, id, level:1, level_label:'Kategori'}] | jejak Utama → kategori; id = id kategori (0 = akar) dan SEKALIGUS menyimpan kategori aktif di sesi (ref_urusan_id) yang dipakai table instance_urusan & add |
 | fields | GET | /sdi/ref_urusan/fields/{id} | opsional: id | array field | definisi form: id='urusan' → form urusan (dengan instansi opd_id), selain itu form kategori (kode, nama) |
 | count | GET | /sdi/ref_urusan/count/{id} | wajib: id | {totalRecord} | jumlah SELURUH baris ref_urusan (kategori + urusan) — id dan instance diabaikan (bug: total paginasi kedua boks salah) |
-| table | GET | /sdi/ref_urusan/table/{scroll}/{id} | wajib: scroll, id | array baris {id, parent_id, level, level_label, kode, nama, opd_id[, opd]} | {data:'empty'} | satu halaman: lewat /sdi/instance_kategori/table/{scroll}/0 (atau /sdi/ref_urusan/table) = kategori level 1; lewat /sdi/instance_urusan/table/{scroll}/0 = urusan di bawah kategori aktif sesi + nama instansi (`opd`); id di URL diabaikan — tanpa cek login |
+| table | GET | /sdi/ref_urusan/table/{scroll}/{id} | wajib: scroll, id | array baris {id, parent_id, level, level_label, kode, nama, opd_id[, opd]} / {data:'empty'} | satu halaman: lewat /sdi/instance_kategori/table/{scroll}/0 (atau /sdi/ref_urusan/table) = kategori level 1; lewat /sdi/instance_urusan/table/{scroll}/0 = urusan di bawah kategori aktif sesi + nama instansi (`opd`); id di URL diabaikan — tanpa cek login |
 | add | POST | `{cmd:'add', kode, nama, opd_id}` → /sdi/ref_urusan | wajib: kode, nama; opsional: opd_id | class is-primary + id (422 is-warning bila kolom wajib kosong) | tambah: tanpa kategori aktif di sesi → kategori level 1; dengan kategori aktif (breadcrumb/{id} dulu) → urusan level 2 + opd_id — TIDAK memeriksa login/role |
 | edit | GET | /sdi/ref_urusan/edit/{id} | wajib: id | objek baris {id, parent_id, level, level_label, kode, nama, opd_id, …} | satu baris (kategori/urusan) — tampilkan ke pengguna sebelum update/del; parent_id & level dari sini wajib dikirim balik saat update; **konfirmasi** sebelum ubah/hapus |
 | update | POST | `{cmd:'update', id, parent_id, level, kode, nama, opd_id}` → /sdi/ref_urusan | wajib: id, parent_id, level, kode, nama; opsional: opd_id | class is-info | ubah baris; level=2 → urusan (menulis opd_id), selain itu dianggap kategori level 1; parent_id ditulis apa adanya dari body (kosong ⇒ hierarki rusak) — TIDAK memeriksa login/role |
-| del | POST | `{cmd:'del', id}` → /sdi/ref_urusan | wajib: id | class is-primary (confirmClose) | is-danger | hapus permanen satu baris — destruktif, TIDAK memeriksa login/role dan tidak mencegah menghapus kategori yang masih punya urusan di server; panggil `edit` dulu, minta konfirmasi pengguna |
+| del | POST | `{cmd:'del', id}` → /sdi/ref_urusan | wajib: id | class is-primary (confirmClose) / is-danger | hapus permanen satu baris — destruktif, TIDAK memeriksa login/role dan tidak mencegah menghapus kategori yang masih punya urusan di server; panggil `edit` dulu, minta konfirmasi pengguna |
 | getUrusanAll | GET | /sdi/ref_urusan/getUrusanAll | — | array {id, kode, nama, opd (slug portal instansi pengampu)} | semua urusan level 2 tanpa paginasi untuk dropdown Urusan di form metadata (field-ref-urusan.vue) — tanpa cek login |
 
 Alur: **telusuri** breadcrumb → table · **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del.
@@ -124,7 +124,7 @@ Field form (* = wajib): opd_id gov2component (sumber: vue/field-opd_id.vue (M7: 
         "id"
       ],
       "ringkas": "satu halaman: lewat /sdi/instance_kategori/table/{scroll}/0 (atau /sdi/ref_urusan/table) = kategori level 1; lewat /sdi/instance_urusan/table/{scroll}/0 = urusan di bawah kategori aktif sesi + nama instansi (`opd`); id di URL diabaikan — tanpa cek login",
-      "balasan": "array baris {id, parent_id, level, level_label, kode, nama, opd_id[, opd]} | {data:'empty'}"
+      "balasan": "array baris {id, parent_id, level, level_label, kode, nama, opd_id[, opd]} / {data:'empty'}"
     },
     "add": {
       "method": "POST",
@@ -181,7 +181,7 @@ Field form (* = wajib): opd_id gov2component (sumber: vue/field-opd_id.vue (M7: 
         "id"
       ],
       "ringkas": "hapus permanen satu baris — destruktif, TIDAK memeriksa login/role dan tidak mencegah menghapus kategori yang masih punya urusan di server",
-      "balasan": "class is-primary (confirmClose) | is-danger",
+      "balasan": "class is-primary (confirmClose) / is-danger",
       "konfirmasi": "edit"
     },
     "getUrusanAll": {

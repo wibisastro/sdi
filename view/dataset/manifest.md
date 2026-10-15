@@ -8,7 +8,7 @@
   "mvc": "dataset",
   "judul": "Dataset",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -58,8 +58,8 @@ Konteks: Pemanfaatan: tabel baca-saja nilai tingkat kabupaten per tahun untuk se
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/dataset/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks (opd_id sesi; akun ber-tagging OPD bps tanpa saring) yang lolos panel filter; id diabaikan |
-| table | GET | /sdi/dataset/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, jenis, opd, satuan, <tahun>: nilai…} | {data:'empty', level:'1'} | satu halaman daftar data instansi konteks: id, nama, jenis, opd, satuan + satu kolom nilai tingkat kabupaten per tahun opsi; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422) alih-alih {data:'empty'} |
-| getDetail | GET | /sdi/dataset/getDetail/{id} | wajib: id | objek {jadwal_rilis, periode, referensi:[{nama}]|null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?} | metadata satu daftar data untuk pop-up toolbox Metadata: jadwal rilis, periode, referensi (nama), type, formula, cara hitung, jenis, urusan, sifat, pembuat, tanggal buat (+ pertumbuhan bila type pertumbuhan); tidak memeriksa instansi pemilik |
+| table | GET | /sdi/dataset/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, jenis, opd, satuan, <tahun>: nilai…} / {data:'empty', level:'1'} | satu halaman daftar data instansi konteks: id, nama, jenis, opd, satuan + satu kolom nilai tingkat kabupaten per tahun opsi; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422) alih-alih {data:'empty'} |
+| getDetail | GET | /sdi/dataset/getDetail/{id} | wajib: id | objek {jadwal_rilis, periode, referensi:[{nama}] / null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?} | metadata satu daftar data untuk pop-up toolbox Metadata: jadwal rilis, periode, referensi (nama), type, formula, cara hitung, jenis, urusan, sifat, pembuat, tanggal buat (+ pertumbuhan bila type pertumbuhan); tidak memeriksa instansi pemilik |
 | detail | GET | /sdi/dataset/detail/{id} | wajib: id | {id, data:[[nama_kecamatan, nilai_tahun…]], column:[tahun…], list_kecamatan:[{id, nama, level_label}]} | matriks nilai per kecamatan × tahun opsi untuk satu daftar data (baris dibentangkan, komponen detail_wilayah); id = daftar_data.id — BUG: data tanpa satu pun nilai kecamatan memicu galat PHP (array_filter atas null) |
 | getDetailKelurahan | POST | `{cmd:'getDetailKelurahan', data}` → /sdi/dataset | wajib: data | array [[nama_kelurahan, nilai_tahun…]] | matriks nilai per desa/kelurahan × tahun dalam satu kecamatan untuk satu daftar data |
 | downloadFileXls | GET | /sdi/dataset/downloadFileXls/{id} | wajib: id | berkas "Dataset {nama}.xlsx" (Content-Disposition) | unduh XLSX satu daftar data: kepala ID/NAMA/SATUAN/TAHUN lalu baris kecamatan & kelurahan dengan nilai tahun aktif; tanpa pemakai di UI (toolbox baris menautkan perdataset/downloadFileXls); balasan berkas |
@@ -113,7 +113,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "id"
       ],
       "ringkas": "satu halaman daftar data instansi konteks: id, nama, jenis, opd, satuan + satu kolom nilai tingkat kabupaten per tahun opsi; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422) alih-alih {data:'empty'}",
-      "balasan": "array baris {id, nama, jenis, opd, satuan, <tahun>: nilai…} | {data:'empty', level:'1'}"
+      "balasan": "array baris {id, nama, jenis, opd, satuan, <tahun>: nilai…} / {data:'empty', level:'1'}"
     },
     "getDetail": {
       "method": "GET",
@@ -122,7 +122,7 @@ Field form (* = wajib): opd_id* gov2component (sumber: vue/field-opd_id.vue (M7:
         "id"
       ],
       "ringkas": "metadata satu daftar data untuk pop-up toolbox Metadata: jadwal rilis, periode, referensi (nama), type, formula, cara hitung, jenis, urusan, sifat, pembuat, tanggal buat (+ pertumbuhan bila type pertumbuhan); tidak memeriksa instansi pemilik",
-      "balasan": "objek {jadwal_rilis, periode, referensi:[{nama}]|null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?}"
+      "balasan": "objek {jadwal_rilis, periode, referensi:[{nama}] / null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?}"
     },
     "detail": {
       "method": "GET",

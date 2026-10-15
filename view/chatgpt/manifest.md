@@ -8,7 +8,7 @@
   "mvc": "chatgpt",
   "judul": "Chatgpt",
   "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:16:05+00:00",
+  "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
@@ -57,8 +57,8 @@ Konteks: Halaman teknis/eksperimen (bukan bagian proses SDI): member mengirim pr
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| table | GET | /sdi/chatgpt/table/{scroll}/{id} | wajib: scroll, id | array baris {id, prompt, response, created_at, created_by(nama)} | {data:'empty', level:'1'} | arsip seluruh prompt semua pengguna, terbaru dulu, dengan nama penanya (JOIN member); tidak disaring per pemilik |
-| chat | POST | `{cmd:'chat', data}` → /sdi/chatgpt | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Prompt Selesai !'} | {class:'danger', notification} | string mentah 'HTTP <kode> -> …' / 'Request error: …' bila OpenAI gagal | kirim prompt ke OpenAI (gpt-4o-mini) lalu simpan prompt + jawaban ke arsip; memakan biaya API, cukup login member, tanpa batas waktu permintaan |
+| table | GET | /sdi/chatgpt/table/{scroll}/{id} | wajib: scroll, id | array baris {id, prompt, response, created_at, created_by(nama)} / {data:'empty', level:'1'} | arsip seluruh prompt semua pengguna, terbaru dulu, dengan nama penanya (JOIN member); tidak disaring per pemilik |
+| chat | POST | `{cmd:'chat', data}` → /sdi/chatgpt | wajib: data | {class:'success', callback:'infoSnackbar', notification:'Prompt Selesai !'} / {class:'danger', notification} / string mentah 'HTTP <kode> -> …' / 'Request error: …' bila OpenAI gagal | kirim prompt ke OpenAI (gpt-4o-mini) lalu simpan prompt + jawaban ke arsip; memakan biaya API, cukup login member, tanpa batas waktu permintaan |
 | loadChat | GET | /sdi/chatgpt/loadChat/{id} | wajib: id | {prompt, response(HTML)} | baca satu arsip (`chatgpt.id`) dengan jawaban diubah dari markdown ke HTML; tidak memeriksa pemilik arsip; komponen pemanggilnya (pop-up-chat-gpt) tidak ada |
 | formatResponse | GET | /sdi/chatgpt/formatResponse | — | galat 500 | helper internal — bukan endpoint (markdown→HTML milik loadChat); bila dipanggil langsung gagal (galat 500) — jangan dipanggil |
 
@@ -85,7 +85,7 @@ Konteks: Halaman teknis/eksperimen (bukan bagian proses SDI): member mengirim pr
         "id"
       ],
       "ringkas": "arsip seluruh prompt semua pengguna, terbaru dulu, dengan nama penanya (JOIN member); tidak disaring per pemilik",
-      "balasan": "array baris {id, prompt, response, created_at, created_by(nama)} | {data:'empty', level:'1'}"
+      "balasan": "array baris {id, prompt, response, created_at, created_by(nama)} / {data:'empty', level:'1'}"
     },
     "chat": {
       "method": "POST",
@@ -100,7 +100,7 @@ Konteks: Halaman teknis/eksperimen (bukan bagian proses SDI): member mengirim pr
         "data"
       ],
       "ringkas": "kirim prompt ke OpenAI (gpt-4o-mini) lalu simpan prompt + jawaban ke arsip; memakan biaya API, cukup login member, tanpa batas waktu permintaan",
-      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Prompt Selesai !'} | {class:'danger', notification} | string mentah 'HTTP <kode> -> …' / 'Request error: …' bila OpenAI gagal"
+      "balasan": "{class:'success', callback:'infoSnackbar', notification:'Prompt Selesai !'} / {class:'danger', notification} / string mentah 'HTTP <kode> -> …' / 'Request error: …' bila OpenAI gagal"
     },
     "loadChat": {
       "method": "GET",
