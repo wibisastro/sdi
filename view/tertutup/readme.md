@@ -1,0 +1,9 @@
+# Dataset Tertutup — sdi/tertutup
+
+- Untuk apa: tahap **Penyebarluasan** — daftar data bersifat **Tertutup** (hanya untuk instansi produsennya) beserta nilainya per tahun. Bentuk halaman sama dengan `terbuka`/`terbatas`: tabel Kabupaten/Kecamatan/Kelurahan sesuai Wilayah topbar (alias `instance_tertutup_{kab,kec,kel}`), kartu metadata, panel filter kata kunci/referensi/type/jenis, Download XLS/CSV (Semua · Per Page).
+- Pengguna & peran: menu **Penyebarluasan > Tertutup**; konstruktor `authenticate('member')` + `autoFillTagging()` (selain webmaster); `index()` menolak bila `userRole` ≠ member atau sesi tanpa `data_tagging_opd` (`AccessDenied:Halaman ini bisa akses oleh Member OPD.`) — admin & webmaster pun ditolak di halaman. Catatan keamanan (J09): gerbang itu hanya di `index()`; cmd `count/table/detail/xls*/csv*/snapshot*` cukup login member — jangan dijadikan acuan izin; `snapshot*` menulis `dataset_snapshot` lewat GET.
+- Tabel: baca `daftar_data` (⨝ `kementerian`, `sifat_data` = 'Tertutup', `ref_satuan`, `ref_referensi`, `member`), `dataset`, `options`, `wilayah`; snapshot menulis `dataset_snapshot`.
+- Relasi: `table/{scroll}/{id}` → id = **wilayah.id** (diingat di sesi `tertutup_id` untuk unduhan); `detail/{id}` → **daftar_data.id**. Penugasan OPD diatur di Sekretariat > OPD (`opdmember`); kembar `terbuka`/`terbatas`; nilai diisi di `produsendata`/`perdataset`.
+- Aturan bisnis: hanya daftar data bersifat Tertutup dari instansi penugasan akun (opd_id sesi); nilai apa adanya, tidak disaring status approved. Urutan: akun ditugaskan ke OPD → login ulang/refresh → buka halaman → pilih wilayah → filter → unduh. `count` mengabaikan filter dan wilayah. Snapshot* tidak disaring sifat dan hanya menyisakan satu tahun per wilayah (bug).
+
+Kontrak API: `/sdi/tertutup/artefak/manifes` · riwayat versi: `/sdi/tertutup/artefak/rilis` · prompt spesifikasi: `/sdi/tertutup/artefak/spek`.
