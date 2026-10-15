@@ -1,0 +1,9 @@
+# Daftar Data Terhapus — sdi/datadelete
+
+- Untuk apa: arsip daftar data yang dihapus di Perencanaan (Daftar atau Metadata) — Panduan 02 (*hapus diarsipkan, dapat dipulihkan webmaster*). Tabel arsip (ID asli, nama, instansi, dihapus oleh, waktu hapus) dengan panel filter (kata kunci, referensi, type, jenis), baris dibentangkan untuk rincian metadata, toolbox **Rollback** untuk memulihkan, dan unduh XLS/CSV.
+- Pengguna & peran: tidak ada di berkas menu; dibuka lewat tab **Terhapus** di Perencanaan > Metadata (hanya tampil untuk webmaster) atau URL langsung `/sdi/datadelete`. `authenticate('webmaster')` di konstruktor sehingga SEMUA cmd (termasuk unduhan dan pulihkan) mensyaratkan webmaster — gerbang sudah benar.
+- Tabel: `history_daftar_data` (salinan baris `daftar_data` + `daftar_data_id`, `deleted_at`, `deleted_by`, diisi `del` di `daftardata`/`metadata`); tulis `daftar_data` saat pulihkan; baca `kementerian`, `member`, `ref_satuan`, `ref_referensi`, `ref_urusan`, `sifat_data`, `standar_data`.
+- Relasi: `detail/{id}` dan `rollbackData/{id}` memakai **id baris arsip** (kolom `id`), bukan `data_id` (= `daftar_data.id` asli). Pulihkan mengembalikan baris dengan id aslinya, sehingga relasi `dataset`, `standar_data`, penugasan data yang merujuk id itu tersambung lagi. Terkait: `daftardata`, `metadata` (sumber arsip & tab Terhapus).
+- Aturan bisnis: hanya webmaster yang memulihkan; pulihkan memindah baris dari arsip ke `daftar_data` (riwayat `history_metadata` tidak ditambah). Tabel tersaring instansi sesi bila webmaster memilih instansi. Arsip yang tidak punya instansi atau tanpa penghapus tercatat (`deleted_by` kosong) tidak muncul di tabel meski terhitung di `count`. Urutan yang benar: buka rincian → pastikan id asli belum dipakai → Rollback → cek kembali di Metadata.
+
+Kontrak API: `/sdi/datadelete/artefak/manifes` · riwayat versi: `/sdi/datadelete/artefak/rilis` · prompt spesifikasi: `/sdi/datadelete/artefak/spek`.
