@@ -15,16 +15,22 @@ use App\sdi\model\index as ModelIndex;
  * Penyebarluasan). Tabel nyata, kata kunci tulis, dan banyak pernyataan ditolak di model::periksa();
  * eksekusi di dalam START TRANSACTION READ ONLY dengan MAX_EXECUTION_TIME dan LIMIT.
  * Gerbang: wajib login (guest+), hanya sesi agen gov3sdi (klaim `agen`) kecuali webmaster, batas laju per akun.
+ * Penolakan gerbang dibalas 401 JSON {class:'is-danger', notification:'NotLogin|AccessDenied: ...'} (responseAuth), bukan exception.
  * Rencana: rencana/sdi-kueri-kustom.md (repo sdi), uji #11008.
  */
 class kueri extends \Gov2lib\api {
 
     function __construct() {
-        global $self;
+        global $self, $doc;
         $self->takeAll("components");
         parent::__construct();
-        // Lapis 1: wajib login (guest ke atas) — tanpa sesi → NotLogin 401. Bukan endpoint publik seperti terbuka/dcat.
+        // Lapis 1: wajib login (guest ke atas). authenticate() TIDAK melempar: ia mengisi $doc->error (NotLogin/Unauthorized)
+        // dan core/init/index.php lalu membalas 401 JSON lewat $doc->responseAuth(). Berhenti di sini supaya lapis
+        // berikutnya tidak melempar exception — exception dari konstruktor ditelan router (balasan 200 kosong).
         $self->ses->authenticate('guest');
+        if (is_array($doc->error) && $doc->error) {
+            return;
+        }
         // Lapis 2: hanya sesi yang diterbitkan pertukaran agen (klaim `agen` = gov3sdi, lihat agen.php::sesi) — yaitu
         // panggilan lewat kancil/MCP. Satu-satunya pengecualian: webmaster (uji manual dari browser). Admin pun tidak.
         // Matikan dengan env SDI_KUERI_HANYA_AGEN=0 hanya untuk pengembangan lokal.
@@ -33,7 +39,9 @@ class kueri extends \Gov2lib\api {
         $viaAgen = (($self->ses->val['agen'] ?? '') === 'gov3sdi');
         if ($hanyaAgen && !$viaAgen && ($self->ses->val['userRole'] ?? '') !== 'webmaster') {
             error_log(json_encode(['ev' => 'sdi.kueri', 'hasil' => 'tolak:BukanAgen', 'email' => $self->ses->val['email'] ?? '', 'role' => $self->ses->val['userRole'] ?? '', 'ip' => $_SERVER['REMOTE_ADDR'] ?? '']));
-            throw new \Exception("AccessDenied:Kueri kustom hanya bisa lewat kancil (MCP gov3sdi); uji manual dari browser hanya untuk webmaster.");
+            // Bukan throw: $doc->error → responseAuth() → 401 JSON {notification: "AccessDenied: ..."} (pola framework).
+            $doc->error('AccessDenied', 'Kueri kustom hanya bisa lewat kancil (MCP gov3sdi); uji manual dari browser hanya untuk webmaster.');
+            return;
         }
         if (($self->ses->val['userRole'] ?? '') != 'webmaster') {
             ModelIndex::autoFillTagging();
