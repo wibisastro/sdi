@@ -12,6 +12,7 @@ namespace App\sdi\model;
  *                    referensi tabel (setelah FROM/JOIN/koma dalam FROM) wajib v_* atau subkueri.
  *  4. jalankan()   — bungkus `WITH ... SELECT q.* FROM (<sql>) q LIMIT n` (+ SET max_execution_time), jalankan di
  *                    START TRANSACTION READ ONLY, catat audit JSON ke error_log.
+ *  0. Gerbang (controller): login wajib, hanya sesi agen gov3sdi kecuali webmaster, batas laju batasLaju().
  * Rencana & alasan: rencana/sdi-kueri-kustom.md (repo sdi). Kriteria terima: #11008 (C, D, E, F, G).
  */
 class kueri extends basemodel
@@ -40,6 +41,29 @@ class kueri extends basemodel
     function __construct()
     {
         parent::__construct();
+    }
+
+    // ------------------------------------------------------------------ batas laju
+
+    /** Hitung kueri per menit di sesi PHP (PHPSESSID per pengguna). @return string|null alasan penolakan */
+    public function batasLaju(): ?string
+    {
+        $per = (int) (getenv('SDI_KUERI_PER_MENIT') !== false && getenv('SDI_KUERI_PER_MENIT') !== '' ? getenv('SDI_KUERI_PER_MENIT') : 30);
+        if ($per <= 0 || session_status() !== PHP_SESSION_ACTIVE) {
+            return null;
+        }
+        $menit = (int) floor(time() / 60);
+        $l = $_SESSION['sdi_kueri_laju'] ?? ['menit' => $menit, 'n' => 0];
+        if (($l['menit'] ?? 0) !== $menit) {
+            $l = ['menit' => $menit, 'n' => 0];
+        }
+        $l['n'] = (int) ($l['n'] ?? 0) + 1;
+        $_SESSION['sdi_kueri_laju'] = $l;
+        if ($l['n'] > $per) {
+            $this->audit('tolak:laju', $this->kebijakan(), '', ['n' => $l['n'], 'per_menit' => $per]);
+            return "terlalu sering: lebih dari {$per} kueri per menit dari akun ini — tunggu sebentar atau gabungkan kueri";
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ kebijakan

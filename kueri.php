@@ -14,7 +14,8 @@ use App\sdi\model\index as ModelIndex;
  * kebijakan akses penanya (sifat Terbuka/Terbatas/Tertutup + OPD penugasan, paritas menu
  * Penyebarluasan). Tabel nyata, kata kunci tulis, dan banyak pernyataan ditolak di model::periksa();
  * eksekusi di dalam START TRANSACTION READ ONLY dengan MAX_EXECUTION_TIME dan LIMIT.
- * Publik seperti `terbuka` (tanpa login = hanya Terbuka). Rencana: rencana/sdi-kueri-kustom.md (repo sdi), uji #11008.
+ * Gerbang: wajib login (guest+), hanya sesi agen gov3sdi (klaim `agen`) kecuali webmaster, batas laju per akun.
+ * Rencana: rencana/sdi-kueri-kustom.md (repo sdi), uji #11008.
  */
 class kueri extends \Gov2lib\api {
 
@@ -22,8 +23,19 @@ class kueri extends \Gov2lib\api {
         global $self;
         $self->takeAll("components");
         parent::__construct();
-        $self->ses->authenticate('public');
-        if (($self->ses->val['userRole'] ?? '') != 'webmaster' && !empty($self->ses->val['account_id'])) {
+        // Lapis 1: wajib login (guest ke atas) — tanpa sesi → NotLogin 401. Bukan endpoint publik seperti terbuka/dcat.
+        $self->ses->authenticate('guest');
+        // Lapis 2: hanya sesi yang diterbitkan pertukaran agen (klaim `agen` = gov3sdi, lihat agen.php::sesi) — yaitu
+        // panggilan lewat kancil/MCP. Satu-satunya pengecualian: webmaster (uji manual dari browser). Admin pun tidak.
+        // Matikan dengan env SDI_KUERI_HANYA_AGEN=0 hanya untuk pengembangan lokal.
+        $hanyaAgen = trim((string) getenv('SDI_KUERI_HANYA_AGEN'));
+        $hanyaAgen = $hanyaAgen === '' ? true : !in_array(strtolower($hanyaAgen), ['0', 'false', 'no'], true);
+        $viaAgen = (($self->ses->val['agen'] ?? '') === 'gov3sdi');
+        if ($hanyaAgen && !$viaAgen && ($self->ses->val['userRole'] ?? '') !== 'webmaster') {
+            error_log(json_encode(['ev' => 'sdi.kueri', 'hasil' => 'tolak:BukanAgen', 'email' => $self->ses->val['email'] ?? '', 'role' => $self->ses->val['userRole'] ?? '', 'ip' => $_SERVER['REMOTE_ADDR'] ?? '']));
+            throw new \Exception("AccessDenied:Kueri kustom hanya bisa lewat kancil (MCP gov3sdi); uji manual dari browser hanya untuk webmaster.");
+        }
+        if (($self->ses->val['userRole'] ?? '') != 'webmaster') {
             ModelIndex::autoFillTagging();
         }
     }
@@ -54,6 +66,11 @@ class kueri extends \Gov2lib\api {
         $ids = array_values(array_filter(array_map('intval', $ids)));
         $judul = trim((string) ($vars['judul'] ?? ''));
 
+        // Lapis 3: batas laju per akun (sesi PHP), env SDI_KUERI_PER_MENIT (default 30; 0 = tanpa batas)
+        $laju = $self->batasLaju();
+        if ($laju !== null) {
+            return $this->tolak(429, 'KueriDitolak', $laju);
+        }
         $out = $self->jalankan($sql, $batas, $ids, $judul);
         if (empty($out['ok'])) {
             $kode = $out['kode'] ?? 'KueriDitolak';
