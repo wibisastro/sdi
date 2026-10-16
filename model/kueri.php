@@ -165,6 +165,8 @@ class kueri extends basemodel
         $deskripsi = $this->kolomAtauNull('deskripsi');
         $kataKunci = $this->kolomAtauNull('kata_kunci');
         $terbit = $this->kolomAtauNull('tanggal_terbit');
+        // daftar_data di sdi_staging TIDAK punya kolom status (#11019) → NULL AS status_metadata; status pemeriksaan ada di v_status/v_telaah
+        $statusMeta = $this->kolomAtauNull('status', 'status_metadata');
 
         return "WITH
 v_daftar AS (
@@ -172,7 +174,7 @@ v_daftar AS (
          d.opd_id, opd.nama AS opd, opd.portal AS opd_portal,
          d.urusan_id, ur.nama AS urusan, d.satuan_id, sat.nama AS satuan, sat.rekap,
          d.referensi_id, {$deskripsi}, {$kataKunci}, {$terbit},
-         d.status AS status_metadata, d.created_at, d.modify_at
+         {$statusMeta}, d.created_at, d.modify_at
   FROM {$t->daftar_data} d
   JOIN {$t->sifat_data} sd ON sd.id = d.sifat_data_id
   LEFT JOIN {$t->kementerian} opd ON opd.id = d.opd_id
@@ -240,7 +242,7 @@ v_tahun AS (
             ],
             'tabel' => [
                 'v_daftar' => ['keterangan' => 'Daftar data (metadata) yang BOLEH dilihat penanya — sudah disaring sifat/OPD.',
-                    'kolom' => ['id', 'nama', 'kodeindikator', 'jenis (Statistik|Spasial|Keuangan)', 'type (angka|formula|pertumbuhan)', 'periode', 'prioritas', 'sifat (Terbuka|Terbatas|Tertutup)', 'opd_id', 'opd', 'opd_portal', 'urusan_id', 'urusan', 'satuan_id', 'satuan', 'rekap (akumulasi|rata-rata|formula|ss)', 'referensi_id', 'deskripsi', 'kata_kunci', 'tanggal_terbit', 'status_metadata (pending|approved|rejected)', 'created_at', 'modify_at']],
+                    'kolom' => ['id', 'nama', 'kodeindikator', 'jenis (Statistik|Spasial|Keuangan)', 'type (angka|formula|pertumbuhan)', 'periode', 'prioritas', 'sifat (Terbuka|Terbatas|Tertutup)', 'opd_id', 'opd', 'opd_portal', 'urusan_id', 'urusan', 'satuan_id', 'satuan', 'rekap (akumulasi|rata-rata|formula|ss)', 'referensi_id', 'deskripsi', 'kata_kunci', 'tanggal_terbit', 'status_metadata (NULL bila tabel tidak punya kolom status — pakai v_status/v_telaah untuk status pemeriksaan)', 'created_at', 'modify_at']],
                 'v_nilai' => ['keterangan' => 'Nilai per wilayah per tahun (tabel dataset) untuk daftar data yang terlihat.',
                     'kolom' => ['daftar_data_id', 'level (kabupaten|kecamatan|kelurahan)', 'wilayah_id', 'kab_id', 'kec_id', 'kel_id', 'wilayah (nama)', 'tahun', 'nilai (teks)', 'nilai_angka (DECIMAL atau NULL)', 'modify_at']],
                 'v_status' => ['keterangan' => 'Riwayat status pemeriksaan walidata (status_daftar_data).',
