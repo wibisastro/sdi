@@ -1,4 +1,4 @@
-# Manifest API — sdi/produsendata v1.1.0
+# Manifest API — sdi/produsendata v1.2.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,7 +7,7 @@
   "app": "sdi",
   "mvc": "produsendata",
   "judul": "Input Data Realisasi (Per Wilayah)",
-  "versi": "1.1.0",
+  "versi": "1.2.0",
   "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
@@ -165,6 +165,10 @@ Alur: **rincian** table → detail.
           "nilai",
           "type"
         ],
+        "kelompok": "wilayah_id",
+        "ubah_bila": {
+          "type": "angka"
+        },
         "sumber": "webgridData/{wilayah_id}",
         "catatan": "kirim baris webgridData/{wilayah_id} apa adanya; hanya `nilai` baris type=angka yang boleh diubah (numerik, dibulatkan 2 desimal); baris type formula/pertumbuhan dihitung server; baris approved dilewati tanpa pesan; tahun = tahun aktif sesi (index/setYear)"
       }

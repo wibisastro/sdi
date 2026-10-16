@@ -1,4 +1,4 @@
-# Manifest API — sdi/perdataset v1.1.0
+# Manifest API — sdi/perdataset v1.2.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,7 +7,7 @@
   "app": "sdi",
   "mvc": "perdataset",
   "judul": "Per Data Set",
-  "versi": "1.1.0",
+  "versi": "1.2.0",
   "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
@@ -202,6 +202,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
           "wilayah_id",
           "nilai[tahun]"
         ],
+        "kelompok": "daftar_data_id",
         "tahun": "detail/{id}.column",
         "catatan": "nilai[tahun] = satu kolom per tahun, urutan persis kolom tahun balasan detail/{id} (column) atau getDetailKelurahan (column_webgrid[2:]); SEMUA kolom tahun wajib — kolom yang tidak dikirim ditulis NULL ($value[$i] ?? null); tahun berstatus approved dilewati tanpa pesan; kirim nilai sebagai string seperti balasan detail agar nilai yang sama tidak dicatat ulang ke history_dataset"
       }
@@ -237,6 +238,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
           "daftar_data_id",
           "nilai[tahun]"
         ],
+        "kelompok": null,
         "tahun": "getDataWebgrid.column[2:]",
         "catatan": "SEMUA kolom tahun wajib (yang tidak dikirim ditulis NULL); tahun approved dilewati tanpa pesan; panggil table/{scroll}/0 dulu karena getDataWebgrid memakai scroll sesi"
       }
