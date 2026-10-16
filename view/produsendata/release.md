@@ -2,5 +2,8 @@
 
 Kronologis versi MVC ini, terbaru di atas. Kontrak API: `/sdi/produsendata/artefak/manifes` · konteks: `/sdi/produsendata/artefak`.
 
+## v1.1.0 — 2026-10-16
+- manifest: cmd `save` diberi `baris` {kolom, wajib, sumber, catatan}: baris persis `webgridData/{wilayah_id}`, hanya `nilai` baris type=angka yang diubah, tahun = tahun aktif sesi — kontrak entri massal dari berkas (rencana/sdi-impor-opendata.md §2.4, dibaca pengemas lewat gov3sdi `sdi_manifes`); tanpa perubahan kode
+
 ## v1.0.0 — 2026-10-15
 - manifest pertama — artefak dibangkitkan dari kode sdi-staging ebbdc73 (MVC sudah ada; tanpa perubahan kode) + kurasi gov3sdi (#11000)

@@ -1,4 +1,4 @@
-# Manifest API — sdi/produsendata v1.0.0
+# Manifest API — sdi/produsendata v1.1.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,7 +7,7 @@
   "app": "sdi",
   "mvc": "produsendata",
   "judul": "Input Data Realisasi (Per Wilayah)",
-  "versi": "1.0.0",
+  "versi": "1.1.0",
   "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
@@ -150,7 +150,24 @@ Alur: **rincian** table → detail.
         "data.data"
       ],
       "ringkas": "simpan nilai webgrid satu kelurahan pada tahun aktif: hanya level kelurahan, nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server, nilai lama dicatat ke history_dataset; TIDAK memeriksa login maupun penugasan instansi/wilayah/data",
-      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} / galat 'ERROR:Angka baris ke=N Numerik'"
+      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} / galat 'ERROR:Angka baris ke=N Numerik'",
+      "baris": {
+        "kolom": [
+          "daftar_data_id",
+          "nama",
+          "nilai",
+          "formula",
+          "type",
+          "cara_hitung"
+        ],
+        "wajib": [
+          "daftar_data_id",
+          "nilai",
+          "type"
+        ],
+        "sumber": "webgridData/{wilayah_id}",
+        "catatan": "kirim baris webgridData/{wilayah_id} apa adanya; hanya `nilai` baris type=angka yang boleh diubah (numerik, dibulatkan 2 desimal); baris type formula/pertumbuhan dihitung server; baris approved dilewati tanpa pesan; tahun = tahun aktif sesi (index/setYear)"
+      }
     },
     "validate": {
       "method": "GET",

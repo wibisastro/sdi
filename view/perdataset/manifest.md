@@ -1,4 +1,4 @@
-# Manifest API — sdi/perdataset v1.0.0
+# Manifest API — sdi/perdataset v1.1.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,7 +7,7 @@
   "app": "sdi",
   "mvc": "perdataset",
   "judul": "Per Data Set",
-  "versi": "1.0.0",
+  "versi": "1.1.0",
   "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
@@ -187,10 +187,24 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         }
       },
       "wajib": [
-        "data"
+        "data.id",
+        "data.data"
       ],
       "ringkas": "TULIS: simpan nilai satu daftar data untuk banyak kecamatan/desa × tahun ke tabel dataset (+ riwayat history_dataset); tahun berstatus approved dilewati, teks non-angka jadi NULL — tidak memeriksa penugasan instansi/wilayah/data",
-      "balasan": "{class, callback:'infoSnackbar', notification:'Data Berhasil disimpan'}"
+      "balasan": "{class, callback:'infoSnackbar', notification:'Data Berhasil disimpan'}",
+      "baris": {
+        "kolom": [
+          "wilayah_id",
+          "nama",
+          "nilai[tahun]"
+        ],
+        "wajib": [
+          "wilayah_id",
+          "nilai[tahun]"
+        ],
+        "tahun": "detail/{id}.column",
+        "catatan": "nilai[tahun] = satu kolom per tahun, urutan persis kolom tahun balasan detail/{id} (column) atau getDetailKelurahan (column_webgrid[2:]); SEMUA kolom tahun wajib — kolom yang tidak dikirim ditulis NULL ($value[$i] ?? null); tahun berstatus approved dilewati tanpa pesan; kirim nilai sebagai string seperti balasan detail agar nilai yang sama tidak dicatat ulang ke history_dataset"
+      }
     },
     "saveWebgridKabupaten": {
       "method": "POST",
@@ -209,10 +223,23 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         }
       },
       "wajib": [
-        "data"
+        "data.data"
       ],
       "ringkas": "TULIS: simpan nilai tingkat kabupaten untuk banyak daftar data × tahun (baris = [daftar_data_id, nama, nilai…]); tahun approved dilewati — tidak memeriksa instansi pemilik daftar data",
-      "balasan": "{class, callback:'infoSnackbar', notification}"
+      "balasan": "{class, callback:'infoSnackbar', notification}",
+      "baris": {
+        "kolom": [
+          "daftar_data_id",
+          "nama",
+          "nilai[tahun]"
+        ],
+        "wajib": [
+          "daftar_data_id",
+          "nilai[tahun]"
+        ],
+        "tahun": "getDataWebgrid.column[2:]",
+        "catatan": "SEMUA kolom tahun wajib (yang tidak dikirim ditulis NULL); tahun approved dilewati tanpa pesan; panggil table/{scroll}/0 dulu karena getDataWebgrid memakai scroll sesi"
+      }
     },
     "getKecamatan": {
       "method": "GET",
