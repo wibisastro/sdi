@@ -1960,4 +1960,20 @@
 		<uri>/sdi/agen</uri>
 		<handler>sdi\model\agen</handler>
 	</route>
+	<!-- kueri: kueri kustom hanya-baca pimpinan atas skema virtual v_* (MCP gov3sdi sdi_kueri; rencana/sdi-kueri-kustom.md, uji #11008) -->
+	<route>
+		<method>GET</method>
+		<uri>/sdi/kueri</uri>
+		<handler>sdi\model\kueri</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/kueri/{cmd}[/{id}]</uri>
+		<handler>sdi\model\kueri</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/kueri</uri>
+		<handler>sdi\model\kueri</handler>
+	</route>
 </list>
