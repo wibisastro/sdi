@@ -6,7 +6,7 @@
             <div class="d-flex flex-wrap align-items-start gap-2">
                 <div class="me-auto">
                     <div class="text-muted small">dcat:Dataset &middot;
-                        <a :href="ds.identifier" target="_blank" class="font-monospace">{{ ds.identifier }}</a>
+                        <code>{{ ds.identifier }}</code>
                     </div>
                     <h4 class="mb-1">{{ ds.title }}</h4>
                     <p class="mb-2">{{ ds.description }}</p>

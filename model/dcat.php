@@ -310,7 +310,7 @@ class dcat extends \Gov2lib\crudHandler
             'title'        => $judul,
             'description'  => $deskripsi,
             'distribution' => $this->distribusi($id, $judul),
-            'identifier'   => $this->urlDcat("dataset/{$id}"),
+            'identifier'   => md5("sdi-sumenepkab-{$id}"),
             'issued'       => $terbit ?: null,
             'keyword'      => $this->kataKunci((string) ($r['kata_kunci'] ?? ''), $tema, $referensi, $judul),
             'landingPage'  => $this->urlDcat("index/{$id}"),
