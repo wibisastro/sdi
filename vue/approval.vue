@@ -23,7 +23,7 @@
       <div class="row" id="myForm">
         <div class="col-lg-12">
           <div class="main-box">
-            <template v-if="pendukung == 'Walidata Pendukung' || item.penelaah == 'Walidata Pendukung'">
+            <template v-if="bolehTelaah">
               <div class="form-group text-center">
                 <label>Review</label>
                 <select class="form-control" v-model="review" :disabled="loading">
@@ -47,7 +47,7 @@
                 <p>Data belum ditelaah oleh Walidata Pendukung !</p>
               </div>
             </template>
-            <div class="form-group" v-if="pendukung == 'Walidata Pendukung' || item.penelaah == 'Walidata Pendukung'">
+            <div class="form-group" v-if="bolehTelaah">
               <hr>
               <div class="float-end">
                 <button 
@@ -93,6 +93,15 @@ module.exports = {
       seconds: 0,
       timer: null,
     }
+  },
+  computed: {
+    // #11193: form tampil bila Walidata Pendukung sudah menelaah, atau penelaah sesi tidak perlu menunggunya
+    // (Pendukung sendiri, Pembina Spasial/PUTR, menu Pembina Data → item.bebas_syarat).
+    bolehTelaah: function () {
+      return this.pendukung == 'Walidata Pendukung'
+        || ['Walidata Pendukung', 'Pembina Spasial'].includes(this.item.penelaah)
+        || !!this.item.bebas_syarat;
+    },
   },
   methods: {
     approval: async function(item){

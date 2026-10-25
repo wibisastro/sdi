@@ -17,7 +17,7 @@ Catatan tambahan:
 - Halaman telaah metadata untuk Pembina Data: admin BPS menelaah daftar data Statistik, admin Bappeda menelaah daftar data Spasial; yang tampil hanya daftar data yang sudah punya standar data.
 - Tiap baris punya tombol Approval: pilih Approved atau Rejected dan tulis catatan, lalu riwayat telaah bisa dilihat; status metadata per tahun mengikuti telaah terakhir dan tidak memengaruhi status pemeriksaan sektoral.
 - Hanya admin dengan penugasan instansi BPS atau Bappeda yang boleh membuka dan menelaah; webmaster boleh melihat tanpa tombol. Bila dibangun ulang: terapkan gerbang itu di server untuk semua perintah, bukan hanya saat membuka halaman.
-- Bila dibangun ulang, samakan perintah simpan dengan dialog Approval yang dipakai halaman telaah lain (baca review dan catatan, sediakan pembacaan status telaah untuk dialog), hitung jumlah baris dari tabel yang benar, dan isi kolom badge telaah per baris.
+- Perintah simpan sama dengan dialog Approval halaman telaah lain (getApproval + approvalKabupaten, tabel telaah jenjang pembina, #11193); jumlah baris dari himpunan yang sama dengan tabel; kolom badge telaah per baris terisi.
 - Menu Pemeriksaan > Metadata.
 
 Tunjukkan rancangannya dulu dan tunggu persetujuan saya sebelum menulis berkas.

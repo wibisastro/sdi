@@ -3,6 +3,8 @@
 use DB;
 
 class perdataset extends \Gov2lib\crudHandler {
+    use \App\sdi\lib\TelaahTrait;
+
     use \Gov2lib\Traits\FilterPanel;
     use \App\sdi\lib\FilterReferensiOptions;
 	function __construct () {
@@ -35,7 +37,6 @@ class perdataset extends \Gov2lib\crudHandler {
         $this->tbl->options=$this->tbl->options;
         $this->tbl->dataset_snapshot=$this->tbl->dataset_snapshot;
         $this->tbl->history_dataset=$this->tbl->history_dataset;
-        $this->tbl->status_daftar_data=$this->tbl->status_daftar_data;
 	}
 
     function loadTable (): void
@@ -469,13 +470,17 @@ class perdataset extends \Gov2lib\crudHandler {
         return $_response;
     }
 
+    /**
+     * Status telaah per tahun satu daftar data di satu wilayah — dipakai untuk mengunci nilai yang sudah approved.
+     * #11193: dari tabel telaah dengan pewarisan (lib/TelaahTrait::statusPerTahun); bentuk baris lama dipertahankan
+     * (periode_tahun, nama). Dulu SELECT status_daftar_data — kosong untuk desa Kota Sumenep yang terhapus bug #11191.
+     */
     public function getStatusByWilayah($id, $wilayahId, $wilayahLevel){
-        global $self;
-
-        $_response = null;
+        $_response = [];
         try {
-            $_query ="SELECT * FROM {$this->tbl->status_daftar_data} WHERE daftar_data_id=%i AND wilayah_id=%i AND level_label=%s";
-            $_response = \DB::query($_query, $id, $wilayahId, $wilayahLevel);
+            $wilayah = \DB::queryFirstRow("SELECT id, parent_id, level_label FROM {$this->tbl->wilayah} WHERE id=%i", $wilayahId)
+                ?: ['id' => $wilayahId, 'parent_id' => 0, 'level_label' => $wilayahLevel];
+            $_response = $this->statusPerTahun((int) $id, $wilayah);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
         }

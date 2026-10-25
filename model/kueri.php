@@ -151,6 +151,23 @@ class kueri extends basemodel
         return $ada;
     }
 
+    /** Kolom tabel instansi (memo per request) — wilayah_id baru ada setelah DDL produsen kecamatan (#11184). */
+    protected function kolomInstansi(): array
+    {
+        static $ada = null;
+        if ($ada === null) {
+            $ada = [];
+            try {
+                foreach (\DB::query("SHOW COLUMNS FROM {$this->tbl->instansi}") as $c) {
+                    $ada[strtolower((string) $c['Field'])] = true;
+                }
+            } catch (\Throwable $e) {
+                $ada = [];
+            }
+        }
+        return $ada;
+    }
+
     protected function kolomAtauNull(string $kolom, string $alias = ''): string
     {
         $ada = $this->kolomDaftar();
@@ -177,6 +194,9 @@ class kueri extends basemodel
         $terbit = $this->kolomAtauNull('tanggal_terbit');
         // daftar_data di sdi_staging TIDAK punya kolom status (#11019) → NULL AS status_metadata; status pemeriksaan ada di v_status/v_telaah
         $statusMeta = $this->kolomAtauNull('status', 'status_metadata');
+        $tingkat = $this->kolomAtauNull('tingkat_produsen');
+        $ki = $this->kolomInstansi();
+        $opdWilayah = (isset($ki['wilayah_id']) || $ki === []) ? 'k.wilayah_id' : 'NULL AS wilayah_id';
 
         return "WITH
 v_daftar AS (
@@ -184,7 +204,7 @@ v_daftar AS (
          d.opd_id, opd.nama AS opd, opd.portal AS opd_portal,
          d.urusan_id, ur.nama AS urusan, d.satuan_id, sat.nama AS satuan, sat.rekap,
          d.referensi_id, {$deskripsi}, {$kataKunci}, {$terbit},
-         {$statusMeta}, d.created_at, d.modify_at
+         {$statusMeta}, {$tingkat}, d.created_at, d.modify_at
   FROM {$t->daftar_data} d
   JOIN {$t->sifat_data} sd ON sd.id = d.sifat_data_id
   LEFT JOIN {$t->instansi} opd ON opd.id = d.opd_id
@@ -201,19 +221,6 @@ v_nilai AS (
   LEFT JOIN {$t->wilayah} w ON w.id = COALESCE(n.kel_id, n.kec_id, n.kab_id)
   WHERE n.daftar_data_id IN (SELECT id FROM v_daftar)
 ),
-v_status AS (
-  SELECT s.daftar_data_id, s.opd_id, s.level_label AS level, s.wilayah_id, s.wilayah_parent_id,
-         s.periode_tahun AS tahun, s.nama AS status, s.created_at, s.created_by AS dibuat_oleh
-  FROM {$t->status_daftar_data} s
-  WHERE s.daftar_data_id IN (SELECT id FROM v_daftar)
-),
-v_telaah AS (
-  SELECT tl.transaction_id AS daftar_data_id, tl.opd_id, tl.level_label AS level, tl.wilayah_id,
-         tl.periode_tahun AS tahun, tl.walidata, tl.review, tl.status AS status_telaah, tl.notes AS catatan,
-         tl.penelaah_nama AS penelaah, tl.created_at
-  FROM {$t->telaah_daftar_data} tl
-  WHERE tl.transaction_id IN (SELECT id FROM v_daftar)
-),
 v_wilayah AS (
   SELECT w.id, w.parent_id, w.nama, w.level_label AS level,
          COALESCE(NULLIF(w.kode_kel, ''), NULLIF(w.kode_kec, ''), w.kode_kab) AS kode,
@@ -221,8 +228,54 @@ v_wilayah AS (
   FROM {$t->wilayah} w
   WHERE w.id = {$kab} OR w.kabupaten_id = {$kab}
 ),
+-- #11193: status gabungan per (daftar data, level, wilayah, tahun) dihitung dari tabel telaah dengan pewarisan
+-- (desa ← kecamatan ← kabupaten; keputusan paling spesifik per jenjang menang). Baris hanya ada bila ada telaah
+-- yang terhitung (pendukung, daerah; + pembina untuk Spasial) → tanpa baris = belum ditelaah, seperti dulu.
+-- Filter level/wilayah_id/tahun di luar CTE turun (derived condition pushdown) ke JOIN v_wilayah & telaah.
+v_status AS (
+  SELECT e.daftar_data_id, e.opd_id, e.level, e.wilayah_id, e.wilayah_parent_id, e.tahun,
+         CASE WHEN SUM(e.dihitung AND e.review = 'rejected') > 0 THEN 'rejected'
+              WHEN SUM(e.dihitung AND e.review = 'approved') >= 2 THEN 'approved'
+              ELSE 'pending' END AS status,
+         MAX(CASE WHEN e.dihitung THEN e.waktu END) AS created_at, NULL AS dibuat_oleh
+  FROM (
+    SELECT c.daftar_data_id, c.opd_id, c.tahun, c.level, c.wilayah_id, c.wilayah_parent_id, c.jenjang,
+           SUBSTRING_INDEX(SUBSTRING_INDEX(MAX(CONCAT(c.spesifik, '|', c.review, '|', c.diputuskan_at)), '|', 2), '|', -1) AS review,
+           CAST(SUBSTRING_INDEX(MAX(CONCAT(c.spesifik, '|', c.review, '|', c.diputuskan_at)), '|', -1) AS DATETIME) AS waktu,
+           MAX(c.dihitung) AS dihitung
+    FROM (
+      SELECT t.daftar_data_id, d.opd_id, t.periode_tahun AS tahun, w.level, w.id AS wilayah_id,
+             w.parent_id AS wilayah_parent_id, t.jenjang, t.review, t.diputuskan_at,
+             FIELD(t.level_label, 'kabupaten', 'kecamatan', 'kelurahan') AS spesifik,
+             (t.jenjang IN ('pendukung', 'daerah') OR (t.jenjang = 'pembina' AND d.jenis = 'Spasial')) AS dihitung
+      FROM {$t->telaah} t
+      JOIN v_daftar d ON d.id = t.daftar_data_id
+      JOIN v_wilayah w ON (w.id = t.wilayah_id
+                        OR (t.level_label = 'kabupaten' AND w.level IN ('kecamatan', 'kelurahan'))
+                        OR (t.level_label = 'kecamatan' AND w.level = 'kelurahan' AND w.parent_id = t.wilayah_id))
+    ) c
+    GROUP BY c.daftar_data_id, c.opd_id, c.tahun, c.level, c.wilayah_id, c.wilayah_parent_id, c.jenjang
+  ) e
+  GROUP BY e.daftar_data_id, e.opd_id, e.tahun, e.level, e.wilayah_id, e.wilayah_parent_id
+  HAVING SUM(e.dihitung) > 0
+),
+-- #11193: riwayat telaah (append-only). status_telaah = 'active' bila baris log itu keputusan yang sedang berlaku.
+v_telaah AS (
+  SELECT l.daftar_data_id, d.opd_id, l.level_label AS level, l.wilayah_id, l.periode_tahun AS tahun,
+         CASE l.jenjang WHEN 'daerah' THEN 'Walidata Daerah'
+                        WHEN 'pembina' THEN IF(d.jenis = 'Spasial', 'Pembina Spasial', 'Pembina Data')
+                        ELSE 'Walidata Pendukung' END AS walidata,
+         l.jenjang, l.review, IF(l.aksi <> 'cabut' AND a.id IS NOT NULL, 'active', 'archived') AS status_telaah,
+         l.catatan, i.portal AS penelaah, l.aksi, l.diputuskan_at AS created_at
+  FROM {$t->telaah_log} l
+  JOIN v_daftar d ON d.id = l.daftar_data_id
+  LEFT JOIN {$t->instansi} i ON i.id = l.penelaah_id
+  LEFT JOIN {$t->telaah} a ON a.daftar_data_id = l.daftar_data_id AND a.periode_tahun = l.periode_tahun
+        AND a.level_label = l.level_label AND a.wilayah_id = l.wilayah_id AND a.jenjang = l.jenjang
+        AND a.diputuskan_at = l.diputuskan_at AND a.review = l.review
+),
 v_opd AS (
-  SELECT k.id, k.parent_id, k.level_label AS level, k.nama, k.portal, k.kode FROM {$t->instansi} k
+  SELECT k.id, k.parent_id, k.level_label AS level, k.nama, k.portal, k.kode, {$opdWilayah} FROM {$t->instansi} k
 ),
 v_urusan AS (
   SELECT u.id, u.parent_id, u.level_label AS level, u.kode, u.nama FROM {$t->ref_urusan} u
@@ -252,21 +305,21 @@ v_akses AS (
                 'Hanya tabel virtual v_* yang boleh disebut setelah FROM/JOIN; tabel nyata portal ditolak.',
                 'Hasil dipotong pada batas baris; ORDER BY + LIMIT sendiri bila perlu. Waktu maksimum ' . self::DETIK . ' detik.',
                 'nilai = teks apa adanya; pakai nilai_angka untuk SUM/AVG (NULL bila bukan angka → tidak dihitung 0).',
-                'Status telaah terbaru per (daftar_data_id, level, wilayah_id, tahun): ambil baris v_status dengan created_at maksimum.',
+                'v_status sudah berisi satu status yang berlaku per (daftar_data_id, level, wilayah_id, tahun) — tidak perlu memilih created_at maksimum.',
                 'Dashboard pantau (#11162) menghitung status pada level = \'kabupaten\' (satu baris per daftar data per tahun; tanpa baris = belum ditelaah) dan "terisi" = nilai kabupaten tahun itu tidak kosong.',
             ],
             'tabel' => [
                 'v_daftar' => ['keterangan' => 'Daftar data (metadata) yang BOLEH dilihat penanya — sudah disaring sifat/OPD.',
-                    'kolom' => ['id', 'nama', 'kodeindikator', 'jenis (Statistik|Spasial|Keuangan)', 'type (angka|formula|pertumbuhan)', 'periode', 'prioritas', 'sifat (Terbuka|Terbatas|Tertutup)', 'opd_id', 'opd', 'opd_portal', 'urusan_id', 'urusan', 'satuan_id', 'satuan', 'rekap (akumulasi|rata-rata|formula|ss)', 'referensi_id', 'deskripsi', 'kata_kunci', 'tanggal_terbit', 'status_metadata (NULL bila tabel tidak punya kolom status — pakai v_status/v_telaah untuk status pemeriksaan)', 'created_at', 'modify_at']],
+                    'kolom' => ['id', 'nama', 'kodeindikator', 'jenis (Statistik|Spasial|Keuangan)', 'type (angka|formula|pertumbuhan)', 'periode', 'prioritas', 'sifat (Terbuka|Terbatas|Tertutup)', 'opd_id', 'opd', 'opd_portal', 'urusan_id', 'urusan', 'satuan_id', 'satuan', 'rekap (akumulasi|rata-rata|formula|ss)', 'referensi_id', 'deskripsi', 'kata_kunci', 'tanggal_terbit', 'status_metadata (NULL bila tabel tidak punya kolom status — pakai v_status/v_telaah untuk status pemeriksaan)', 'tingkat_produsen (kabupaten|kecamatan — siapa memproduksi nilai; NULL bila portal belum punya kolomnya)', 'created_at', 'modify_at']],
                 'v_nilai' => ['keterangan' => 'Nilai per wilayah per tahun (tabel dataset) untuk daftar data yang terlihat.',
                     'kolom' => ['daftar_data_id', 'level (kabupaten|kecamatan|kelurahan)', 'wilayah_id', 'kab_id', 'kec_id', 'kel_id', 'wilayah (nama)', 'tahun', 'nilai (teks)', 'nilai_angka (DECIMAL atau NULL)', 'modify_at']],
-                'v_status' => ['keterangan' => 'Riwayat status pemeriksaan walidata (status_daftar_data).',
-                    'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'wilayah_parent_id', 'tahun', 'status (pending|approved|advise|rejected)', 'created_at', 'dibuat_oleh (account_id penelaah)']],
-                'v_telaah' => ['keterangan' => 'Riwayat telaah (telaah_daftar_data): walidata daerah/pendukung/pembina.',
-                    'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'tahun', 'walidata', 'review (pending|approved|advise|rejected)', 'status_telaah (active|archived)', 'catatan', 'penelaah', 'created_at']],
+                'v_status' => ['keterangan' => 'Status pemeriksaan walidata yang BERLAKU per daftar data, level, wilayah, tahun — satu baris per kombinasi (dihitung dari telaah: keputusan kabupaten berlaku ke kecamatan & desa kecuali ditimpa keputusan di bawahnya). Tanpa baris = belum ditelaah. Selalu saring level (dan wilayah_id bila bukan kabupaten) serta tahun agar cepat.',
+                    'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'wilayah_parent_id', 'tahun', 'status (pending|approved|rejected)', 'created_at (waktu keputusan terakhir yang berlaku)', 'dibuat_oleh (selalu NULL)']],
+                'v_telaah' => ['keterangan' => 'Riwayat keputusan telaah (satu baris per keputusan; dicatat di wilayah tempat keputusan dibuat): walidata daerah/pendukung/pembina.',
+                    'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'tahun', 'walidata (Walidata Pendukung|Walidata Daerah|Pembina Data|Pembina Spasial)', 'jenjang (pendukung|daerah|pembina)', 'review (approved|advise|rejected|pending)', 'status_telaah (active = keputusan yang sedang berlaku | archived)', 'catatan', 'penelaah (portal instansi)', 'aksi (putus|ganti|cabut|impor)', 'created_at']],
                 'v_wilayah' => ['keterangan' => 'Wilayah kabupaten portal: kabupaten, kecamatan, desa/kelurahan.',
                     'kolom' => ['id', 'parent_id', 'nama', 'level (kabupaten|kecamatan|kelurahan)', 'kode (BPS)', 'kabupaten_id', 'kecamatan_id']],
-                'v_opd' => ['keterangan' => 'Instansi (OPD dan kecamatan) pengampu/produsen data.', 'kolom' => ['id', 'parent_id', 'level (eselon1|eselon2)', 'nama', 'portal (slug)', 'kode']],
+                'v_opd' => ['keterangan' => 'Instansi (OPD dan kecamatan) pengampu/produsen data.', 'kolom' => ['id', 'parent_id', 'level (eselon1|eselon2)', 'nama', 'portal (slug)', 'kode', 'wilayah_id (id kecamatan untuk instansi kecamatan; NULL untuk OPD)']],
                 'v_urusan' => ['keterangan' => 'Urusan pemerintahan (kategori > urusan).', 'kolom' => ['id', 'parent_id', 'level (kategori|urusan)', 'kode', 'nama']],
                 'v_tahun' => ['keterangan' => 'Tahun yang tersedia di portal; aktif = tahun berjalan portal.', 'kolom' => ['tahun', 'aktif (0|1)']],
                 'v_akses' => ['keterangan' => 'Statistik akses harian per daftar data (#11171): berapa kali dilihat/diunduh (tanggal WIB; dihitung sejak fitur dipasang, tanpa data pribadi).',
