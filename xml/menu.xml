@@ -9,39 +9,49 @@
 		<caption>Pemanfaatan</caption>
 		<icon>fa fa-list-ul</icon>
 		<menu>
-			<caption>Analisis</caption>
+			<caption>IKU</caption>
+			<url>/sdi/pemanfaatan/index/iku</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>IPM</caption>
+			<url>/sdi/pemanfaatan/index/ipm</url>
+			<icon>fa fa-users</icon>
+		</menu>
+		<menu>
+			<caption>Pertumbuhan Ekonomi</caption>
+			<url>/sdi/pemanfaatan/index/pe</url>
+			<icon>fa fa-line-chart</icon>
+		</menu>
+		<menu>
+			<caption>Kemiskinan</caption>
+			<url>/sdi/pemanfaatan/index/kemiskinan</url>
+			<icon>fa fa-home</icon>
+		</menu>
+		<menu>
+			<caption>Pengangguran (TPT)</caption>
+			<url>/sdi/pemanfaatan/index/tpt</url>
+			<icon>fa fa-briefcase</icon>
+		</menu>
+		<menu>
+			<caption>Kesalihan Sosial</caption>
+			<url>/sdi/pemanfaatan/index/iks</url>
+			<icon>fa fa-handshake-o</icon>
+		</menu>
+		<menu>
+			<caption>Layanan Infrastruktur</caption>
+			<url>/sdi/pemanfaatan/index/ikli</url>
+			<icon>fa fa-road</icon>
+		</menu>
+		<menu>
+			<caption>Lingkungan Hidup (IKLH)</caption>
+			<url>/sdi/pemanfaatan/index/iklh</url>
+			<icon>fa fa-leaf</icon>
+		</menu>
+		<menu>
+			<caption>Analisis (Looker Studio)</caption>
 			<url>/sdi/analisis</url>
 			<icon>fa fa-table</icon>
-		</menu>
-		<menu>
-			<caption>IKU</caption>
-			<url>/sdi/analisis/index/IKU</url>
-			<icon>fa fa-list</icon>
-		</menu>
-		<menu>
-			<caption>IPM-IP</caption>
-			<url>/sdi/analisis/index/IPM-IP</url>
-			<icon>fa fa-list</icon>
-		</menu>
-		<menu>
-			<caption>e-Walidata</caption>
-			<url>/sdi/analisis/index/e-Walidata</url>
-			<icon>fa fa-list</icon>
-		</menu>
-		<menu>
-			<caption>PE-PDRB</caption>
-			<url>/sdi/analisis/index/PE-PDRB</url>
-			<icon>fa fa-list</icon>
-		</menu>
-		<menu>
-			<caption>PK-KAPT</caption>
-			<url>/sdi/analisis/index/PK-KAPT</url>
-			<icon>fa fa-list</icon>
-		</menu>
-		<menu>
-			<caption>IKS-STAB</caption>
-			<url>/sdi/analisis/index/IKS-STAB</url>
-			<icon>fa fa-list</icon>
 		</menu>
 	</menu>
 </mainmenu>

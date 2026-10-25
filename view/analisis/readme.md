@@ -6,4 +6,6 @@
 - Relasi: tidak ada cmd JSON; `index/{id}` memakai **slug laporan** (bukan id baris). Submenu e-Walidata di sini hanya laporan Looker — push data ke e-Walidata BPS ada di MVC `ewalidata`.
 - Aturan bisnis: tidak mengubah data. Slug tidak divalidasi: slug tak dikenal menghasilkan halaman kosong berjudul teks dari URL. Tujuh URL laporan di-hard-code di `view/analisis.html` (plus satu iframe *blitar* yang dikomentari) — semuanya berlaku untuk portal mana pun. Karena publik, jangan menambah data internal ke `vueData` halaman ini.
 
+- Catatan 2026-10-25: menu **Pemanfaatan** kini berisi 8 tema chart MVC `pemanfaatan` (#11158); item ini tersisa sebagai *Analisis (Looker Studio)* di urutan terakhir (`menu.xml`, `menu_all.xml`, `menu_karo.xml`) sampai Sumenep memutuskan Looker dimatikan. Sub-item IKU/IPM-IP/e-Walidata/PE-PDRB/PK-KAPT/IKS-STAB tidak lagi ada di menu; URL `/sdi/analisis/index/{slug}` tetap berfungsi.
+
 Kontrak API: `/sdi/analisis/artefak/manifes` · riwayat versi: `/sdi/analisis/artefak/rilis` · prompt spesifikasi: `/sdi/analisis/artefak/spek`.

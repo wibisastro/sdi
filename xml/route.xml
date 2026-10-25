@@ -1976,4 +1976,25 @@
 		<uri>/sdi/kueri</uri>
 		<handler>sdi\model\kueri</handler>
 	</route>
+	<!-- pemanfaatan: chart per tema dari kueri tetap atas v_* (menu Pemanfaatan; rencana/sdi-pemanfaatan-kueri-chart.md, #11158) -->
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pemanfaatan</uri>
+		<handler>sdi\model\pemanfaatan</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pemanfaatan/{cmd}[/{id}]</uri>
+		<handler>sdi\model\pemanfaatan</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pemanfaatan/{cmd}/{scroll}/[{id}]</uri>
+		<handler>sdi\model\pemanfaatan</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/pemanfaatan</uri>
+		<handler>sdi\model\pemanfaatan</handler>
+	</route>
 </list>

@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Registry menu Pemanfaatan — Kabupaten SUMENEP (domain id 50735). Dipilih model/pemanfaatan.php::registryBerkas()
+  dari $config->domain->attr['id'] (fallback xml/pemanfaatan.xml). Portal lain (mis. Kukar) butuh berkas sendiri
+  karena id daftar_data berbeda per kabupaten.
+
+  Satu <tema> = satu halaman /sdi/pemanfaatan/index/{slug}; satu <widget> = satu kartu. Atribut widget:
+    chart     kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
+    lebar     kolom bootstrap 1–12 (col-lg-*)      tinggi   px        polaritas  naik_baik (default) | turun_baik
+    aktif="0" widget disimpan tapi tidak dijalankan/ditampilkan (menunggu koreksi data #11159)
+  <opsi> = JSON: x (tahun) · seri (nama) · y (nilai) · kunci (id) · turun_baik [id] · sparkline <slug widget sumber>
+    · tipe {id: line|column} · sumbu_kanan [id] · min0 · ymin/ymax · pita [{dari,sampai,label}] · garis_dasar
+    · biner · n_seri · saring_min · maks · kategori [{sampai,label}] · sisa · total
+  <sql> = SELECT atas skema virtual v_* saja (v_daftar, v_nilai, v_tahun, …) — ditegakkan model/kueri.php::periksa()
+    (satu SELECT, tanpa WITH/;/komentar, tabel nyata ditolak) dan dijalankan READ ONLY dengan kebijakan sesi penanya.
+    Tahun tanpa nilai TIDAK diisi 0 — celah sengaja ditampilkan. Angka di dalam IN (...) = id daftar_data → metadata sumber.
+  Rancangan & alasan: rencana/sdi-pemanfaatan-kueri-chart.md (repo sdi). Tiket: #11158 (dev), #11159 (koreksi data).
+-->
+<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.0.0">
+
+  <tema slug="iku" judul="Indeks Kinerja Utama (IKU)" ikon="fa fa-dashboard" ringkas="Capaian 7 indikator kinerja utama RPJMD tingkat kabupaten">
+    <keterangan>Tujuh indikator kinerja utama RPJMD Kabupaten Sumenep (sumber BPS, kecuali IKLH dari Dinas Lingkungan Hidup). Tahun tanpa nilai ditampilkan sebagai celah, bukan nol.</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{"turun_baik": [5271, 5272], "sparkline": "terindeks", "sparkline_y": "nilai"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+ORDER BY FIELD(d.id, 5269, 5270, 5271, 5272, 5273, 5274, 4819)
+      ]]></sql>
+      <catatan>Panah hijau = membaik menurut arah indikator (Kemiskinan dan TPT: turun = baik). Nilai terakhir yang tersedia; bila tahunnya di bawah tahun aktif, data tahun berjalan belum diisi.</catatan>
+    </widget>
+    <widget slug="terindeks" judul="Tren terindeks (tahun awal = 100)" chart="line" lebar="7" tinggi="340">
+      <opsi>{"y": "indeks_100", "garis_dasar": 100, "garis_dasar_label": "tahun awal = 100", "judul_y": "indeks (tahun awal = 100)"}</opsi>
+      <sql><![CDATA[
+SELECT q.id, q.nama, q.tahun, q.nilai, ROUND(q.nilai / q.nilai_awal * 100, 1) AS indeks_100
+FROM (
+  SELECT d.id, d.nama, n.tahun, n.nilai_angka AS nilai,
+         FIRST_VALUE(n.nilai_angka) OVER (PARTITION BY d.id ORDER BY n.tahun) AS nilai_awal
+  FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+  WHERE n.daftar_data_id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL AND n.nilai_angka <> 0
+) q
+ORDER BY q.id, q.tahun
+      ]]></sql>
+      <catatan>Indikator beda satuan dibuat sebanding: nilai tahun awal masing-masing = 100. Pertumbuhan Ekonomi melonjak karena basis 2021 rendah (2,16 %).</catatan>
+    </widget>
+    <widget slug="kelengkapan" judul="Kelengkapan data IKU per tahun" chart="heatmap" lebar="5" tinggi="340">
+      <opsi>{"x": "tahun", "seri": "nama", "y": "terisi", "biner": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, t.tahun,
+       CASE WHEN n.daftar_data_id IS NULL THEN 0 ELSE 1 END AS terisi
+FROM v_daftar d
+CROSS JOIN v_tahun t
+LEFT JOIN v_nilai n ON n.daftar_data_id = d.id AND n.tahun = t.tahun
+     AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+WHERE d.id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819) AND t.tahun BETWEEN 2020 AND 2025
+ORDER BY d.id, t.tahun
+      ]]></sql>
+      <catatan>Ungu = ada nilai, abu = kosong. Kotak kosong adalah pekerjaan rumah produsen data (#11159).</catatan>
+    </widget>
+  </tema>
+
+  <tema slug="ipm" judul="Indeks Pembangunan Manusia" ikon="fa fa-users" ringkas="IPM dan komponennya: umur panjang, pengetahuan, standar hidup">
+    <keterangan>IPM (BPS) beserta komponen dan indikator pendukung dari Dinas Kesehatan dan Dinas Pendidikan. Komponen HLS, RLS, dan pengeluaran per kapita sudah terdaftar tetapi belum berisi nilai.</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{"turun_baik": [5251]}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5269, 6656, 6642, 6641, 6663, 5251, 5253, 5242)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5269, 6656, 6642, 6641, 6663, 5251, 5253, 5242)
+ORDER BY FIELD(d.id, 5269, 6656, 6642, 6641, 6663, 5251, 5253, 5242)
+      ]]></sql>
+    </widget>
+    <widget slug="ipm_ahh" judul="IPM dan Angka Harapan Hidup" chart="mixed" lebar="7" tinggi="340">
+      <opsi>{"tipe": {"6656": "line"}, "sumbu_kanan": [6656]}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5269, 6656) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+      <catatan>IPM tersedia 2021–2023 (BPS); AHH 2020–2025 (Dinas Kesehatan). Sumbu kiri indeks, sumbu kanan tahun.</catatan>
+    </widget>
+    <widget slug="sekolah" judul="Partisipasi sekolah" chart="column" lebar="5" tinggi="340">
+      <opsi>{"min0": true, "judul_y": "%"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5246, 5247, 5248) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="stunting" judul="Prevalensi stunting" chart="area" lebar="6" tinggi="260" polaritas="turun_baik">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5251) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>Makin rendah makin baik.</catatan>
+    </widget>
+    <widget slug="tfr" judul="Total Fertility Rate (TFR)" chart="area" lebar="6" tinggi="260">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5253) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+  </tema>
+
+  <tema slug="pe" judul="Pertumbuhan Ekonomi" ikon="fa fa-line-chart" ringkas="Laju pertumbuhan, PDRB, dan struktur sektoral">
+    <keterangan>Laju pertumbuhan ekonomi (BPS), PDRB tahun berjalan (Dinas Ketenagakerjaan), serta kontribusi dan pertumbuhan sektor dari Dinas Koperasi/UKM dan Dinas Ketahanan Pangan.</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{"turun_baik": [6660, 6398]}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5270, 6418, 6673, 6660, 6398)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5270, 6418, 6673, 6660, 6398)
+ORDER BY FIELD(d.id, 5270, 6418, 6673, 6660, 6398)
+      ]]></sql>
+      <catatan>PDRB tahun berjalan tercatat dengan satuan "Rupiah" padahal nilainya dalam miliar rupiah (menunggu koreksi #11159).</catatan>
+    </widget>
+    <widget slug="pdrb_laju" judul="PDRB tahun berjalan dan laju pertumbuhan" chart="mixed" lebar="7" tinggi="340">
+      <opsi>{"tipe": {"5270": "line"}, "sumbu_kanan": [5270], "min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (6418, 5270) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="sektor" judul="Pertumbuhan sektoral (%)" chart="column" lebar="5" tinggi="340">
+      <opsi>{"judul_y": "%"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (4793, 4795, 6678) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="kontribusi" judul="Kontribusi sektor terhadap PDRB (%)" chart="line" lebar="7" tinggi="300">
+      <opsi>{"min0": true, "judul_y": "%"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (4798, 4799) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="struktur" judul="Struktur PDRB tahun terakhir" chart="donut" lebar="5" tinggi="300">
+      <opsi>{"seri": "nama", "y": "nilai", "sisa": "Sektor lainnya", "total": 100}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai
+FROM v_daftar d
+JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         ROW_NUMBER() OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (4798, 4799) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (4798, 4799)
+ORDER BY d.id
+      ]]></sql>
+      <catatan>Hanya dua sektor yang tersedia datanya; sisanya digabung sebagai "Sektor lainnya".</catatan>
+    </widget>
+  </tema>
+
+  <tema slug="kemiskinan" judul="Persentase Kemiskinan" ikon="fa fa-home" ringkas="Persentase penduduk miskin dan penanganan kesejahteraan sosial">
+    <keterangan>Persentase penduduk miskin (BPS) dan indikator penanganan dari Dinas Sosial. Data per orang (P3KE, BNBA) bersifat Tertutup dan tidak ditampilkan di sini.</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12" polaritas="turun_baik">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5271, 6638, 6398)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5271, 6638, 6398)
+ORDER BY FIELD(d.id, 5271, 6638, 6398)
+      ]]></sql>
+      <catatan>Semua indikator di sini makin kecil makin baik.</catatan>
+    </widget>
+    <widget slug="persen" judul="Persentase penduduk miskin" chart="line" lebar="7" tinggi="320" polaritas="turun_baik">
+      <opsi>{"min0": true, "judul_y": "%"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5271) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>Sumbu Y dimulai dari 0 supaya penurunan kecil tidak tampak dibesar-besarkan.</catatan>
+    </widget>
+    <widget slug="ppks" judul="Penanganan PPKS (%)" chart="column" lebar="5" tinggi="320">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5231, 5232) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+      <catatan>Satuan dua indikator ini belum seragam (0,15–0,19 vs 10–17) — menunggu koreksi Dinas Sosial (#11159).</catatan>
+    </widget>
+    <widget slug="fakir" judul="Jumlah fakir miskin terdata" chart="column" lebar="6" tinggi="300" polaritas="turun_baik" aktif="0">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (4227) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>Ditahan: nilai 2023 "672.529" salah titik desimal (#11159). Aktifkan (aktif="1") setelah dikoreksi.</catatan>
+    </widget>
+  </tema>
+
+  <tema slug="tpt" judul="Tingkat Pengangguran Terbuka" ikon="fa fa-briefcase" ringkas="TPT dua sumber, partisipasi angkatan kerja, penempatan tenaga kerja">
+    <keterangan>TPT tersedia dari dua sumber dengan angka berbeda pada tahun yang sama (BPS 2021–2023 dan Dinas Ketenagakerjaan 2020–2025); keduanya ditampilkan sampai walidata menetapkan sumber resmi (#11159).</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{"turun_baik": [5272, 6423]}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5272, 6423, 6428, 5215)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5272, 6423, 6428, 5215)
+ORDER BY FIELD(d.id, 5272, 6423, 6428, 5215)
+      ]]></sql>
+    </widget>
+    <widget slug="tpt" judul="TPT menurut sumber (%)" chart="line" lebar="7" tinggi="320" polaritas="turun_baik">
+      <opsi>{"min0": true, "judul_y": "%"}</opsi>
+      <sql><![CDATA[
+SELECT d.id,
+       CASE d.id WHEN 5272 THEN 'BPS' WHEN 6423 THEN 'Dinas Ketenagakerjaan' ELSE d.opd END AS nama,
+       d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5272, 6423) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+      <catatan>Dua garis sengaja tidak digabung: angkanya berbeda untuk tahun yang sama.</catatan>
+    </widget>
+    <widget slug="tpak" judul="TPAK perempuan" chart="radialbar" lebar="5" tinggi="320">
+      <opsi>{"maks": 100}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai
+FROM v_daftar d
+JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         ROW_NUMBER() OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (6428) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (6428)
+      ]]></sql>
+    </widget>
+    <widget slug="penempatan" judul="Tenaga kerja yang ditempatkan (%)" chart="column" lebar="6" tinggi="280">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5215) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="ak_perempuan" judul="Angkatan kerja perempuan (orang)" chart="column" lebar="6" tinggi="280">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (6429) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+  </tema>
+
+  <tema slug="iks" judul="Indeks Kesalihan Sosial" ikon="fa fa-handshake-o" ringkas="Indeks kesalihan sosial dan stabilitas ketertiban umum">
+    <keterangan>Indeks Kesalihan Sosial dari BPS (2021–2023) dan Badan Kesbangpol (2025, dicatat sebagai "Indeks Kesalehan Sosial"), serta Nilai Stabilitas dari Satpol PP.</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5273, 6654, 5258)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5273, 6654, 5258)
+ORDER BY FIELD(d.id, 5273, 6654, 5258)
+      ]]></sql>
+    </widget>
+    <widget slug="iks" judul="Indeks Kesalihan Sosial menurut sumber" chart="line" lebar="7" tinggi="320">
+      <opsi>{"ymin": 0, "ymax": 100}</opsi>
+      <sql><![CDATA[
+SELECT d.id,
+       CASE d.id WHEN 5273 THEN 'BPS (Indeks Kesalihan Sosial)' WHEN 6654 THEN 'Kesbangpol (Indeks Kesalehan Sosial)' ELSE d.opd END AS nama,
+       d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5273, 6654) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+      <catatan>Dua id untuk indikator yang sama (ejaan dan OPD berbeda) — usulan penggabungan ada di #11159.</catatan>
+    </widget>
+    <widget slug="stabilitas" judul="Nilai Stabilitas (Satpol PP)" chart="radialbar" lebar="5" tinggi="320">
+      <opsi>{"maks": 100}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai
+FROM v_daftar d
+JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         ROW_NUMBER() OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5258) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5258)
+      ]]></sql>
+    </widget>
+  </tema>
+
+  <tema slug="ikli" judul="Indeks Kualitas Layanan Infrastruktur" ikon="fa fa-road" ringkas="IKLI, sub-indeks infrastruktur PUPR, kondisi jalan">
+    <keterangan>IKLI (BPS, 2021–2023), sub-indeks infrastruktur dari Dinas PUPR (2022–2025), dan panjang jalan menurut kondisi.</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5274, 6610, 4744, 4748, 4749, 6210)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5274, 6610, 4744, 4748, 4749, 6210)
+ORDER BY FIELD(d.id, 5274, 6610, 4744, 4748, 4749, 6210)
+      ]]></sql>
+      <catatan>IKLI versi DLH (id 6610) bernilai 0 untuk 2025 — menunggu koreksi (#11159).</catatan>
+    </widget>
+    <widget slug="ikli" judul="IKLI (BPS)" chart="line" lebar="6" tinggi="320">
+      <opsi>{"ymin": 0, "ymax": 100}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5274) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="subindeks" judul="Sub-indeks infrastruktur PUPR (%), dua tahun terakhir" chart="radar" lebar="6" tinggi="340">
+      <opsi>{"x": "nama", "seri": "tahun", "n_seri": 2, "maks": 100, "saring_min": 1}</opsi>
+      <sql><![CDATA[
+SELECT d.id,
+       SUBSTRING(d.nama, 22) AS nama,
+       d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (4744, 4745, 4747, 4748, 4749, 4751) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+      <catatan>Semua sub-indeks bersatuan persen dengan arah sama, sehingga radar layak dipakai. Nilai di bawah 1 (salah skala) disembunyikan.</catatan>
+    </widget>
+    <widget slug="jalan" judul="Panjang jalan menurut kondisi (% dari total)" chart="stacked100" lebar="12" tinggi="320">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id,
+       SUBSTRING(d.nama, 35) AS nama,
+       d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (6210, 6211, 6212, 6213) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY FIELD(d.id, 6210, 6211, 6212, 6213), n.tahun
+      ]]></sql>
+      <catatan>Total panjang 2021–2023 ≈ 1.542 km, 2024–2025 ≈ 856 km — definisi/cakupan berubah; bandingkan proporsi, bukan km (#11159).</catatan>
+    </widget>
+  </tema>
+
+  <tema slug="iklh" judul="Indeks Kualitas Lingkungan Hidup" ikon="fa fa-leaf" ringkas="IKLH dan kategori mutu lingkungan">
+    <keterangan>IKLH dari Dinas Lingkungan Hidup ("Data Capaian IKLH Per tahun", id 4819). Komponen IKA/IKU/IKL ditahan sampai skalanya dikonfirmasi DLH (#11159).</keterangan>
+    <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
+      <opsi>{"sparkline": "iklh"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (4819, 4998, 4934)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (4819, 4998, 4934)
+ORDER BY FIELD(d.id, 4819, 4998, 4934)
+      ]]></sql>
+    </widget>
+    <widget slug="iklh" judul="IKLH dan kategori mutu (KLHK)" chart="line" lebar="7" tinggi="340">
+      <opsi>{"ymin": 0, "ymax": 100, "pita": [{"dari": 90, "sampai": 100, "label": "Sangat baik"}, {"dari": 70, "sampai": 90, "label": "Baik"}, {"dari": 50, "sampai": 70, "label": "Sedang"}, {"dari": 30, "sampai": 50, "label": "Kurang"}, {"dari": 0, "sampai": 30, "label": "Sangat kurang"}]}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (4819) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>Pita = kelas IKLH menurut KLHK (≥ 90 sangat baik, 70–90 baik, 50–70 sedang, 30–50 kurang, &lt; 30 sangat kurang).</catatan>
+    </widget>
+    <widget slug="gauge" judul="Capaian IKLH terakhir" chart="radialbar" lebar="5" tinggi="340">
+      <opsi>{"maks": 100, "kategori": [{"sampai": 30, "label": "Sangat kurang"}, {"sampai": 50, "label": "Kurang"}, {"sampai": 70, "label": "Sedang"}, {"sampai": 90, "label": "Baik"}, {"sampai": 100, "label": "Sangat baik"}]}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai
+FROM v_daftar d
+JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         ROW_NUMBER() OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (4819) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (4819)
+      ]]></sql>
+    </widget>
+    <widget slug="komponen" judul="Komponen IKLH: kualitas air, udara, lahan" chart="column" lebar="12" tinggi="320" aktif="0">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5208, 5066, 5209) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+      <catatan>Ditahan: skala IKA (12–21,8), IKU udara (22→79,6), IKL (10) tidak konsisten dengan indeks 0–100 (#11159).</catatan>
+    </widget>
+  </tema>
+
+</pemanfaatan>

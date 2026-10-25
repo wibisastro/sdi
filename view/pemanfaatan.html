@@ -1,0 +1,12 @@
+{# Pemanfaatan — chart per tema dari kueri tetap atas skema virtual v_* (#11158; rencana/sdi-pemanfaatan-kueri-chart.md repo sdi).
+   Komponen vue/pemanfaatan-tema.vue memanggil GET /sdi/pemanfaatan/data/{tema} lalu merender tiap widget dengan
+   vue/apex-chart.vue (ApexCharts dari vendor Cube, dimuat view/pemanfaatanAssets.html lewat externalJS).
+   get-url absolut supaya tetap benar di /sdi/pemanfaatan/index/{tema}. #}
+<pemanfaatan-tema
+    :tema="tema"
+    :tema-list="temaList"
+    :registry-ok="registryOk"
+    :registry-sebab="registrySebab"
+    :kabupaten="kabupaten"
+    get-url="/sdi/pemanfaatan">
+</pemanfaatan-tema>

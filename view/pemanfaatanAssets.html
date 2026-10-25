@@ -1,0 +1,4 @@
+{# Vendor ApexCharts — berkas INTI framework (public/vendor/apex, lintas tema; dipakai juga apps/home/grafik).
+   Dimuat lewat $self->externalJS() di luar #app supaya loader Vue tidak membuang <script>.
+   Komponen vue/apex-chart.vue menunggu window.ApexCharts tersedia sebelum merender. #}
+<script src="{{ webroot }}/vendor/apex/apexcharts.min.js"></script>
