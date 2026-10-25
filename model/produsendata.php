@@ -7,6 +7,8 @@ use App\sdi\model\index;
 
 class produsendata extends \Gov2lib\crudHandler
 {
+    use \App\sdi\lib\TelaahTrait;
+
     function __construct ()
     {
         global $config, $doc;
@@ -1862,22 +1864,29 @@ class produsendata extends \Gov2lib\crudHandler
         return $response;
     }
 
+    /**
+     * Baris daftar data + status telaah yang BERLAKU di satu wilayah tahun aktif (kunci `status`:
+     * approved|rejected|pending|null). Dipakai save()/rekap untuk menolak menimpa nilai yang sudah approved.
+     * #11193: dari tabel telaah dengan pewarisan (lib/TelaahTrait); dulu LEFT JOIN status_daftar_data per wilayah.
+     */
     function getDaftarDataByStatus($id, $wilayahId, $wilayahLevel){
-        global $doc, $self;
-        
-        $activeYear = $this->opt->getActiveYear();
+        static $wilayahMemo = [];
 
         $_response = [];
         try {
-            $_query ="SELECT parent.id, parent.nama, parent.type, parent.formula, status.nama as status
-                        FROM {$this->tbl->daftar_data} parent
-                        LEFT JOIN {$this->tbl->status_daftar_data} status 
-                            ON status.daftar_data_id = parent.id
-                            AND status.wilayah_id='{$wilayahId}'
-                            AND status.level_label='{$wilayahLevel}'
-                            AND status.periode_tahun='{$activeYear}'
-                        WHERE parent.id=%i";
-            $_response = \DB::queryFirstRow($_query, $id);
+            $_response = \DB::queryFirstRow(
+                "SELECT parent.id, parent.nama, parent.type, parent.formula, parent.jenis
+                   FROM {$this->tbl->daftar_data} parent WHERE parent.id=%i", $id);
+            if ($_response) {
+                $wilayahMemo[$wilayahId] ??= ($this->barisWilayah((int) $wilayahId)
+                    ?: ['id' => (int) $wilayahId, 'parent_id' => 0, 'level_label' => $wilayahLevel]);
+                $wilayah = $wilayahMemo[$wilayahId];
+                $wilayah['level_label'] = $wilayahLevel ?: $wilayah['level_label'];
+
+                $ef = $this->telaahEfektif([(int) $id], (int) $this->opt->getActiveYear(), $wilayah);
+                $_response['status'] = $this->statusGabungan($ef[(int) $id] ?? [], (string) $_response['jenis']);
+                unset($_response['jenis']);
+            }
         } catch (\MeekroDBException $e) {
             $_response = $e->getMessage();
         }
