@@ -50,7 +50,35 @@
                 </div>
             </section>
 
+            <!-- PINTU: Satu Data / Satu Peta (#11169) — grafik baru dirender setelah pintu Satu Data dipilih -->
+            <nav class="sb-pintu-grid" :class="{ 'sb-pintu-ringkas': pintu }" aria-label="Pilih layanan">
+                <button type="button" class="sb-kartu sb-pintu" :class="{ 'sb-pintu-aktif': pintu === 'data' }" :aria-pressed="pintu === 'data' ? 'true' : 'false'" @click="pilihPintu(pintu === 'data' ? '' : 'data')">
+                    <span class="sb-pintu-ikon" aria-hidden="true"><i class="fa fa-bar-chart"></i></span>
+                    <span class="sb-pintu-teks">
+                        <span class="sb-pintu-judul">Satu Data</span>
+                        <span v-if="!pintu" class="sb-pintu-ket">{{ satuData.keterangan }}</span>
+                    </span>
+                    <span class="sb-pintu-aksi" aria-hidden="true"><i :class="pintu === 'data' ? 'fa fa-chevron-up' : 'fa fa-arrow-right'"></i></span>
+                </button>
+                <a v-if="satuPeta.url" :href="satuPeta.url" class="sb-kartu sb-pintu">
+                    <span class="sb-pintu-ikon" aria-hidden="true"><i class="fa fa-map-o"></i></span>
+                    <span class="sb-pintu-teks">
+                        <span class="sb-pintu-judul">Satu Peta</span>
+                        <span v-if="!pintu" class="sb-pintu-ket">{{ satuPeta.keterangan }}</span>
+                    </span>
+                    <span class="sb-pintu-aksi" aria-hidden="true"><i class="fa fa-arrow-right"></i></span>
+                </a>
+                <div v-else class="sb-kartu sb-pintu sb-pintu-nanti" aria-disabled="true">
+                    <span class="sb-pintu-ikon" aria-hidden="true"><i class="fa fa-map-o"></i></span>
+                    <span class="sb-pintu-teks">
+                        <span class="sb-pintu-judul">Satu Peta <span class="sb-chip sb-netral">segera hadir</span></span>
+                        <span v-if="!pintu" class="sb-pintu-ket">{{ satuPeta.keterangan }}</span>
+                    </span>
+                </div>
+            </nav>
+
             <!-- 2.. BAGIAN -->
+            <template v-if="pintu === 'data'">
             <section v-for="b in bagian" :key="b.judul" class="sb-bagian">
                 <div class="sb-bagian-kepala">
                     <div>
@@ -192,6 +220,7 @@
                     </div>
                 </div>
             </section>
+            </template>
 
             <!-- KAKI -->
             <footer class="sb-kaki">
@@ -214,6 +243,9 @@
  *   bulanan (ApexCharts area) | daftar | ubin (opsi.sumber = slug widget kpi, opsi.peta id→slug tema)
  * Widget dengan opsi.bagian memulai bagian baru (judul + keterangan); widget sesudahnya tanpa opsi.bagian ikut bagian itu.
  * Admin/webmaster: tombol "Bangkitkan ulang semua data" (POST cmd=bangkitkan tema=semua; server memeriksa role).
+ * Dua pintu (#11169): di bawah hero hanya ada pilihan "Satu Data" dan "Satu Peta"; bagian grafik baru dirender setelah
+ * Satu Data dipilih (hash #satu-data, jadi tombol kembali browser menutupnya lagi). Tautan & keterangan pintu dari opsi
+ * widget hero: satu_data {keterangan}, satu_peta {url, keterangan}; url kosong → kartu "segera hadir".
  */
 module.exports = {
     name: 'pemanfaatan-beranda',
@@ -228,12 +260,25 @@ module.exports = {
         tema: { type: String, default: 'beranda' },
     },
     data() {
-        return { data: null, memuat: false, galat: '', belum: false, sedang: false, urut: 'rendah' };
+        return { data: null, memuat: false, galat: '', belum: false, sedang: false, urut: 'rendah', pintu: '' };
     },
     mounted() {
+        this.sinkronPintu();
+        window.addEventListener('hashchange', this.sinkronPintu);
         if (this.registryOk) { this.muat(); }
     },
+    beforeUnmount() {
+        window.removeEventListener('hashchange', this.sinkronPintu);
+    },
     computed: {
+        satuData() {
+            var o = (this.hero && this.hero.opsi.satu_data) || {};
+            return { keterangan: o.keterangan || 'Indikator pembangunan, kelengkapan data, dan daftar data perangkat daerah.' };
+        },
+        satuPeta() {
+            var o = (this.hero && this.hero.opsi.satu_peta) || {};
+            return { url: o.url || '', keterangan: o.keterangan || 'Peta tematik dan data spasial wilayah.' };
+        },
         widgetPeta() {
             var m = {};
             ((this.data && this.data.widget) || []).forEach(function (w) { m[w.slug] = w; });
@@ -261,6 +306,15 @@ module.exports = {
         },
     },
     methods: {
+        // ------------------------------------------------------------ pintu
+        sinkronPintu() {
+            this.pintu = window.location.hash === '#satu-data' ? 'data' : '';
+        },
+        pilihPintu(p) {
+            this.pintu = p;
+            if (p === 'data') { window.location.hash = 'satu-data'; }
+            else if (window.location.hash) { history.pushState('', document.title, window.location.pathname + window.location.search); }
+        },
         // ------------------------------------------------------------ data
         muat() {
             var vm = this;
@@ -489,6 +543,23 @@ module.exports = {
 .sdi-beranda .sb-hero-lbl { font-size: 12px; color: #cfcbe9; }
 .sdi-beranda .sb-hero-nilai { font-size: 34px; font-weight: 800; line-height: 1.05; }
 .sdi-beranda .sb-hero-nilai-kecil { font-size: 26px; }
+/* pintu Satu Data / Satu Peta */
+.sdi-beranda .sb-pintu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.sdi-beranda .sb-pintu { flex-direction: row; align-items: center; gap: 18px; padding: 26px; min-height: 132px; text-align: left; font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.sdi-beranda .sb-pintu:hover { border-color: var(--sb-ungu2); box-shadow: 0 4px 18px rgba(53,44,120,.10); }
+.sdi-beranda .sb-pintu:focus-visible { outline: 3px solid var(--sb-ungu2); outline-offset: 2px; }
+.sdi-beranda .sb-pintu-aktif { border-color: var(--sb-ungu2); background: var(--sb-ungu-muda); }
+.sdi-beranda .sb-pintu-nanti { cursor: default; opacity: .78; }
+.sdi-beranda .sb-pintu-nanti:hover { border-color: var(--bs-border-color, #e3e5ee); box-shadow: none; }
+.sdi-beranda .sb-pintu-ikon { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 16px; background: var(--sb-ungu-muda); color: var(--sb-ungu); display: inline-flex; align-items: center; justify-content: center; font-size: 26px; }
+.sdi-beranda .sb-pintu-aktif .sb-pintu-ikon { background: var(--sb-ungu); color: #fff; }
+.sdi-beranda .sb-pintu-teks { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sdi-beranda .sb-pintu-judul { font-size: 22px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sdi-beranda .sb-pintu-ket { font-size: 13.5px; color: var(--bs-secondary-color, #5b6070); line-height: 1.45; }
+.sdi-beranda .sb-pintu-aksi { flex: 0 0 auto; color: var(--sb-ungu2); font-size: 18px; }
+.sdi-beranda .sb-pintu-ringkas .sb-pintu { min-height: 0; padding: 14px 18px; }
+.sdi-beranda .sb-pintu-ringkas .sb-pintu-ikon { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
+.sdi-beranda .sb-pintu-ringkas .sb-pintu-judul { font-size: 17px; }
 /* bagian */
 .sdi-beranda .sb-bagian { display: flex; flex-direction: column; gap: 14px; }
 .sdi-beranda .sb-bagian-kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }

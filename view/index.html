@@ -1,6 +1,7 @@
 {# Landing portal SDI = dashboard beranda (#11158; rencana/sdi-pemanfaatan-kueri-chart.md §11, mockup §11.1b).
    Data = snapshot JSON tema registry `beranda` (GET /sdi/pemanfaatan/data/beranda), dibangkitkan admin
-   (tombol di kaki halaman, POST /sdi/pemanfaatan cmd=bangkitkan). Portal tanpa registry → komponen tidak merender. #}
+   (tombol di kaki halaman, POST /sdi/pemanfaatan cmd=bangkitkan). Portal tanpa registry → komponen tidak merender.
+   Di bawah hero hanya dua pintu "Satu Data" / "Satu Peta"; grafik dirender setelah Satu Data dipilih (#11169). #}
 <pemanfaatan-beranda
     :tema-list="temaList"
     :registry-ok="registryOk"

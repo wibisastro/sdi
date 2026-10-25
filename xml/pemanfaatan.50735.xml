@@ -25,7 +25,7 @@
   <tema slug="beranda" judul="Beranda" ikon="fa fa-home" menu="0" ringkas="Dashboard halaman depan portal">
     <keterangan>Dashboard halaman depan (landing /sdi). Hanya daftar data bersifat Terbuka. Snapshot dibangkitkan admin; rancangan rencana §11.</keterangan>
     <widget slug="ringkas" judul="Ringkasan portal" chart="hero" lebar="12">
-      <opsi>{"eyebrow": "Satu Data Indonesia · Kabupaten Sumenep", "judul": "Data pembangunan Sumenep, terbuka untuk semua", "deskripsi": "Indikator kinerja daerah dan ribuan daftar data dari perangkat daerah, dihimpun walidata dan bisa diunduh bebas.", "tombol": [{"label": "Jelajahi dataset", "url": "/sdi/terbuka", "utama": true}, {"label": "Katalog DCAT (data.json)", "url": "/sdi/dcat"}]}</opsi>
+      <opsi>{"eyebrow": "Satu Data Indonesia · Kabupaten Sumenep", "judul": "Data pembangunan Sumenep, terbuka untuk semua", "deskripsi": "Indikator kinerja daerah dan ribuan daftar data dari perangkat daerah, dihimpun walidata dan bisa diunduh bebas.", "tombol": [{"label": "Jelajahi dataset", "url": "/sdi/terbuka", "utama": true}, {"label": "Katalog DCAT (data.json)", "url": "/sdi/dcat"}], "satu_data": {"keterangan": "Indikator pembangunan, kelengkapan data, dan ribuan daftar data dari perangkat daerah."}, "satu_peta": {"url": "", "keterangan": "Peta tematik dan data spasial wilayah Sumenep."}}</opsi>
       <sql><![CDATA[
 SELECT (SELECT MAX(tahun) FROM v_tahun WHERE aktif = 1) AS tahun_aktif,
        COUNT(*) AS daftar,

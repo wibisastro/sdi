@@ -4,6 +4,7 @@ Kronologis versi MVC ini, terbaru di atas. Konteks: `/sdi/pemanfaatan/artefak`.
 
 ## v1.3.0 — 2026-10-25
 - **Tema baru `gender`** (#11168, permintaan SDI Sumenep #11167): 9 widget data terpilah laki-laki/perempuan — KPI (penduduk L/P, rasio jenis kelamin, TPAK perempuan, MUKP), piramida penduduk 16 kelompok umur, komposisi sekolah (siswa/guru/tendik SD–SMP), penduduk & rasio jenis kelamin per kecamatan, ASN menurut pendidikan & jabatan, DPRD per fraksi, kasus kekerasan terhadap perempuan. Pasangan L/P ditetapkan per id di registry (bukan pencocokan nama). Menu Pemanfaatan → Gender.
+- **Landing dua pintu** (#11169): `vue/pemanfaatan-beranda.vue` menampilkan hero + dua kartu *Satu Data* / *Satu Peta*; bagian grafik baru dirender setelah Satu Data dipilih (hash `#satu-data`, tombol kembali browser menutupnya). Opsi widget hero `satu_data {keterangan}`, `satu_peta {url, keterangan}` — url kosong → kartu "segera hadir" (Satu Peta dikerjakan agen lain).
 - `vue/pemanfaatan-tema.vue`: tipe chart `piramida`; opsi `urut_x: "baris"`, `horizontal`, `warna` per nama seri, `tampil_tahun` (badge tahun di kepala kartu), `kiri`; sumber > 3 daftar data diringkas dalam `<details>`.
 
 ## v1.2.0 — 2026-10-25
