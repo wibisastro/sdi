@@ -147,7 +147,7 @@ class dcat extends \Gov2lib\crudHandler
     private function sqlDaftar(): string
     {
         return "SELECT t1.id, t1.kodeindikator, t1.nama, t1.deskripsi, t1.kata_kunci, t1.lisensi, t1.kontak_nama, t1.kontak_email,
-                       t1.tanggal_terbit, t1.periode, t1.jadwal_rilis, t1.referensi_id, t1.jenis, t1.type, t1.urusan_id, t1.opd_id,
+                       t1.tanggal_terbit, t1.periode, t1.jadwal_rilis, t1.referensi_id, t1.jenis, t1.type, t1.urusan_id, t1.opd_id, t1.tingkat_produsen,
                        t1.created_at, t1.modify_at,
                        opd.nama AS opd, urusan.nama AS urusan, satuan.nama AS satuan, kd.sifat
                 FROM {$this->tbl->daftar_data} t1
@@ -330,6 +330,8 @@ class dcat extends \Gov2lib\crudHandler
             'sdi:jenis'         => $r['jenis'] ?: null,
             'sdi:jadwalRilis'   => $r['jadwal_rilis'] ?: null,
             'sdi:referensi'     => $referensi ?: null,
+            // #11183: 'kecamatan' = nilai tiap kecamatan diproduksi instansi kecamatan; publisher = pengampu nomenklatur
+            'sdi:tingkatProdusen' => ($r['tingkat_produsen'] ?? null) ?: null,
         ];
         return array_filter($ds, fn ($v) => $v !== null && $v !== '' && $v !== []);
     }
