@@ -46,6 +46,7 @@
                     <div class="card h-100">
                         <div class="card-header d-flex align-items-center">
                             <h6 class="card-title mb-0 me-auto">{{ w.judul }}</h6>
+                            <span v-if="o(w).tampil_tahun && tahunWidget(w)" class="badge bg-light text-dark border me-1" title="Tahun data yang ditampilkan">{{ tahunWidget(w) }}</span>
                             <span v-if="w.terpotong" class="badge bg-warning text-dark" title="Baris melebihi batas widget">terpotong</span>
                         </div>
                         <div class="card-body">
@@ -83,12 +84,22 @@
                         </div>
                         <div class="card-footer small text-muted">
                             <div v-if="w.catatan" class="mb-1"><i class="fa fa-info-circle me-1"></i>{{ w.catatan }}</div>
-                            <div v-for="s in (w.sumber || [])" :key="s.id">
-                                Sumber:
-                                <a v-if="s.sifat === 'Terbuka'" :href="'/sdi/dcat/index/' + s.id" target="_blank" rel="noopener">{{ s.nama }}</a>
-                                <span v-else>{{ s.nama }}</span>
-                                — {{ s.opd }} · id {{ s.id }}<span v-if="s.satuan"> · {{ s.satuan }}</span> · {{ s.sifat }}<span v-if="tahunTerakhir(w, s.id)"> · s.d. {{ tahunTerakhir(w, s.id) }}</span>
-                            </div>
+                            <template v-if="(w.sumber || []).length <= 3">
+                                <div v-for="s in (w.sumber || [])" :key="s.id">
+                                    Sumber:
+                                    <a v-if="s.sifat === 'Terbuka'" :href="'/sdi/dcat/index/' + s.id" target="_blank" rel="noopener">{{ s.nama }}</a>
+                                    <span v-else>{{ s.nama }}</span>
+                                    — {{ s.opd }} · id {{ s.id }}<span v-if="s.satuan"> · {{ s.satuan }}</span> · {{ s.sifat }}<span v-if="tahunTerakhir(w, s.id)"> · s.d. {{ tahunTerakhir(w, s.id) }}</span>
+                                </div>
+                            </template>
+                            <details v-else>
+                                <summary>Sumber: {{ w.sumber.length }} daftar data — {{ opdSumber(w) }}</summary>
+                                <div v-for="s in w.sumber" :key="s.id">
+                                    <a v-if="s.sifat === 'Terbuka'" :href="'/sdi/dcat/index/' + s.id" target="_blank" rel="noopener">{{ s.nama }}</a>
+                                    <span v-else>{{ s.nama }}</span>
+                                    · id {{ s.id }}<span v-if="s.satuan"> · {{ s.satuan }}</span>
+                                </div>
+                            </details>
                             <div v-if="!w.galat && !(w.sumber && w.sumber.length)">Sumber: skema virtual v_* SDI {{ data.kabupaten }}</div>
                         </div>
                     </div>
@@ -102,7 +113,9 @@
  * pemanfaatan-tema — halaman tema Pemanfaatan (#11158). Data = snapshot JSON statis (GET {getUrl}/data/{tema});
  * admin/webmaster melihat tombol "Bangkitkan ulang" (POST cmd=bangkitkan). Mengambil GET {getUrl}/data/{tema} (semua widget tema:
  * kolom/baris hasil kueri tetap atas v_* + metadata sumber), lalu merender tiap widget sesuai `chart` registry:
- *   kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
+ *   kpi | line | area | column | stacked | stacked100 | piramida | mixed | heatmap | radar | radialbar | donut | tabel
+ * Opsi tambahan (#11168): urut_x='baris' (kategori ikut urutan SQL) · horizontal · warna {nama seri: warna} · tampil_tahun
+ * · kiri (seri piramida yang digambar ke kiri). Sumber > 3 daftar data diringkas dalam <details>.
  * Baris format panjang (id, nama, satuan, opd, tahun, nilai) dipivot menjadi seri Apex; tahun tanpa nilai = null
  * (celah di grafik, bukan 0 — sengaja, supaya data yang belum lengkap terlihat). SQL widget tidak ditampilkan ke publik
  * (keputusan Wibi 2026-10-25); cara hitung ada di registry xml/pemanfaatan.*.xml dan balasan JSON data/{tema}.
@@ -221,8 +234,11 @@ module.exports = {
                 if (!seri[kunci]) { seri[kunci] = { name: String(s), id: r[kid], peta: {} }; urut.push(kunci); }
                 seri[kunci].peta[String(x)] = r[ky];
             });
-            var semuaAngka = cats.every(function (c) { return !isNaN(Number(c)); });
-            cats.sort(function (a, b) { return semuaAngka ? Number(a) - Number(b) : String(a).localeCompare(String(b)); });
+            // opsi.urut_x = 'baris' → kategori mengikuti urutan baris SQL (kelompok umur, jenjang, fraksi), bukan abjad
+            if (this.o(w).urut_x !== 'baris') {
+                var semuaAngka = cats.every(function (c) { return !isNaN(Number(c)); });
+                cats.sort(function (a, b) { return semuaAngka ? Number(a) - Number(b) : String(a).localeCompare(String(b)); });
+            }
             var vm = this;
             var series = urut.map(function (k) {
                 var s = seri[k];
@@ -273,7 +289,7 @@ module.exports = {
         // ---------------------------------------------------------------- chart
         apexTipe(w) {
             var c = (w.chart || 'line').toLowerCase();
-            return ({ line: 'line', area: 'area', column: 'bar', stacked: 'bar', stacked100: 'bar', mixed: 'line', heatmap: 'heatmap',
+            return ({ line: 'line', area: 'area', column: 'bar', stacked: 'bar', stacked100: 'bar', piramida: 'bar', mixed: 'line', heatmap: 'heatmap',
                 radar: 'radar', radialbar: 'radialBar', gauge: 'radialBar', donut: 'donut', pie: 'pie', sparkline: 'line' })[c] || 'line';
         },
         terakhir(w) {
@@ -318,6 +334,13 @@ module.exports = {
                 var tipe = op.tipe || {};
                 return p.series.map(function (s) { return { name: s.name, type: tipe[String(s.id)] || 'column', data: s.data }; });
             }
+            if (c === 'piramida') {
+                // seri pertama (opsi.kiri, default seri pertama = laki-laki) digambar ke kiri: nilai dinegatifkan, label tetap mutlak
+                var kiri = op.kiri || (p.series[0] && p.series[0].name);
+                return p.series.map(function (s) {
+                    return { name: s.name, data: s.name === kiri ? s.data.map(function (v) { return v === null ? null : -v; }) : s.data };
+                });
+            }
             return p.series.map(function (s) { return { name: s.name, data: s.data }; });
         },
         opsi(w) {
@@ -355,8 +378,14 @@ module.exports = {
                     markers: { size: 3 }, fill: { opacity: 0.15 }, stroke: { width: 2 }, tooltip: { y: { formatter: fmtSatuan } } };
             }
             var p = this.pivot(w);
+            var horizontal = c === 'piramida' || (!!op.horizontal && (c === 'column' || c === 'stacked' || c === 'stacked100'));
             o.xaxis = { categories: p.categories, title: { text: op.judul_x || '' } };
             o.yaxis = { title: { text: op.judul_y || satuan }, labels: { formatter: fmt }, min: op.min0 ? 0 : (op.ymin !== undefined ? Number(op.ymin) : undefined), max: op.ymax !== undefined ? Number(op.ymax) : undefined, forceNiceScale: true };
+            if (op.warna) {
+                // warna tetap per nama seri (mis. Laki-laki/Perempuan sama di semua widget)
+                var bawaan = ['#5b4fb9', '#2e8b57', '#d9822b', '#b5495b', '#1f7a8c'];
+                o.colors = p.series.map(function (s, i) { return op.warna[s.name] || bawaan[i % bawaan.length]; });
+            }
             if (c === 'line' || c === 'sparkline') { o.markers = { size: 4 }; }
             if (c === 'area') { o.markers = { size: 3 }; o.fill = { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0.05 } }; }
             if (c === 'column' || c === 'stacked' || c === 'stacked100') {
@@ -364,6 +393,28 @@ module.exports = {
                 o.stroke = { width: 0 };
                 if (c !== 'column') o.chart = { stacked: true, stackType: c === 'stacked100' ? '100%' : 'normal' };
                 if (c === 'stacked100') { o.tooltip = { y: { formatter: fmtSatuan } }; o.yaxis.labels = { formatter: function (v) { return Math.round(v) + '%'; } }; o.yaxis.title = { text: '% dari total' }; }
+            }
+            if (c === 'piramida') {
+                var mutlak = function (v) { return v === null || v === undefined ? '' : vm.angka(Math.abs(v)); };
+                o.chart = { stacked: true };
+                o.plotOptions = { bar: { barHeight: '85%', borderRadius: 2 } };
+                o.stroke = { width: 1, colors: ['transparent'] };
+                o.dataLabels = { enabled: false };
+                o.tooltip = { shared: false, y: { formatter: function (v) { return v === null || v === undefined ? '—' : mutlak(v) + (satuan ? ' ' + satuan : ''); } } };
+                o.yaxis = { title: { text: op.judul_y || '' } };
+                o.xaxis.labels = { formatter: mutlak };
+            }
+            if (horizontal) {
+                // Apex bar horizontal: kategori pindah ke sumbu y, nilai ke sumbu x → formatter angka ikut pindah
+                o.plotOptions = o.plotOptions || {};
+                o.plotOptions.bar = Object.assign({}, o.plotOptions.bar, { horizontal: true, barHeight: (o.plotOptions.bar && o.plotOptions.bar.barHeight) || '70%' });
+                if (c !== 'piramida') {
+                    var ylab = o.yaxis.labels && o.yaxis.labels.formatter;
+                    o.xaxis.labels = { formatter: ylab || fmt };
+                    o.xaxis.title = { text: c === 'stacked100' ? '% dari total' : (op.judul_x || op.judul_y || satuan) };
+                    o.yaxis = { labels: { maxWidth: 200 } };
+                }
+                o.yaxis.labels = Object.assign({ maxWidth: 200 }, o.yaxis.labels || {});
             }
             if (c === 'heatmap') {
                 var biner = !!op.biner;
@@ -397,12 +448,27 @@ module.exports = {
                 anot.push({ y: Number(pt.dari), y2: Number(pt.sampai), borderColor: 'transparent', fillColor: ['#5b4fb9', '#2e8b57', '#d9822b', '#b5495b', '#1f7a8c'][i % 5], opacity: 0.07,
                     label: { text: pt.label, position: 'left', textAnchor: 'start', borderColor: 'transparent', style: { background: 'transparent', color: '#6c757d', fontSize: '11px' } } });
             });
+            var garisX = [];
             if (op.garis_dasar !== undefined) {
-                anot.push({ y: Number(op.garis_dasar), borderColor: '#6c757d', strokeDashArray: 4,
-                    label: { text: op.garis_dasar_label || String(op.garis_dasar), position: 'right', borderColor: 'transparent', style: { background: 'transparent', color: '#6c757d' } } });
+                var garis = { borderColor: '#6c757d', strokeDashArray: 4,
+                    label: { text: op.garis_dasar_label || String(op.garis_dasar), borderColor: 'transparent', style: { background: 'transparent', color: '#6c757d' } } };
+                // bar horizontal: garis nilai berdiri tegak (anotasi sumbu x)
+                if (horizontal) { garisX.push(Object.assign({ x: Number(op.garis_dasar) }, garis, { label: Object.assign({}, garis.label, { orientation: 'horizontal', position: 'top' }) })); }
+                else { anot.push(Object.assign({ y: Number(op.garis_dasar) }, garis, { label: Object.assign({}, garis.label, { position: 'right' }) })); }
             }
-            if (anot.length) o.annotations = { yaxis: anot };
+            if (anot.length || garisX.length) o.annotations = { yaxis: anot, xaxis: garisX };
             return o;
+        },
+        // tahun data widget (kolom `tahun`): satu tahun → "2025", beberapa → "2024–2025"
+        tahunWidget(w) {
+            var t = this.objek(w).map(function (r) { return Number(r.tahun); }).filter(function (x) { return x > 0; });
+            if (!t.length) return '';
+            var a = Math.min.apply(null, t), b = Math.max.apply(null, t);
+            return a === b ? String(b) : a + '–' + b;
+        },
+        opdSumber(w) {
+            var o = (w.sumber || []).map(function (s) { return s.opd; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+            return o.join(', ');
         },
         tahunTerakhir(w, id) {
             if (!w.baris || w.chart === 'tabel') return '';

@@ -48,5 +48,10 @@
 			<url>/sdi/pemanfaatan/index/iklh</url>
 			<icon>fa fa-leaf</icon>
 		</menu>
+		<menu>
+			<caption>Gender</caption>
+			<url>/sdi/pemanfaatan/index/gender</url>
+			<icon>fa fa-venus-mars</icon>
+		</menu>
 	</menu>
 </mainmenu>

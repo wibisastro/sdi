@@ -2,6 +2,10 @@
 
 Kronologis versi MVC ini, terbaru di atas. Konteks: `/sdi/pemanfaatan/artefak`.
 
+## v1.3.0 — 2026-10-25
+- **Tema baru `gender`** (#11168, permintaan SDI Sumenep #11167): 9 widget data terpilah laki-laki/perempuan — KPI (penduduk L/P, rasio jenis kelamin, TPAK perempuan, MUKP), piramida penduduk 16 kelompok umur, komposisi sekolah (siswa/guru/tendik SD–SMP), penduduk & rasio jenis kelamin per kecamatan, ASN menurut pendidikan & jabatan, DPRD per fraksi, kasus kekerasan terhadap perempuan. Pasangan L/P ditetapkan per id di registry (bukan pencocokan nama). Menu Pemanfaatan → Gender.
+- `vue/pemanfaatan-tema.vue`: tipe chart `piramida`; opsi `urut_x: "baris"`, `horizontal`, `warna` per nama seri, `tampil_tahun` (badge tahun di kepala kartu), `kiri`; sumber > 3 daftar data diringkas dalam `<details>`.
+
 ## v1.2.0 — 2026-10-25
 - **Statis**: `data/{tema}` hanya membaca snapshot JSON; cmd baru `bangkitkan` (POST, admin/webmaster) menghitung ulang satu/semua tema dengan kebijakan publik dipaksa, tulis atomik + flock + audit; cache berkas 10 menit dihapus; SQL tidak ikut ke snapshot. Keputusan Wibi 2026-10-25 (rencana §9).
 - Tema registry `beranda` (`menu="0"`, 11 widget) untuk dashboard landing; komponen baru `vue/pemanfaatan-beranda.vue`; `vue/pemanfaatan-tema.vue` mendapat tombol "Bangkitkan ulang" + pesan "belum dibangkitkan". Menu kembali ke `/sdi/pemanfaatan/index/{slug}`. Rencana §11.

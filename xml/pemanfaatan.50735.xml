@@ -5,7 +5,7 @@
   karena id daftar_data berbeda per kabupaten.
 
   Satu <tema> = satu halaman /sdi/pemanfaatan/index/{slug}; satu <widget> = satu kartu. Atribut widget:
-    chart     kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
+    chart     kpi | line | area | column | stacked | stacked100 | piramida | mixed | heatmap | radar | radialbar | donut | tabel
               beranda: hero | data (tak dirender) | kolom_tahun | barh | status | treemap | bulanan | daftar | ubin (tanpa sql, opsi.sumber)
   <tema menu="0"> = tidak tampil di pil/daftar tema (beranda dirender di landing /sdi oleh vue/pemanfaatan-beranda.vue).
   Data halaman = SNAPSHOT JSON yang dibangkitkan admin (POST cmd=bangkitkan), selalu dengan kebijakan publik.
@@ -14,12 +14,13 @@
   <opsi> = JSON: x (tahun) · seri (nama) · y (nilai) · kunci (id) · turun_baik [id] · sparkline <slug widget sumber>
     · tipe {id: line|column} · sumbu_kanan [id] · min0 · ymin/ymax · pita [{dari,sampai,label}] · garis_dasar
     · biner · n_seri · saring_min · maks · kategori [{sampai,label}] · sisa · total
+    · urut_x "baris" (kategori ikut urutan SQL) · horizontal · warna {seri: #hex} · tampil_tahun · kiri (seri piramida di kiri)
   <sql> = SELECT atas skema virtual v_* saja (v_daftar, v_nilai, v_tahun, …) — ditegakkan model/kueri.php::periksa()
     (satu SELECT, tanpa WITH/;/komentar, tabel nyata ditolak) dan dijalankan READ ONLY dengan kebijakan sesi penanya.
     Tahun tanpa nilai TIDAK diisi 0 — celah sengaja ditampilkan. Angka di dalam IN (...) = id daftar_data → metadata sumber.
-  Rancangan & alasan: rencana/sdi-pemanfaatan-kueri-chart.md (repo sdi). Tiket: #11158 (dev), #11159 (koreksi data).
+  Rancangan & alasan: rencana/sdi-pemanfaatan-kueri-chart.md (repo sdi). Tiket: #11158 (dev), #11159 (koreksi data), #11168 (tema gender).
 -->
-<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.1.0">
+<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.2.0">
 
   <tema slug="beranda" judul="Beranda" ikon="fa fa-home" menu="0" ringkas="Dashboard halaman depan portal">
     <keterangan>Dashboard halaman depan (landing /sdi). Hanya daftar data bersifat Terbuka. Snapshot dibangkitkan admin; rancangan rencana §11.</keterangan>
@@ -619,5 +620,288 @@ ORDER BY d.id, n.tahun
       <catatan>Ditahan: skala IKA (12–21,8), IKU udara (22→79,6), IKL (10) tidak konsisten dengan indeks 0–100 (#11159).</catatan>
     </widget>
   </tema>
+
+  <tema slug="gender" judul="Gender" ikon="fa fa-venus-mars" ringkas="Perbandingan laki-laki dan perempuan: penduduk, pendidikan, ASN, DPRD">
+    <keterangan>Data terpilah laki-laki dan perempuan. Di SDI keduanya dicatat sebagai dua daftar data terpisah; pasangan ditetapkan per id di registry ini (#11168). Pasangan yang belum lengkap tidak ditampilkan dan dilaporkan ke walidata (#11159).</keterangan>
+    <widget slug="kpi" judul="Ringkasan terakhir" chart="kpi" lebar="12">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5963, 5962, 6035, 6428, 5366)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5963, 5962, 6035, 6428, 5366)
+ORDER BY FIELD(d.id, 5963, 5962, 6035, 6428, 5366)
+      ]]></sql>
+    </widget>
+    <widget slug="piramida" judul="Piramida penduduk menurut kelompok umur (jiwa)" chart="piramida" lebar="7" tinggi="480">
+      <opsi>{"x": "kategori", "seri": "jk", "kunci": "jk", "urut_x": "baris", "tampil_tahun": true, "judul_x": "jiwa", "warna": {"Laki-laki": "#3b6fb6", "Perempuan": "#c2477f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kategori, q.jk, q.nilai, q.tahun, q.id
+FROM (
+  SELECT n.daftar_data_id AS id, n.tahun, n.nilai_angka AS nilai,
+         CASE WHEN n.daftar_data_id IN (5965, 6037, 6045, 6066, 6070, 6073, 6078, 6081, 6086, 6120, 6123, 6126, 6129, 6132, 6135, 6138) THEN 'Laki-laki' ELSE 'Perempuan' END AS jk,
+         CASE n.daftar_data_id
+         WHEN 5965 THEN '0-4' WHEN 5966 THEN '0-4'
+         WHEN 6037 THEN '5-9' WHEN 6043 THEN '5-9'
+         WHEN 6045 THEN '10-14' WHEN 6046 THEN '10-14'
+         WHEN 6066 THEN '15-19' WHEN 6067 THEN '15-19'
+         WHEN 6070 THEN '20-24' WHEN 6071 THEN '20-24'
+         WHEN 6073 THEN '25-29' WHEN 6075 THEN '25-29'
+         WHEN 6078 THEN '30-34' WHEN 6079 THEN '30-34'
+         WHEN 6081 THEN '35-39' WHEN 6083 THEN '35-39'
+         WHEN 6086 THEN '40-44' WHEN 6087 THEN '40-44'
+         WHEN 6120 THEN '45-49' WHEN 6121 THEN '45-49'
+         WHEN 6123 THEN '50-54' WHEN 6124 THEN '50-54'
+         WHEN 6126 THEN '55-59' WHEN 6127 THEN '55-59'
+         WHEN 6129 THEN '60-64' WHEN 6130 THEN '60-64'
+         WHEN 6132 THEN '65-69' WHEN 6133 THEN '65-69'
+         WHEN 6135 THEN '70-74' WHEN 6136 THEN '70-74'
+         WHEN 6138 THEN '75+' WHEN 6139 THEN '75+'
+         END AS kategori,
+         CASE n.daftar_data_id
+         WHEN 5965 THEN 1 WHEN 5966 THEN 1
+         WHEN 6037 THEN 2 WHEN 6043 THEN 2
+         WHEN 6045 THEN 3 WHEN 6046 THEN 3
+         WHEN 6066 THEN 4 WHEN 6067 THEN 4
+         WHEN 6070 THEN 5 WHEN 6071 THEN 5
+         WHEN 6073 THEN 6 WHEN 6075 THEN 6
+         WHEN 6078 THEN 7 WHEN 6079 THEN 7
+         WHEN 6081 THEN 8 WHEN 6083 THEN 8
+         WHEN 6086 THEN 9 WHEN 6087 THEN 9
+         WHEN 6120 THEN 10 WHEN 6121 THEN 10
+         WHEN 6123 THEN 11 WHEN 6124 THEN 11
+         WHEN 6126 THEN 12 WHEN 6127 THEN 12
+         WHEN 6129 THEN 13 WHEN 6130 THEN 13
+         WHEN 6132 THEN 14 WHEN 6133 THEN 14
+         WHEN 6135 THEN 15 WHEN 6136 THEN 15
+         WHEN 6138 THEN 16 WHEN 6139 THEN 16
+         END AS urut
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5965, 5966, 6037, 6043, 6045, 6046, 6066, 6067, 6070, 6071, 6073, 6075, 6078, 6079, 6081, 6083, 6086, 6087, 6120, 6121, 6123, 6124, 6126, 6127, 6129, 6130, 6132, 6133, 6135, 6136, 6138, 6139)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q
+JOIN (
+  SELECT n.daftar_data_id AS id, MAX(n.tahun) AS tahun
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5965, 5966, 6037, 6043, 6045, 6046, 6066, 6067, 6070, 6071, 6073, 6075, 6078, 6079, 6081, 6083, 6086, 6087, 6120, 6121, 6123, 6124, 6126, 6127, 6129, 6130, 6132, 6133, 6135, 6136, 6138, 6139)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+  GROUP BY n.daftar_data_id
+) a ON a.id = q.id AND a.tahun = q.tahun
+ORDER BY q.urut DESC, q.jk
+      ]]></sql>
+      <catatan>Batang kiri = laki-laki, kanan = perempuan. Data kependudukan Disdukcapil, tahun terakhir yang tersedia.</catatan>
+    </widget>
+    <widget slug="pendidikan" judul="Komposisi laki-laki dan perempuan di sekolah" chart="stacked100" lebar="5" tinggi="480">
+      <opsi>{"x": "kategori", "seri": "jk", "kunci": "jk", "urut_x": "baris", "tampil_tahun": true, "horizontal": true, "warna": {"Laki-laki": "#3b6fb6", "Perempuan": "#c2477f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kategori, q.jk, q.nilai, q.tahun, q.id
+FROM (
+  SELECT n.daftar_data_id AS id, n.tahun, n.nilai_angka AS nilai,
+         CASE WHEN n.daftar_data_id IN (3680, 3773, 3719, 3809, 3731) THEN 'Laki-laki' ELSE 'Perempuan' END AS jk,
+         CASE n.daftar_data_id
+         WHEN 3680 THEN 'Siswa SD' WHEN 3683 THEN 'Siswa SD'
+         WHEN 3773 THEN 'Siswa SMP' WHEN 3776 THEN 'Siswa SMP'
+         WHEN 3719 THEN 'Kepala sekolah & guru SD' WHEN 3722 THEN 'Kepala sekolah & guru SD'
+         WHEN 3809 THEN 'Kepala sekolah & guru SMP' WHEN 3812 THEN 'Kepala sekolah & guru SMP'
+         WHEN 3731 THEN 'Tenaga kependidikan SD' WHEN 3734 THEN 'Tenaga kependidikan SD'
+         END AS kategori,
+         CASE n.daftar_data_id
+         WHEN 3680 THEN 1 WHEN 3683 THEN 1
+         WHEN 3773 THEN 2 WHEN 3776 THEN 2
+         WHEN 3719 THEN 3 WHEN 3722 THEN 3
+         WHEN 3809 THEN 4 WHEN 3812 THEN 4
+         WHEN 3731 THEN 5 WHEN 3734 THEN 5
+         END AS urut
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (3680, 3683, 3773, 3776, 3719, 3722, 3809, 3812, 3731, 3734)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q
+JOIN (
+  SELECT n.daftar_data_id AS id, MAX(n.tahun) AS tahun
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (3680, 3683, 3773, 3776, 3719, 3722, 3809, 3812, 3731, 3734)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+  GROUP BY n.daftar_data_id
+) a ON a.id = q.id AND a.tahun = q.tahun
+ORDER BY q.urut, q.jk
+      ]]></sql>
+      <catatan>Persentase per kategori, tahun terakhir data masing-masing. Tenaga kependidikan SMP belum ditampilkan (nilai 2024 tercatat 0).</catatan>
+    </widget>
+    <widget slug="penduduk_kec" judul="Penduduk laki-laki dan perempuan per kecamatan (jiwa)" chart="stacked" lebar="7" tinggi="660">
+      <opsi>{"x": "kecamatan", "seri": "jk", "kunci": "jk", "urut_x": "baris", "tampil_tahun": true, "horizontal": true, "warna": {"Laki-laki": "#3b6fb6", "Perempuan": "#c2477f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kecamatan, q.jk, q.nilai, q.tahun, q.id
+FROM (
+  SELECT n.daftar_data_id AS id, n.wilayah AS kecamatan, n.tahun, n.nilai_angka AS nilai,
+         CASE n.daftar_data_id WHEN 5963 THEN 'Laki-laki' ELSE 'Perempuan' END AS jk,
+         MAX(n.tahun) OVER () AS tahun_akhir
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5963, 5962) AND n.level = 'kecamatan' AND n.nilai_angka IS NOT NULL
+) q
+WHERE q.tahun = q.tahun_akhir
+ORDER BY q.kecamatan, q.jk
+      ]]></sql>
+    </widget>
+    <widget slug="rasio_kec" judul="Rasio jenis kelamin per kecamatan" chart="column" lebar="5" tinggi="660">
+      <opsi>{"x": "kecamatan", "seri": "nama", "kunci": "nama", "urut_x": "baris", "tampil_tahun": true, "horizontal": true, "garis_dasar": 100, "garis_dasar_label": "seimbang = 100", "warna": {"Rasio jenis kelamin": "#5b4fb9"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kecamatan, 'Rasio jenis kelamin' AS nama, q.nilai, q.tahun
+FROM (
+  SELECT n.wilayah AS kecamatan, n.tahun,
+         ROUND(SUM(CASE WHEN n.daftar_data_id = 5963 THEN n.nilai_angka END)
+               / NULLIF(SUM(CASE WHEN n.daftar_data_id = 5962 THEN n.nilai_angka END), 0) * 100, 1) AS nilai,
+         MAX(n.tahun) OVER () AS tahun_akhir
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5963, 5962) AND n.level = 'kecamatan' AND n.nilai_angka IS NOT NULL
+  GROUP BY n.wilayah, n.tahun
+) q
+WHERE q.tahun = q.tahun_akhir
+ORDER BY q.nilai DESC
+      ]]></sql>
+      <catatan>Laki-laki per 100 perempuan, dihitung dari jumlah penduduk laki-laki (id 5963) dan perempuan (id 5962) per kecamatan.</catatan>
+    </widget>
+    <widget slug="asn_pendidikan" judul="ASN menurut tingkat pendidikan (orang)" chart="column" lebar="6" tinggi="400">
+      <opsi>{"x": "kategori", "seri": "jk", "kunci": "jk", "urut_x": "baris", "tampil_tahun": true, "horizontal": true, "warna": {"Laki-laki": "#3b6fb6", "Perempuan": "#c2477f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kategori, q.jk, q.nilai, q.tahun, q.id
+FROM (
+  SELECT n.daftar_data_id AS id, n.tahun, n.nilai_angka AS nilai,
+         CASE WHEN n.daftar_data_id IN (6017, 6020, 6024, 6028, 6029, 6031, 6033, 6039, 6041) THEN 'Laki-laki' ELSE 'Perempuan' END AS jk,
+         CASE n.daftar_data_id
+         WHEN 6017 THEN 'SD' WHEN 6191 THEN 'SD'
+         WHEN 6020 THEN 'SMP' WHEN 6192 THEN 'SMP'
+         WHEN 6024 THEN 'SMA' WHEN 6193 THEN 'SMA'
+         WHEN 6028 THEN 'D-II' WHEN 6194 THEN 'D-II'
+         WHEN 6029 THEN 'D-III' WHEN 6195 THEN 'D-III'
+         WHEN 6031 THEN 'D-IV' WHEN 6196 THEN 'D-IV'
+         WHEN 6033 THEN 'S1' WHEN 6197 THEN 'S1'
+         WHEN 6039 THEN 'S2' WHEN 6198 THEN 'S2'
+         WHEN 6041 THEN 'S3' WHEN 6199 THEN 'S3'
+         END AS kategori,
+         CASE n.daftar_data_id
+         WHEN 6017 THEN 1 WHEN 6191 THEN 1
+         WHEN 6020 THEN 2 WHEN 6192 THEN 2
+         WHEN 6024 THEN 3 WHEN 6193 THEN 3
+         WHEN 6028 THEN 4 WHEN 6194 THEN 4
+         WHEN 6029 THEN 5 WHEN 6195 THEN 5
+         WHEN 6031 THEN 6 WHEN 6196 THEN 6
+         WHEN 6033 THEN 7 WHEN 6197 THEN 7
+         WHEN 6039 THEN 8 WHEN 6198 THEN 8
+         WHEN 6041 THEN 9 WHEN 6199 THEN 9
+         END AS urut
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (6017, 6191, 6020, 6192, 6024, 6193, 6028, 6194, 6029, 6195, 6031, 6196, 6033, 6197, 6039, 6198, 6041, 6199)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q
+JOIN (
+  SELECT n.daftar_data_id AS id, MAX(n.tahun) AS tahun
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (6017, 6191, 6020, 6192, 6024, 6193, 6028, 6194, 6029, 6195, 6031, 6196, 6033, 6197, 6039, 6198, 6041, 6199)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+  GROUP BY n.daftar_data_id
+) a ON a.id = q.id AND a.tahun = q.tahun
+ORDER BY q.urut, q.jk
+      ]]></sql>
+      <catatan>Pasangan D-I belum lengkap (hanya laki-laki) sehingga tidak ditampilkan.</catatan>
+    </widget>
+    <widget slug="asn_jabatan" judul="ASN menurut jabatan (orang)" chart="column" lebar="6" tinggi="400">
+      <opsi>{"x": "kategori", "seri": "jk", "kunci": "jk", "urut_x": "baris", "tampil_tahun": true, "horizontal": true, "warna": {"Laki-laki": "#3b6fb6", "Perempuan": "#c2477f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kategori, q.jk, q.nilai, q.tahun, q.id
+FROM (
+  SELECT n.daftar_data_id AS id, n.tahun, n.nilai_angka AS nilai,
+         CASE WHEN n.daftar_data_id IN (5945, 5952, 5954, 5956) THEN 'Laki-laki' ELSE 'Perempuan' END AS jk,
+         CASE n.daftar_data_id
+         WHEN 5945 THEN 'Administrator' WHEN 5982 THEN 'Administrator'
+         WHEN 5952 THEN 'Fungsional guru' WHEN 5986 THEN 'Fungsional guru'
+         WHEN 5954 THEN 'Fungsional medis' WHEN 5987 THEN 'Fungsional medis'
+         WHEN 5956 THEN 'Fungsional teknis' WHEN 5989 THEN 'Fungsional teknis'
+         END AS kategori,
+         CASE n.daftar_data_id
+         WHEN 5945 THEN 1 WHEN 5982 THEN 1
+         WHEN 5952 THEN 2 WHEN 5986 THEN 2
+         WHEN 5954 THEN 3 WHEN 5987 THEN 3
+         WHEN 5956 THEN 4 WHEN 5989 THEN 4
+         END AS urut
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5945, 5982, 5952, 5986, 5954, 5987, 5956, 5989)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q
+JOIN (
+  SELECT n.daftar_data_id AS id, MAX(n.tahun) AS tahun
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5945, 5982, 5952, 5986, 5954, 5987, 5956, 5989)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+  GROUP BY n.daftar_data_id
+) a ON a.id = q.id AND a.tahun = q.tahun
+ORDER BY q.urut, q.jk
+      ]]></sql>
+      <catatan>Hanya jabatan yang punya pasangan laki-laki dan perempuan. JPT Pratama, pelaksana, dan eselon V baru tercatat satu jenis kelamin.</catatan>
+    </widget>
+    <widget slug="dprd" judul="Anggota DPRD menurut fraksi (orang)" chart="stacked" lebar="6" tinggi="380">
+      <opsi>{"x": "kategori", "seri": "jk", "kunci": "jk", "urut_x": "baris", "tampil_tahun": true, "horizontal": true, "warna": {"Laki-laki": "#3b6fb6", "Perempuan": "#c2477f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.kategori, q.jk, q.nilai, q.tahun, q.id
+FROM (
+  SELECT n.daftar_data_id AS id, n.tahun, n.nilai_angka AS nilai,
+         CASE WHEN n.daftar_data_id IN (5902, 5903, 5904, 5905, 5906, 5907, 5908, 5909, 5911, 5910) THEN 'Laki-laki' ELSE 'Perempuan' END AS jk,
+         CASE n.daftar_data_id
+         WHEN 5902 THEN 'PKB' WHEN 5912 THEN 'PKB'
+         WHEN 5903 THEN 'PDI-P' WHEN 5913 THEN 'PDI-P'
+         WHEN 5904 THEN 'PPP' WHEN 5915 THEN 'PPP'
+         WHEN 5905 THEN 'Demokrat' WHEN 5914 THEN 'Demokrat'
+         WHEN 5906 THEN 'NasDem' WHEN 5917 THEN 'NasDem'
+         WHEN 5907 THEN 'PAN' WHEN 5916 THEN 'PAN'
+         WHEN 5908 THEN 'PKS' WHEN 5919 THEN 'PKS'
+         WHEN 5909 THEN 'Gerindra' WHEN 5918 THEN 'Gerindra'
+         WHEN 5911 THEN 'Hanura' WHEN 5920 THEN 'Hanura'
+         WHEN 5910 THEN 'PBB' WHEN 5921 THEN 'PBB'
+         END AS kategori,
+         CASE n.daftar_data_id
+         WHEN 5902 THEN 1 WHEN 5912 THEN 1
+         WHEN 5903 THEN 2 WHEN 5913 THEN 2
+         WHEN 5904 THEN 3 WHEN 5915 THEN 3
+         WHEN 5905 THEN 4 WHEN 5914 THEN 4
+         WHEN 5906 THEN 5 WHEN 5917 THEN 5
+         WHEN 5907 THEN 6 WHEN 5916 THEN 6
+         WHEN 5908 THEN 7 WHEN 5919 THEN 7
+         WHEN 5909 THEN 8 WHEN 5918 THEN 8
+         WHEN 5911 THEN 9 WHEN 5920 THEN 9
+         WHEN 5910 THEN 10 WHEN 5921 THEN 10
+         END AS urut
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5902, 5912, 5903, 5913, 5904, 5915, 5905, 5914, 5906, 5917, 5907, 5916, 5908, 5919, 5909, 5918, 5911, 5920, 5910, 5921)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q
+JOIN (
+  SELECT n.daftar_data_id AS id, MAX(n.tahun) AS tahun
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5902, 5912, 5903, 5913, 5904, 5915, 5905, 5914, 5906, 5917, 5907, 5916, 5908, 5919, 5909, 5918, 5911, 5920, 5910, 5921)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+  GROUP BY n.daftar_data_id
+) a ON a.id = q.id AND a.tahun = q.tahun
+ORDER BY q.urut, q.jk
+      ]]></sql>
+    </widget>
+    <widget slug="kekerasan" judul="Kasus kekerasan terhadap perempuan" chart="line" lebar="6" tinggi="380">
+      <opsi>{"min0": true}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (6586, 6588) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+    </widget>
+  </tema>
+
+
 
 </pemanfaatan>
