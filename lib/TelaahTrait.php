@@ -342,10 +342,13 @@ trait TelaahTrait
                     ? "level_label IN ('kecamatan','kelurahan')"
                     : "level_label = 'kelurahan' AND wilayah_parent_id = " . $wid;
                 $syarat = "daftar_data_id = %i AND periode_tahun = %i AND jenjang = %s AND {$bawah}";
+                // log 'cabut': isi keputusan yang dicabut, tetapi pelaku & waktu = yang mencabut (sesi ini, sekarang)
                 \DB::query(
                     "INSERT INTO {$this->tbl->telaah_log} (telaah_id, aksi, {$kolom})
-                     SELECT NULL, 'cabut', {$kolom} FROM {$this->tbl->telaah} WHERE {$syarat}",
-                    $id, $tahun, $jenjang
+                     SELECT NULL, 'cabut', daftar_data_id, periode_tahun, level_label, wilayah_id, wilayah_parent_id,
+                            jenjang, penelaah_id, review, catatan, %s, %s, NOW()
+                       FROM {$this->tbl->telaah} WHERE {$syarat}",
+                    $oleh, $nama, $id, $tahun, $jenjang
                 );
                 \DB::query("DELETE FROM {$this->tbl->telaah} WHERE {$syarat}", $id, $tahun, $jenjang);
             }
