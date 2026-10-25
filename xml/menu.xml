@@ -10,42 +10,42 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>IKU</caption>
-			<url>/sdi/pemanfaatan/index/iku</url>
+			<url>/sdi/index/tema/iku</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>
 			<caption>IPM</caption>
-			<url>/sdi/pemanfaatan/index/ipm</url>
+			<url>/sdi/index/tema/ipm</url>
 			<icon>fa fa-users</icon>
 		</menu>
 		<menu>
 			<caption>Pertumbuhan Ekonomi</caption>
-			<url>/sdi/pemanfaatan/index/pe</url>
+			<url>/sdi/index/tema/pe</url>
 			<icon>fa fa-line-chart</icon>
 		</menu>
 		<menu>
 			<caption>Kemiskinan</caption>
-			<url>/sdi/pemanfaatan/index/kemiskinan</url>
+			<url>/sdi/index/tema/kemiskinan</url>
 			<icon>fa fa-home</icon>
 		</menu>
 		<menu>
 			<caption>Pengangguran (TPT)</caption>
-			<url>/sdi/pemanfaatan/index/tpt</url>
+			<url>/sdi/index/tema/tpt</url>
 			<icon>fa fa-briefcase</icon>
 		</menu>
 		<menu>
 			<caption>Kesalihan Sosial</caption>
-			<url>/sdi/pemanfaatan/index/iks</url>
+			<url>/sdi/index/tema/iks</url>
 			<icon>fa fa-handshake-o</icon>
 		</menu>
 		<menu>
 			<caption>Layanan Infrastruktur</caption>
-			<url>/sdi/pemanfaatan/index/ikli</url>
+			<url>/sdi/index/tema/ikli</url>
 			<icon>fa fa-road</icon>
 		</menu>
 		<menu>
 			<caption>Lingkungan Hidup (IKLH)</caption>
-			<url>/sdi/pemanfaatan/index/iklh</url>
+			<url>/sdi/index/tema/iklh</url>
 			<icon>fa fa-leaf</icon>
 		</menu>
 		<menu>

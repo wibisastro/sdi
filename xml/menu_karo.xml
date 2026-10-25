@@ -182,7 +182,7 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>IKU (capaian kabupaten)</caption>
-			<url>/sdi/pemanfaatan</url>
+			<url>/sdi</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>

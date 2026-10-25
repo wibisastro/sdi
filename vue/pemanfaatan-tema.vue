@@ -2,13 +2,14 @@
     <div class="sdi-pemanfaatan">
         <ul class="nav nav-pills flex-wrap gap-1 mb-3" v-if="temaList && temaList.length">
             <li class="nav-item" v-for="t in temaList" :key="t.slug">
-                <a class="nav-link py-1 px-3" :class="{ active: t.slug === tema }" :href="getUrl + '/index/' + t.slug" :title="t.ringkas">
+                <a class="nav-link py-1 px-3" :class="{ active: t.slug === tema }" :href="(pageUrl || (getUrl + '/index')) + '/' + t.slug" :title="t.ringkas">
                     <i :class="t.ikon + ' me-1'"></i>{{ t.judul }}
                 </a>
             </li>
         </ul>
 
-        <div v-if="!registryOk" class="alert alert-warning">
+        <div v-if="!registryOk && diam" class="text-muted small"><!-- registry Pemanfaatan belum dikonfigurasi untuk portal ini --></div>
+        <div v-else-if="!registryOk" class="alert alert-warning">
             <i class="fa fa-exclamation-triangle me-1"></i>{{ registrySebab || 'Registry Pemanfaatan belum dikonfigurasi untuk portal ini.' }}
         </div>
         <div v-else-if="galat" class="alert alert-danger"><i class="fa fa-times-circle me-1"></i>{{ galat }}</div>
@@ -93,7 +94,7 @@
 </template>
 <script>
 /**
- * pemanfaatan-tema — halaman tema menu Pemanfaatan (#11158). Mengambil GET {getUrl}/data/{tema} (semua widget tema:
+ * pemanfaatan-tema — chart per tema Pemanfaatan (#11158); dipasang di landing /sdi (view/index.html) dan halaman alias /sdi/pemanfaatan. Mengambil GET {getUrl}/data/{tema} (semua widget tema:
  * kolom/baris hasil kueri tetap atas v_* + metadata sumber), lalu merender tiap widget sesuai `chart` registry:
  *   kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
  * Baris format panjang (id, nama, satuan, opd, tahun, nilai) dipivot menjadi seri Apex; tahun tanpa nilai = null
@@ -112,6 +113,10 @@ module.exports = {
         registrySebab: { type: String, default: '' },
         kabupaten: { type: String, default: '' },
         getUrl: { type: String, default: '/sdi/pemanfaatan' },
+        // pangkal tautan pil tema; kosong = getUrl + '/index' (halaman MVC pemanfaatan). Landing memakai '/sdi/index/tema'.
+        pageUrl: { type: String, default: '' },
+        // true = tanpa peringatan bila registry tidak ada (dipakai landing portal lain, mis. Kukar)
+        diam: { type: Boolean, default: false },
     },
     data() {
         return { data: null, memuat: false, galat: '' };

@@ -25,7 +25,21 @@ class index extends \Gov2lib\api {
         $this->prod = $_SERVER['SERVER_NAME'] == 'sdi.kukarkab.go.id';
     }
 
-    function index() {
+    function index($vars = []) {
+        $this->landing('');
+    }
+
+    /** GET /sdi/index/tema/{slug} — landing dengan tema Pemanfaatan terpilih (iku|ipm|pe|kemiskinan|tpt|iks|ikli|iklh). */
+    function tema($vars = []) {
+        $this->landing(strtolower(trim((string) ($vars['id'] ?? ''))));
+    }
+
+    /**
+     * Halaman depan = chart Pemanfaatan (#11158, rencana/sdi-pemanfaatan-kueri-chart.md §10): komponen
+     * vue/pemanfaatan-tema.vue membaca GET /sdi/pemanfaatan/data/{tema}; MVC `pemanfaatan` tetap penyedia data
+     * (registry per portal, snapshot). Portal tanpa registry → komponen diam (landing kosong seperti sebelumnya).
+     */
+    private function landing(string $slug) {
         global $self,$doc;
 
         $self->gov2nav->setDefaultNav('menu_all.xml');
@@ -35,9 +49,13 @@ class index extends \Gov2lib\api {
         $template = $this->getTemplate();
 
         $doc->body("pageTitle", $template['name']);
-        $doc->body("subTitle", 'Satu Data Indonesia');
-        
         $self->loadTable();
+
+        // model pemanfaatan → vueData tema/temaList/registryOk + vendor ApexCharts di luar #app
+        $self->take('sdi', 'pemanfaatan');
+        $tema = $self->pemanfaatan->loadTable($slug);
+        $doc->body("subTitle", $tema ? ('Satu Data Indonesia — ' . $tema['judul']) : 'Satu Data Indonesia');
+        $self->externalJS('pemanfaatanAssets.html');
         $self->content();
     }
 

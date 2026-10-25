@@ -1,9 +1,14 @@
-<iframe
-    v-if="is_iframe == 50735"
-    width="100%"
-    height="2000"
-    src="https://lookerstudio.google.com/embed/reporting/b1b16141-1b40-4d30-8394-28605001bc3b/page/A"
-    frameborder="0"
-    style="border:0"
-    allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox">
-</iframe>
+{# Landing portal SDI = chart Pemanfaatan per tema (#11158; rencana/sdi-pemanfaatan-kueri-chart.md §10).
+   Data dari MVC pemanfaatan (GET /sdi/pemanfaatan/data/{tema}, registry xml/pemanfaatan.<id domain>.xml);
+   pil tema menunjuk ke landing sendiri (/sdi/index/tema/{slug}). Portal tanpa registry → komponen diam
+   (landing kosong, seperti sebelum ada iframe). Iframe Looker Studio Sumenep yang dulu di sini dihapus. #}
+<pemanfaatan-tema
+    :tema="tema"
+    :tema-list="temaList"
+    :registry-ok="registryOk"
+    :registry-sebab="registrySebab"
+    :kabupaten="kabupaten"
+    :diam="true"
+    page-url="/sdi/index/tema"
+    get-url="/sdi/pemanfaatan">
+</pemanfaatan-tema>
