@@ -4,7 +4,7 @@ Tiket spesifikasi: #11000 — spec kanonik ada di tiket itu; berkas ini salinan 
 
 <!-- spec:rincian start -->
 Bentuk halaman: Data bertingkat — Data berinduk-beranak yang ditelusuri per tingkat.
-Data disimpan di tabel `kementerian`.
+Data disimpan di tabel `instansi`.
 
 Isian tiap baris:
 - Kode — teks; wajib

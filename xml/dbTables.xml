@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <list>
-    <table name="kementerian">kementerian</table>
-    <!-- view atas kementerian (perangkat/staging/patch_topbar_instansi_wilayah.sql) — dibaca panel Instansi framework -->
+    <!-- instansi = OPD (akar Bupati) + kecamatan (akar Kecamatan, wilayah_id terisi); dulu tabel kementerian (#11183, sql/instansi_kecamatan.sql).
+         Dibaca juga panel Instansi framework (gov2option). -->
     <table name="instansi">instansi</table>
     <table name="member">member</table>
     <!-- <table name="ref_unitkerja_service">ref_unitkerja_service</table> -->

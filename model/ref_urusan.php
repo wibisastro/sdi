@@ -24,7 +24,7 @@ class ref_urusan extends \Gov2lib\crudHandler
         }
         parent::__construct(trim($config->domain->attr['dsn']));
         $this->tbl->table=$this->tbl->ref_urusan;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
     }
 
     function loadTable (): void
@@ -95,7 +95,7 @@ class ref_urusan extends \Gov2lib\crudHandler
                 $where->add('parent.level_label=%s', 'urusan');
                 $q = "SELECT parent.*, kl.nama as opd
                     FROM {$this->tbl->table} parent
-                    LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                    LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                     WHERE %l LIMIT %l";
             break;
             default:
@@ -120,7 +120,7 @@ class ref_urusan extends \Gov2lib\crudHandler
         try {
             $_query ="SELECT parent.id, parent.kode, parent.nama, opd.portal as opd
                     FROM {$this->tbl->table} parent
-                    LEFT JOIN {$this->tbl->kementerian} opd ON opd.id = parent.opd_id
+                    LEFT JOIN {$this->tbl->instansi} opd ON opd.id = parent.opd_id
                     WHERE parent.level_label = 'urusan'";
             $_response = DB::query($_query);
         } catch (\MeekroDBException $e) {

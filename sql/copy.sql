@@ -58,8 +58,9 @@ CREATE TABLE telaah_pembina_data LIKE sdi_kukarkab.telaah_pembina_data;
 DROP VIEW IF EXISTS options;
 CREATE VIEW options AS SELECT * FROM sdi_kukarkab.options;
 
-DROP VIEW IF EXISTS kementerian;
-CREATE VIEW kementerian AS SELECT * FROM sdi_kukarkab.kementerian;
+-- sdi_kukarkab.kementerian di-rename ke instansi oleh sql/instansi_kecamatan_kukar.sql (#11183)
+DROP VIEW IF EXISTS instansi;
+CREATE VIEW instansi AS SELECT * FROM sdi_kukarkab.instansi;
 
 DROP VIEW IF EXISTS wilayah;
 CREATE VIEW wilayah AS SELECT * FROM sdi_kukarkab.wilayah;

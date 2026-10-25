@@ -224,7 +224,7 @@ trait HistoryMetadataTrait
         }
 
         $peta = [
-            'opd_id' => [$this->tbl->kementerian, 'nama', false],
+            'opd_id' => [$this->tbl->instansi, 'nama', false],
             'satuan_id' => [$this->tbl->ref_satuan, 'nama', false],
             'urusan_id' => [$this->tbl->ref_urusan, 'nama', false],
             'sifat_data_id' => [$this->tbl->sifat_data, 'sifat', false],

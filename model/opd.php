@@ -22,7 +22,7 @@ class opd extends \Gov2lib\crudHandler
             $this->dsn_id = $cookies['opd_id'];
         }
         parent::__construct(trim($config->domain->attr['dsn']));
-        $this->tbl->table=$this->tbl->kementerian;
+        $this->tbl->table=$this->tbl->instansi;
     }
 
     function loadTable (): void

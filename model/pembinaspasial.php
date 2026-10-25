@@ -25,7 +25,7 @@ class pembinaspasial extends \Gov2lib\crudHandler
         parent::__construct(trim($config->domain->attr['dsn']));
 
         $this->tbl->table=$this->tbl->daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->telaah=$this->tbl->telaah_daftar_data;
         $this->tbl->tagging_opdmember=$this->tbl->tagging_opdmember;
         $this->tbl->dataset=$this->tbl->dataset;
@@ -138,7 +138,7 @@ class pembinaspasial extends \Gov2lib\crudHandler
             $_query_dataset="SELECT t1.id, t1.opd_id, t1.nama, t1.jenis, satuan.nama as satuan, satuan.rekap, t2.nama as opd,
                             IF(status.nama, status.nama, 'pending') as status
                             FROM {$this->tbl->daftar_data} t1
-                            JOIN {$this->tbl->kementerian} t2 ON t2.id = t1.opd_id
+                            JOIN {$this->tbl->instansi} t2 ON t2.id = t1.opd_id
                             LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = t1.satuan_id
                             LEFT JOIN {$this->tbl->status_daftar_data} status
                                 ON status.daftar_data_id = t1.id
@@ -183,7 +183,7 @@ class pembinaspasial extends \Gov2lib\crudHandler
     
         $query = "SELECT telaah.transaction_id AS id, kl.nama AS opd, telaah.walidata AS label, telaah.review 
                   FROM {$this->tbl->telaah} telaah
-                  JOIN {$this->tbl->kementerian} kl ON kl.id = telaah.penelaah_id
+                  JOIN {$this->tbl->instansi} kl ON kl.id = telaah.penelaah_id
                   WHERE telaah.status = 'active'
                     AND telaah.transaction_id IN ({$ids})
                     AND telaah.opd_id IN ({$opdIds})
@@ -340,7 +340,7 @@ class pembinaspasial extends \Gov2lib\crudHandler
         global $doc, $self;
 
         try {
-            $_query ="SELECT * FROM {$this->tbl->kementerian} WHERE portal=%s";
+            $_query ="SELECT * FROM {$this->tbl->instansi} WHERE portal=%s";
             $_response = \DB::queryFirstRow($_query, $name);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
@@ -352,7 +352,7 @@ class pembinaspasial extends \Gov2lib\crudHandler
         global $doc, $self;
 
         try {
-            $_query ="SELECT * FROM {$this->tbl->kementerian} WHERE id=%i";
+            $_query ="SELECT * FROM {$this->tbl->instansi} WHERE id=%i";
             $_response = \DB::queryFirstRow($_query, $id);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
@@ -594,7 +594,7 @@ class pembinaspasial extends \Gov2lib\crudHandler
                         AND telaah.wilayah_id=%i
                         AND telaah.level_label=%s
                         AND telaah.periode_tahun='{$activeYear}'
-                    LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = telaah.penelaah_id 
+                    LEFT JOIN {$this->tbl->instansi} kl ON kl.id = telaah.penelaah_id 
                     WHERE t1.id=%i
                     ORDER BY telaah.created_at DESC
         ";

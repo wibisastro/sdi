@@ -294,7 +294,7 @@ class pantau extends kueri
     public function daftarOpd(): array
     {
         try {
-            $rows = \DB::query("SELECT id, nama FROM {$this->tbl->kementerian} WHERE level_label = 'eselon2' ORDER BY nama");
+            $rows = \DB::query("SELECT id, nama FROM {$this->tbl->instansi} WHERE level_label = 'eselon2' ORDER BY nama");
             return array_map(fn($r) => ['id' => (int) $r['id'], 'nama' => trim((string) $r['nama'])], $rows ?: []);
         } catch (\Throwable $e) {
             return [];
@@ -673,7 +673,7 @@ class pantau extends kueri
             $rows = \DB::query("SELECT d.id, d.nama, kl.nama AS opd, sat.nama AS satuan, sat.rekap
                 FROM {$t->daftar_data} d
                 JOIN {$t->sifat_data} sd ON sd.id = d.sifat_data_id
-                LEFT JOIN {$t->kementerian} kl ON kl.id = d.opd_id
+                LEFT JOIN {$t->instansi} kl ON kl.id = d.opd_id
                 LEFT JOIN {$t->ref_satuan} sat ON sat.id = d.satuan_id
                 JOIN (SELECT DISTINCT daftar_data_id FROM {$t->dataset}
                       WHERE level_label = 'kelurahan' AND periode_tahun = %i AND nilai IS NOT NULL AND nilai <> '') n ON n.daftar_data_id = d.id

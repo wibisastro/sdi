@@ -25,7 +25,7 @@ class datadelete extends \Gov2lib\crudHandler
         }
         parent::__construct(trim($config->domain->attr['dsn']));
         $this->tbl->table=$this->tbl->history_daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
@@ -71,7 +71,7 @@ class datadelete extends \Gov2lib\crudHandler
         $q = "SELECT parent.id, parent.daftar_data_id as data_id, parent.referensi_id, parent.nama,
                 kl.nama as opd, satuan.nama as satuan, parent.deleted_at, member.fullname as deleted_by
                 FROM {$this->tbl->table} parent
-                JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                 JOIN {$this->tbl->member} member ON member.account_id = parent.deleted_by
                 LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                 WHERE {$where} %l {$isLimit}";

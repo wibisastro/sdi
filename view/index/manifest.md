@@ -65,7 +65,7 @@ Konteks: Landing app (`GET /`, `GET /sdi`) sekaligus layanan sesi bersama semua 
 | getPageroles | GET | /sdi/index/getPageroles | — | string JSON / 0 | level role dari xml/pageroles.xml (guest 1, member 2, admin 3, webmaster 4) |
 | changePortal | GET | /sdi/index/changePortal/{id}?next={url}[&action=reload] | wajib: id, next; opsional: action | 302 (kembali ke halaman asal) / galat 500 | ganti instansi konteks sesi (id = 'opd_id;portal;nama') lalu alihkan ke halaman asal — tidak memeriksa role; RUSAK di PHP 8 tanpa action ($_SERVER[REQUEST_URI] tanpa kutip = galat fatal sebelum sesi instansi tersimpan), hanya action=reload yang jalan |
 | option_reset | GET | /sdi/index/option_reset?next={url}[&action=reload] | wajib: next; opsional: action | 302 (kembali ke halaman asal) / galat 500 | hapus instansi konteks dari sesi dan set lastvisited_unit=0 lalu alihkan ke halaman asal; untuk akun login tanpa action berakhir galat fatal PHP 8 sesudah sesi direset |
-| portal | GET | /sdi/index/portal | — | array baris | semua instansi non-akar (kementerian parent_id ≠ 0: id, parent_id, nama, kode, level_label, portal) untuk pemilih portal warisan; tanpa login |
+| portal | GET | /sdi/index/portal | — | array baris | semua instansi non-akar (instansi parent_id ≠ 0: id, parent_id, nama, kode, level_label, portal) untuk pemilih portal warisan; tanpa login |
 | konteks | GET | /sdi/index/konteks | — | {wilayah, wilayah_parent, wilayah_path, wilayah_kab, wilayah_sumber:'panel' / 'default', instansi:{id, nama, portal, tagging} / null, locked, role} | konteks topbar untuk sdi-konteks.vue/field-opd.vue: wilayah sesi (atau kabupaten portal) + jalur kab→kec→desa, instansi sesi, locked, role; juga menyinkronkan role ke cookie |
 | getListConfig | GET | /sdi/index/getListConfig | — | {tagging_opd: baris / null, userRole} | baris tagging_opdmember milik akun sesi + userRole |
 | downloadFileKml | GET | /sdi/index/downloadFileKml/{id} | wajib: id | application/zip (attachment) / kosong | zip semua berkas di folder dokumen daftar data id (jalur folder warisan produksi Kukar); folder tak ada → 200 kosong; balasan berkas |
@@ -169,7 +169,7 @@ Alur: **pilihan** bulk.
       "method": "GET",
       "uri": "/sdi/index/portal",
       "wajib": [],
-      "ringkas": "semua instansi non-akar (kementerian parent_id ≠ 0: id, parent_id, nama, kode, level_label, portal) untuk pemilih portal warisan; tanpa login",
+      "ringkas": "semua instansi non-akar (instansi parent_id ≠ 0: id, parent_id, nama, kode, level_label, portal) untuk pemilih portal warisan; tanpa login",
       "balasan": "array baris"
     },
     "konteks": {

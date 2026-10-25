@@ -30,7 +30,7 @@ class produsendata extends \Gov2lib\crudHandler
         $this->tbl->table=$this->tbl->dataset;
         $this->tbl->daftar_data=$this->tbl->daftar_data;
         $this->tbl->wilayah=$this->tbl->wilayah;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->tagging_opdmember=$this->tbl->tagging_opdmember;
@@ -234,7 +234,7 @@ class produsendata extends \Gov2lib\crudHandler
             $_query_dataset="SELECT t1.id, t1.referensi_id, t1.nama, t1.jenis, t2.nama as opd, satuan.nama as satuan, satuan.rekap,
                             dataset.nilai {$select}
                             FROM {$this->tbl->daftar_data} t1
-                            LEFT JOIN {$this->tbl->kementerian} t2 ON t2.id = t1.opd_id
+                            LEFT JOIN {$this->tbl->instansi} t2 ON t2.id = t1.opd_id
                             LEFT JOIN {$this->tbl->table} dataset
                                 ON dataset.daftar_data_id = t1.id
                                 AND dataset.periode_tahun = '{$activeYear}'
@@ -1009,7 +1009,7 @@ class produsendata extends \Gov2lib\crudHandler
             $_query ="SELECT parent.id, parent.referensi_id, parent.kodeindikator, parent.nama, parent.type, kl.portal, satuan.rekap, satuan.nama as satuan,
                         sd.definisi
                         FROM {$this->tbl->daftar_data} parent
-                        JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                         LEFT JOIN {$this->tbl->standar_data} sd ON sd.daftar_data_id = parent.id
                         WHERE parent.jenis != 'Spasial' {$where}";
@@ -1845,7 +1845,7 @@ class produsendata extends \Gov2lib\crudHandler
 
             $_query ="SELECT parent.id, parent.nama, parent.type, kl.portal, parent.formula
                         FROM {$this->tbl->daftar_data} parent
-                        JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         WHERE parent.jenis != 'Spasial' AND (parent.type = 'formula' OR parent.type = 'pertumbuhan') {$where}";
             $response = \DB::query($_query);
 

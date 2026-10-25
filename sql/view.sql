@@ -1,5 +1,6 @@
-DROP VIEW IF EXISTS kementerian;
-CREATE VIEW kementerian AS SELECT * FROM sdi_kukarkab.kementerian;
+-- sdi_kukarkab.kementerian di-rename ke instansi oleh sql/instansi_kecamatan_kukar.sql (#11183)
+DROP VIEW IF EXISTS instansi;
+CREATE VIEW instansi AS SELECT * FROM sdi_kukarkab.instansi;
 
 DROP VIEW IF EXISTS wilayah;
 CREATE VIEW wilayah AS SELECT * FROM sdi_kukarkab.wilayah;
@@ -93,7 +94,7 @@ create view view_dataset_status AS SELECT parent.id, parent.opd_id, status.wilay
                             kl.nama as opd, satuan.nama as satuan, sd.sifat,
                             dataset.nilai, status.periode_tahun
                             FROM daftar_data parent 
-                            JOIN kementerian kl ON kl.id = parent.opd_id
+                            JOIN instansi kl ON kl.id = parent.opd_id
                             LEFT JOIN ref_satuan satuan ON satuan.id = parent.satuan_id
                             LEFT JOIN sifat_data sd ON sd.id = parent.sifat_data_id
                             JOIN status_daftar_data status ON status.daftar_data_id = parent.id

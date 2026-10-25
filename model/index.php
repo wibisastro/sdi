@@ -419,7 +419,7 @@ class index extends \Gov2lib\crudHandler {
                     $self->ses->val['unit_parent_id'] = 0;
                 }
 
-                $self->ses->val['data_tagging_opd'] = $kementerian;
+                $self->ses->val['data_tagging_opd'] = $instansiTugas;
             }else{
                 foreach (['unit_id', 'unit_nama', 'unit_parent_id', 'opd_id', 'opd', 'portal_nama', 'is_tagging_opd', 'data_tagging_opd'] as $k) {
                     $self->ses->val[$k] = null;

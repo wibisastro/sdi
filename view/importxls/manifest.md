@@ -53,7 +53,7 @@ Dokumen MVC ini: `/sdi/importxls/artefak` (konteks) · `/sdi/importxls/artefak/m
 <!-- manifest:mvc:importxls start -->
 ### importxls — Import XLS
 
-Konteks: Utilitas impor XLSX tanpa menu: peramban membaca sheet (SheetJS) lalu mengirim baris ke cmd importData* yang menulis langsung ke `daftar_data`/`standar_data`/`ref_satuan`/`ref_referensi`/`kementerian` (importData) atau tabel tematik `puskesmas`/`desa`/`stunting`. tanpa `authenticate` — halaman dan cmd tidak memeriksa login; jangan dijadikan acuan izin; UI saat ini hanya memicu importData (sheet 'KESEPAKATAN GEOSPASIAL'). (narasi: `…/importxls/artefak`). Pola P4b; tabel `?`; auth `public` (tanpa authenticate()).
+Konteks: Utilitas impor XLSX tanpa menu: peramban membaca sheet (SheetJS) lalu mengirim baris ke cmd importData* yang menulis langsung ke `daftar_data`/`standar_data`/`ref_satuan`/`ref_referensi`/`instansi` (importData) atau tabel tematik `puskesmas`/`desa`/`stunting`. tanpa `authenticate` — halaman dan cmd tidak memeriksa login; jangan dijadikan acuan izin; UI saat ini hanya memicu importData (sheet 'KESEPAKATAN GEOSPASIAL'). (narasi: `…/importxls/artefak`). Pola P4b; tabel `?`; auth `public` (tanpa authenticate()).
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Konteks: Utilitas impor XLSX tanpa menu: peramban membaca sheet (SheetJS) lalu m
     "level": "public",
     "scope": "none"
   },
-  "konteks": "Utilitas impor XLSX tanpa menu: peramban membaca sheet (SheetJS) lalu mengirim baris ke cmd importData* yang menulis langsung ke `daftar_data`/`standar_data`/`ref_satuan`/`ref_referensi`/`kementerian` (importData) atau tabel tematik `puskesmas`/`desa`/`stunting`. tanpa `authenticate` — halaman dan cmd tidak memeriksa login; jangan dijadikan acuan izin; UI saat ini hanya memicu importData (sheet 'KESEPAKATAN GEOSPASIAL').",
+  "konteks": "Utilitas impor XLSX tanpa menu: peramban membaca sheet (SheetJS) lalu mengirim baris ke cmd importData* yang menulis langsung ke `daftar_data`/`standar_data`/`ref_satuan`/`ref_referensi`/`instansi` (importData) atau tabel tematik `puskesmas`/`desa`/`stunting`. tanpa `authenticate` — halaman dan cmd tidak memeriksa login; jangan dijadikan acuan izin; UI saat ini hanya memicu importData (sheet 'KESEPAKATAN GEOSPASIAL').",
   "menu": "",
   "cmd": {
     "importDataPuskesmas": {

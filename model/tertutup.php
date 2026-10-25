@@ -27,7 +27,7 @@ class tertutup extends \Gov2lib\crudHandler
         $this->tbl->table=$this->tbl->dataset;
         $this->tbl->daftar_data=$this->tbl->daftar_data;
         $this->tbl->wilayah=$this->tbl->wilayah;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->tagging_wilayahmember=$this->tbl->tagging_wilayahmember;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->options=$this->tbl->options;
@@ -157,7 +157,7 @@ class tertutup extends \Gov2lib\crudHandler
             $_query_dataset="SELECT t1.id, t1.kodeindikator, t1.referensi_id, t1.jenis, t1.urusan, t1.nama, t4.sifat,
                             satuan.nama as satuan, t1.cara_hitung
                             FROM {$this->tbl->daftar_data} t1
-                            JOIN {$this->tbl->kementerian} t2 ON t2.id = t1.opd_id
+                            JOIN {$this->tbl->instansi} t2 ON t2.id = t1.opd_id
                             JOIN {$this->tbl->sifat_data} t4 ON t4.id = t1.sifat_data_id
                             LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = t1.satuan_id
                             WHERE t4.sifat = 'Tertutup' {$where} AND %l {$isLimit}";
@@ -299,7 +299,7 @@ class tertutup extends \Gov2lib\crudHandler
                         parent.created_at as tanggal_buat
                         FROM {$this->tbl->daftar_data} parent
                         JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
-                        LEFT JOIN {$this->tbl->kementerian} opd ON opd.id = parent.opd_id
+                        LEFT JOIN {$this->tbl->instansi} opd ON opd.id = parent.opd_id
                         LEFT JOIN {$this->tbl->member} member ON member.account_id = parent.created_by
                         LEFT JOIN {$this->tbl->daftar_data} pertumbuhan ON pertumbuhan.id = parent.pertumbuhan_id
                         LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id

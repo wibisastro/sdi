@@ -36,7 +36,7 @@ class ewalidata extends \Gov2lib\crudHandler
 
         $this->tbl->table=$this->tbl->daftar_data;
         $this->tbl->dataset=$this->tbl->dataset;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
         $this->tbl->status_daftar_data=$this->tbl->status_daftar_data;
         $this->tbl->history_ewalidata=$this->tbl->history_ewalidata;
@@ -121,7 +121,7 @@ class ewalidata extends \Gov2lib\crudHandler
                         WHERE daftar_data_id=parent.id AND periode_tahun={$activeYear} 
                         ORDER BY pushed_at DESC LIMIT 1) as pushed_by
                     FROM {$this->tbl->table} parent
-                    JOIN {$this->tbl->kementerian} opd ON opd.id = parent.opd_id
+                    JOIN {$this->tbl->instansi} opd ON opd.id = parent.opd_id
                     LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                     LEFT JOIN {$this->tbl->dataset} dataset ON 
                         dataset.daftar_data_id = parent.id AND 

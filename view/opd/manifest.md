@@ -53,19 +53,19 @@ Dokumen MVC ini: `/sdi/opd/artefak` (konteks) · `/sdi/opd/artefak/manifes` (kon
 <!-- manifest:mvc:opd start -->
 ### opd — Organisasi Perangkat Daerah
 
-Konteks: Master instansi/OPD dua tingkat (tabel `kementerian`, eselon1 → eselon2) yang menjadi poros penugasan OPD, filter instansi semua halaman SDI, dan dropdown `field-opd.vue` (`getOpd`). Penting: `authenticate('webmaster')` hanya di `index()` (J09) — cmd JSON tidak memeriksa login; jangan dijadikan acuan izin. `add/update` selalu memaksa `parent_id=35`, level eselon2. (narasi: `…/opd/artefak`). Pola P2 + M1 + M6; tabel `kementerian`; auth `webmaster` (hanya halaman index() — cmd JSON anonim (J09)).
+Konteks: Master instansi/OPD dua tingkat (tabel `instansi`, eselon1 → eselon2) yang menjadi poros penugasan OPD, filter instansi semua halaman SDI, dan dropdown `field-opd.vue` (`getOpd`). Penting: `authenticate('webmaster')` hanya di `index()` (J09) — cmd JSON tidak memeriksa login; jangan dijadikan acuan izin. `add/update` selalu memaksa `parent_id=35`, level eselon2. (narasi: `…/opd/artefak`). Pola P2 + M1 + M6; tabel `instansi`; auth `webmaster` (hanya halaman index() — cmd JSON anonim (J09)).
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | count | GET | /sdi/opd/count/{id} | wajib: id | {totalRecord} | jumlah instansi anak dari induk id (0 = seluruh baris tabel); id ≠ 0 ikut ditulis ke sesi opd_id; tanpa cek login |
 | breadcrumb | GET | /sdi/opd/breadcrumb/{id} | opsional: id | array [{caption, id, level, code, level_label}] | jejak dari akar 'Opd' sampai id (tanpa id: induk terakhir di sesi opd_id); tanpa cek login |
 | fields | GET | /sdi/opd/fields | — | array field | definisi form json/opd.json (kode, portal, nama, tahun, level tersembunyi); field pertama cmd |
-| edit | GET | /sdi/opd/edit/{id} | wajib: id | objek baris kementerian / {data:'empty', level:'1'} | satu baris instansi — tampilkan ke pengguna sebelum update/del; efek samping menulis sesi opd_id=id; tanpa cek login; **konfirmasi** sebelum ubah/hapus |
+| edit | GET | /sdi/opd/edit/{id} | wajib: id | objek baris instansi / {data:'empty', level:'1'} | satu baris instansi — tampilkan ke pengguna sebelum update/del; efek samping menulis sesi opd_id=id; tanpa cek login; **konfirmasi** sebelum ubah/hapus |
 | table | GET | /sdi/opd/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty', level:'1'} | satu halaman instansi: id 0 = SEMUA baris semua level (bukan hanya eselon1), id induk = anaknya; tanpa cek login |
 | add | POST | `{cmd:'add', kode, portal, nama, tahun}` → /sdi/opd | wajib: kode, portal, nama, tahun | class is-primary + id / 422 is-warning bila kolom wajib kosong | tambah instansi — selalu sebagai eselon2 di bawah parent_id 35 (hard-code), level/induk dari form diabaikan; tidak memeriksa login/role |
 | update | POST | `{cmd:'update', id, kode, portal, nama, tahun}` → /sdi/opd | wajib: id, kode, portal, nama, tahun | class is-info / is-danger | ubah instansi (edit/{id} dulu) — memaksa parent_id 35/eselon2 sehingga eselon1 ikut dipindah; validasi kolom wajib tidak berjalan; TANPA cek login/role |
 | del | POST | `{cmd:'del', id}` → /sdi/opd | wajib: id | class is-primary (confirmClose) / 422 {id:'No ID number'} | hapus instansi (destruktif; rujukan daftar_data/penugasan tidak dicek) — TANPA cek login/role; edit/{id} dulu dan minta konfirmasi pengguna; panggil `edit` dulu, minta konfirmasi pengguna |
-| getOpd | GET | /sdi/opd/getOpd | — | array baris kementerian {id, parent_id, kode, portal, nama, tahun, level, level_label, …} | daftar instansi eselon2 (semua, atau hanya instansi konteks bila sesi opd_id terisi) dikembalikan mentah tanpa responseGet; sumber dropdown field-opd.vue; tanpa cek login |
+| getOpd | GET | /sdi/opd/getOpd | — | array baris instansi {id, parent_id, kode, portal, nama, tahun, level, level_label, …} | daftar instansi eselon2 (semua, atau hanya instansi konteks bila sesi opd_id terisi) dikembalikan mentah tanpa responseGet; sumber dropdown field-opd.vue; tanpa cek login |
 | bulk | GET | /sdi/opd/bulk | — | array {id, portal, nama} | sumber dropdown semua instansi eselon2; tanpa cek login |
 
 Alur: **telusuri** breadcrumb → table · **tambah** fields → add · **ubah** table → edit → update · **hapus** table → edit → del · **pilihan** bulk.
@@ -81,13 +81,13 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
     "M1",
     "M6"
   ],
-  "tabel": "kementerian",
+  "tabel": "instansi",
   "auth": {
     "level": "webmaster",
     "scope": "index",
     "catatan": "J09: cmd JSON tidak memeriksa login — hanya halaman index()"
   },
-  "konteks": "Master instansi/OPD dua tingkat (tabel `kementerian`, eselon1 → eselon2) yang menjadi poros penugasan OPD, filter instansi semua halaman SDI, dan dropdown `field-opd.vue` (`getOpd`). Penting: `authenticate('webmaster')` hanya di `index()` (J09) — cmd JSON tidak memeriksa login; jangan dijadikan acuan izin. `add/update` selalu memaksa `parent_id=35`, level eselon2.",
+  "konteks": "Master instansi/OPD dua tingkat (tabel `instansi`, eselon1 → eselon2) yang menjadi poros penugasan OPD, filter instansi semua halaman SDI, dan dropdown `field-opd.vue` (`getOpd`). Penting: `authenticate('webmaster')` hanya di `index()` (J09) — cmd JSON tidak memeriksa login; jangan dijadikan acuan izin. `add/update` selalu memaksa `parent_id=35`, level eselon2.",
   "menu": "Sekretariat > OPD (menu_all.xml, menu_karo.xml); juga Kelembagaan SDI > OPD di menu_guest.xml padahal halaman menuntut webmaster",
   "cmd": {
     "count": {
@@ -121,7 +121,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
         "id"
       ],
       "ringkas": "satu baris instansi — tampilkan ke pengguna sebelum update/del; efek samping menulis sesi opd_id=id; tanpa cek login",
-      "balasan": "objek baris kementerian / {data:'empty', level:'1'}",
+      "balasan": "objek baris instansi / {data:'empty', level:'1'}",
       "peran": "konfirmasi"
     },
     "table": {
@@ -185,7 +185,7 @@ Field form (* = wajib): kode* text · portal* text · nama* text · tahun* numbe
       "uri": "/sdi/opd/getOpd",
       "wajib": [],
       "ringkas": "daftar instansi eselon2 (semua, atau hanya instansi konteks bila sesi opd_id terisi) dikembalikan mentah tanpa responseGet; sumber dropdown field-opd.vue; tanpa cek login",
-      "balasan": "array baris kementerian {id, parent_id, kode, portal, nama, tahun, level, level_label, …}"
+      "balasan": "array baris instansi {id, parent_id, kode, portal, nama, tahun, level, level_label, …}"
     },
     "bulk": {
       "method": "GET",

@@ -14,7 +14,7 @@ use App\sdi\lib\DcatVocab;
  *   identifier         = URI permanen /sdi/dcat/dataset/{id} (JSON), landingPage = /sdi/dcat/index/{id} (HTML);
  *   title/description/keyword/license/contactPoint/issued = kolom daftar_data (sql/dcat_metadata.sql) dengan
  *   fallback ke standar_data.definisi dan konfigurasi katalog xml/dcat.xml;
- *   theme = ref_urusan (prefiks "Urusan Pemerintahan Bidang" dibuang), publisher = kementerian (OPD),
+ *   theme = ref_urusan (prefiks "Urusan Pemerintahan Bidang" dibuang), publisher = instansi (OPD),
  *   accessLevel = sifat_data, accrualPeriodicity = periode, temporal = rentang periode_tahun di tabel dataset.
  * Filter pencarian memakai WhereClause AND ber-parameter (bukan OR + string mentah seperti model terbuka).
  */
@@ -46,7 +46,7 @@ class dcat extends \Gov2lib\crudHandler
         $this->tbl->table=$this->tbl->daftar_data;
         $this->tbl->daftar_data=$this->tbl->daftar_data;
         $this->tbl->dataset=$this->tbl->dataset;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
         $this->tbl->ref_referensi=$this->tbl->ref_referensi;
@@ -152,7 +152,7 @@ class dcat extends \Gov2lib\crudHandler
                        opd.nama AS opd, urusan.nama AS urusan, satuan.nama AS satuan, kd.sifat
                 FROM {$this->tbl->daftar_data} t1
                 JOIN {$this->tbl->sifat_data} kd ON kd.id = t1.sifat_data_id
-                LEFT JOIN {$this->tbl->kementerian} opd ON opd.id = t1.opd_id
+                LEFT JOIN {$this->tbl->instansi} opd ON opd.id = t1.opd_id
                 LEFT JOIN {$this->tbl->ref_urusan} urusan ON urusan.id = t1.urusan_id
                 LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = t1.satuan_id";
     }

@@ -187,7 +187,7 @@ v_daftar AS (
          {$statusMeta}, d.created_at, d.modify_at
   FROM {$t->daftar_data} d
   JOIN {$t->sifat_data} sd ON sd.id = d.sifat_data_id
-  LEFT JOIN {$t->kementerian} opd ON opd.id = d.opd_id
+  LEFT JOIN {$t->instansi} opd ON opd.id = d.opd_id
   LEFT JOIN {$t->ref_urusan} ur ON ur.id = d.urusan_id
   LEFT JOIN {$t->ref_satuan} sat ON sat.id = d.satuan_id
   WHERE {$syarat}
@@ -222,7 +222,7 @@ v_wilayah AS (
   WHERE w.id = {$kab} OR w.kabupaten_id = {$kab}
 ),
 v_opd AS (
-  SELECT k.id, k.parent_id, k.level_label AS level, k.nama, k.portal, k.kode FROM {$t->kementerian} k
+  SELECT k.id, k.parent_id, k.level_label AS level, k.nama, k.portal, k.kode FROM {$t->instansi} k
 ),
 v_urusan AS (
   SELECT u.id, u.parent_id, u.level_label AS level, u.kode, u.nama FROM {$t->ref_urusan} u
@@ -266,7 +266,7 @@ v_akses AS (
                     'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'tahun', 'walidata', 'review (pending|approved|advise|rejected)', 'status_telaah (active|archived)', 'catatan', 'penelaah', 'created_at']],
                 'v_wilayah' => ['keterangan' => 'Wilayah kabupaten portal: kabupaten, kecamatan, desa/kelurahan.',
                     'kolom' => ['id', 'parent_id', 'nama', 'level (kabupaten|kecamatan|kelurahan)', 'kode (BPS)', 'kabupaten_id', 'kecamatan_id']],
-                'v_opd' => ['keterangan' => 'OPD / instansi produsen data (kementerian).', 'kolom' => ['id', 'parent_id', 'level (eselon1|eselon2)', 'nama', 'portal (slug)', 'kode']],
+                'v_opd' => ['keterangan' => 'Instansi (OPD dan kecamatan) pengampu/produsen data.', 'kolom' => ['id', 'parent_id', 'level (eselon1|eselon2)', 'nama', 'portal (slug)', 'kode']],
                 'v_urusan' => ['keterangan' => 'Urusan pemerintahan (kategori > urusan).', 'kolom' => ['id', 'parent_id', 'level (kategori|urusan)', 'kode', 'nama']],
                 'v_tahun' => ['keterangan' => 'Tahun yang tersedia di portal; aktif = tahun berjalan portal.', 'kolom' => ['tahun', 'aktif (0|1)']],
                 'v_akses' => ['keterangan' => 'Statistik akses harian per daftar data (#11171): berapa kali dilihat/diunduh (tanggal WIB; dihitung sejak fitur dipasang, tanpa data pribadi).',

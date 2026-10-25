@@ -28,7 +28,7 @@ class daftardata extends \Gov2lib\crudHandler
         }
         parent::__construct(trim($config->domain->attr['dsn']));
         $this->tbl->table=$this->tbl->daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
@@ -122,7 +122,7 @@ class daftardata extends \Gov2lib\crudHandler
 
         $q = "SELECT parent.id, parent.nama, kl.nama as opd, parent.urusan, satuan.nama as satuan
                 FROM {$this->tbl->table} parent
-                LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                 LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                 WHERE {$where} %l {$isLimit}";
 
@@ -189,7 +189,7 @@ class daftardata extends \Gov2lib\crudHandler
                         parent.created_at as tanggal_buat,
                         parent.modify_at as tanggal_ubah
                         FROM {$this->tbl->table} parent
-                        LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         LEFT JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
                         LEFT JOIN {$this->tbl->table} pertumbuhan ON pertumbuhan.id = parent.pertumbuhan_id
                         LEFT JOIN {$this->tbl->ref_urusan} urusan ON urusan.id = parent.urusan_id

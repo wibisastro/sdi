@@ -23,7 +23,7 @@ class dataset extends \Gov2lib\crudHandler
         }
         parent::__construct(trim($config->domain->attr['dsn']));
         $this->tbl->table=$this->tbl->daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
@@ -85,7 +85,7 @@ class dataset extends \Gov2lib\crudHandler
 
         $q = "SELECT parent.id, parent.nama, parent.jenis, kl.nama as opd, satuan.nama as satuan
                 FROM {$this->tbl->table} parent
-                JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                 LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                 WHERE {$where} %l LIMIT $limit";
         

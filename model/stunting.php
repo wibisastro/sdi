@@ -27,7 +27,7 @@ class stunting extends \Gov2lib\crudHandler
         $this->tbl->tagging_wilayahmember=$this->tbl->tagging_wilayahmember;
         $this->tbl->tagging_opdmember=$this->tbl->tagging_opdmember;
         $this->tbl->daftar_data=$this->tbl->daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
     }
 
     function loadTable (): void
@@ -390,7 +390,7 @@ class stunting extends \Gov2lib\crudHandler
 
         try {
             $_query ="SELECT t2.portal as opd FROM {$this->tbl->daftar_data} t1
-                        JOIN {$this->tbl->kementerian} t2 ON t2.id = t1.opd_id
+                        JOIN {$this->tbl->instansi} t2 ON t2.id = t1.opd_id
                         WHERE t1.level_label='dataset' AND t1.nama LIKE '%stunting%'";
             $_response = \DB::queryFirstRow($_query);
         } catch (\MeekroDBException $DBException) {

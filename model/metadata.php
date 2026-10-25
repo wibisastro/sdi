@@ -29,7 +29,7 @@ class metadata extends \Gov2lib\crudHandler
         }
         parent::__construct(trim($config->domain->attr['dsn']));
         $this->tbl->table=$this->tbl->daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
@@ -123,7 +123,7 @@ class metadata extends \Gov2lib\crudHandler
                 kl.nama as opd, satuan.nama as satuan
                 FROM {$this->tbl->table} parent
                 LEFT JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
-                LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                 LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                 LEFT JOIN {$this->tbl->ref_urusan} urusan ON urusan.id = parent.urusan_id
                 WHERE {$where} %l LIMIT $limit";
@@ -188,7 +188,7 @@ class metadata extends \Gov2lib\crudHandler
 
         $_response = null;
         try {
-            $_query ="SELECT * FROM {$this->tbl->kementerian} WHERE level_label='eselon2' {$where}";
+            $_query ="SELECT * FROM {$this->tbl->instansi} WHERE level_label='eselon2' {$where}";
             $_response = \DB::query($_query);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
@@ -241,7 +241,7 @@ class metadata extends \Gov2lib\crudHandler
         global $doc, $self;
 
         try {
-            $_query ="SELECT * FROM {$this->tbl->kementerian} WHERE nama=%s";
+            $_query ="SELECT * FROM {$this->tbl->instansi} WHERE nama=%s";
             $_response = \DB::queryFirstRow($_query, $nama);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
@@ -432,7 +432,7 @@ class metadata extends \Gov2lib\crudHandler
         try {
             $_query ="SELECT parent.id, parent.nama, kl.portal
                         FROM {$this->tbl->table} parent
-                        JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         WHERE parent.type != 'pertumbuhan'";
             $_response = \DB::query($_query);
         } catch (\MeekroDBException $DBException) {
@@ -539,7 +539,7 @@ class metadata extends \Gov2lib\crudHandler
         try {
             $_query ="SELECT parent.id, parent.nama, kl.portal
                         FROM {$this->tbl->table} parent
-                        JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         WHERE parent.jenis = 'Spasial' {$where}";
             $_response = \DB::query($_query);
         } catch (\MeekroDBException $DBException) {
@@ -564,7 +564,7 @@ class metadata extends \Gov2lib\crudHandler
                         FROM {$this->tbl->table} parent
                         JOIN {$this->tbl->dataset} dataset ON dataset.daftar_data_id = parent.id
                             AND dataset.level_label = 'kelurahan' AND dataset.nilai IS NOT NULL
-                        JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         WHERE parent.jenis != 'Spasial' {$where} GROUP BY parent.id";
             $_response = \DB::query($_query);
         } catch (\MeekroDBException $DBException) {
@@ -673,7 +673,7 @@ class metadata extends \Gov2lib\crudHandler
                         parent.created_at as tanggal_buat,
                         parent.modify_at as tanggal_ubah
                         FROM {$this->tbl->table} parent
-                        LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                        LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                         LEFT JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
                         LEFT JOIN {$this->tbl->table} pertumbuhan ON pertumbuhan.id = parent.pertumbuhan_id
                         LEFT JOIN {$this->tbl->ref_urusan} urusan ON urusan.id = parent.urusan_id

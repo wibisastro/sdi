@@ -22,7 +22,7 @@ class opdmember extends \Gov2lib\crudHandler
             $this->dsn_id = $cookies['opd_id'];
         }
         parent::__construct(trim($config->domain->attr['dsn']));
-        $this->tbl->source=$this->tbl->kementerian;
+        $this->tbl->source=$this->tbl->instansi;
         $this->tbl->table=$this->tbl->tagging_opdmember;
         $this->tbl->target=$this->tbl->member;
     }

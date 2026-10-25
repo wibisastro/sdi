@@ -34,7 +34,7 @@ class importxls extends \Gov2lib\crudHandler
         $this->tbl->ref_urusan = $this->tbl->ref_urusan;
         $this->tbl->standar_data = $this->tbl->standar_data;
         $this->tbl->ref_referensi = $this->tbl->ref_referensi;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->klasifikasi_data=$this->tbl->klasifikasi_data;
     }
 
@@ -223,7 +223,7 @@ class importxls extends \Gov2lib\crudHandler
 
                 $opdId = null;
                 if($opd){
-                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->kementerian} WHERE nama=%s", $opd);
+                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->instansi} WHERE nama=%s", $opd);
                     if ($exists) {
                         $opdId = $exists['id'];
                     } else {
@@ -235,7 +235,7 @@ class importxls extends \Gov2lib\crudHandler
                             'tahun' => 2026
                         ];
                         
-                        \DB::insert($this->tbl->kementerian, $dataOpd);
+                        \DB::insert($this->tbl->instansi, $dataOpd);
                         $opdId = \DB::insertId();
                     }
                 }
@@ -368,7 +368,7 @@ class importxls extends \Gov2lib\crudHandler
 
                 $opdId = null;
                 if($opd){
-                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->kementerian} WHERE nama=%s", $opd);
+                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->instansi} WHERE nama=%s", $opd);
                     if ($exists) {
                         $opdId = $exists['id'];
                     } else {
@@ -380,7 +380,7 @@ class importxls extends \Gov2lib\crudHandler
                             'tahun' => 2026
                         ];
                         
-                        \DB::insert($this->tbl->kementerian, $dataOpd);
+                        \DB::insert($this->tbl->instansi, $dataOpd);
                         $opdId = \DB::insertId();
                     }
                 }

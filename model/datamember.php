@@ -26,7 +26,7 @@ class datamember extends \Gov2lib\crudHandler
         $this->tbl->table=$this->tbl->tagging_datamember;
         $this->tbl->target=$this->tbl->member;
         $this->tbl->opdmember=$this->tbl->tagging_opdmember;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
     }
 
     function loadTable ($_scrollInterval="")
@@ -74,7 +74,7 @@ class datamember extends \Gov2lib\crudHandler
 
             $_query ="SELECT parent.*, CONCAT('(', parent.id, ')', ' ', parent.nama) as nama, kl.nama as opd
                     FROM {$this->tbl->source} parent
-                    LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                    LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                     {$where} LIMIT $scrolled";
             $_results = \DB::query($_query);
             $_response=$_results;

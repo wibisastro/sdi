@@ -120,7 +120,7 @@ class pembinadata extends \Gov2lib\crudHandler
     }
 
     /**
-     * Total baris untuk paginasi — harus sama dengan himpunan browse() (JOIN standar_data + kementerian, filter jenis).
+     * Total baris untuk paginasi — harus sama dengan himpunan browse() (JOIN standar_data + instansi, filter jenis).
      * #11194: dulu SELECT id FROM {$this->tbl->table} (tidak pernah di-set di model ini → SQL tanpa nama tabel → galat
      * ditelan) lalu count() di PHP.
      */
