@@ -28,6 +28,9 @@ class kueri extends basemodel
     /** true: audit tidak mencatat kueri yang berhasil (turunan dengan banyak kueri per permintaan mencatat ringkasan sendiri). */
     protected bool $auditSenyap = false;
 
+    /** SQL yang sedang dijalankan jalankan(): CTE opsional (v_akses) hanya disertakan bila disebut — tabelnya belum ada di semua portal. */
+    private string $sqlCte = '';
+
     const KATA_TERLARANG = [
         'insert', 'update', 'delete', 'replace', 'drop', 'alter', 'create', 'truncate', 'rename', 'grant', 'revoke',
         'load', 'outfile', 'dumpfile', 'infile', 'into', 'handler', 'call', 'lock', 'unlock', 'set', 'sleep', 'benchmark',
@@ -228,12 +231,12 @@ v_tahun AS (
   SELECT CAST(c.nama AS UNSIGNED) AS tahun, (c.value = '1') AS aktif
   FROM {$t->options} p JOIN {$t->options} c ON c.parent_id = p.id
   WHERE p.nama = 'Tahun' AND p.app = 'sdi'
-),
+)" . (preg_match('/\bv_akses\b/i', $this->sqlCte) ? ",
 v_akses AS (
   SELECT a.daftar_data_id, a.tanggal, a.jenis, a.format, a.jumlah
   FROM {$t->statistik_akses} a
   WHERE a.daftar_data_id IN (SELECT id FROM v_daftar)
-)";
+)" : '');
     }
 
     /** Kamus skema untuk agen (bahan menyusun SQL) + kebijakan + batas. */
@@ -381,7 +384,9 @@ v_akses AS (
 
         $ms = (int) ($b['detik'] * 1000);
         // Pembungkus: derived table dimaterialisasi (NO_MERGE) agar ORDER BY pengguna dipertahankan; LIMIT batas+1 untuk deteksi terpotong.
+        $this->sqlCte = $sql;
         $penuh = $this->cte($kb) . "\nSELECT /*+ NO_MERGE(q) */ q.* FROM (\n" . rtrim($sql, " \t\n\r;") . "\n) q LIMIT " . ($batas + 1);
+        $this->sqlCte = '';
 
         $mysqli = \DB::get();
         $kolom = [];
