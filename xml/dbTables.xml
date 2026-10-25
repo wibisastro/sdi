@@ -56,4 +56,5 @@
     <table name="view_data">view_data</table>
     <table name="view_dataset_status">view_dataset_status</table>
     <table name="chatgpt">chatgpt</table>
+    <table name="statistik_akses">statistik_akses</table>
 </list>

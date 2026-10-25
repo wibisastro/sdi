@@ -77,6 +77,16 @@ class terbuka extends \Gov2lib\api {
             unset($response['pertumbuhan']);
         }
 
+        // #11171: buka detail = dilihat; tampilkan ringkasan bila tabel statistik_akses sudah ada
+        $id = (int) ($vars['id'] ?? 0);
+        if (is_array($data) && ($data['sifat'] ?? '') === 'Terbuka') {
+            $self->catatAkses($id, 'lihat');
+            $st = $self->ringkasAkses($id);
+            if ($st !== null) {
+                $response['statistik_akses'] = "dilihat {$st['dilihat']} kali · diunduh {$st['diunduh']} kali" . ($st['sejak'] ? " (sejak {$st['sejak']})" : '');
+            }
+        }
+
         return $doc->responseGet($response);
     }
 

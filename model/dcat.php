@@ -22,6 +22,7 @@ class dcat extends \Gov2lib\crudHandler
 {
     use \Gov2lib\Traits\FilterPanel;
     use \App\sdi\lib\FilterReferensiOptions;
+    use \App\sdi\lib\StatistikAksesModel; // #11171 jumlah dilihat/diunduh
     private ?\SimpleXMLElement $konfigXml = null;
 
 

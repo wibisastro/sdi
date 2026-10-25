@@ -202,6 +202,25 @@
                             </a>
                         </div>
 
+                        <!-- POPULER (#11171): paling dilihat & diunduh -->
+                        <div v-else-if="w.chart === 'populer'" class="sb-kartu">
+                            <div class="sb-judul-kartu">{{ w.judul }}</div>
+                            <div v-if="!populer(w).length" class="sb-ket">{{ (w.opsi && w.opsi.kosong) || 'Belum ada catatan akses.' }}</div>
+                            <ol v-else class="sb-populer">
+                                <li v-for="r in populer(w)" :key="r.id">
+                                    <a :href="(w.opsi.tautan_dasar || '/sdi/dcat/index') + '/' + r.id" class="sb-daftar-item">
+                                        <span class="sb-daftar-nama">{{ r.nama }}</span>
+                                        <span class="sb-ket">{{ r.opd }}</span>
+                                    </a>
+                                    <span class="sb-populer-angka" :title="'Dilihat ' + angka(r.dilihat) + ' kali, diunduh ' + angka(r.diunduh) + ' kali'">
+                                        <span><i class="fa fa-eye" aria-hidden="true"></i> {{ angka(r.dilihat) }}</span>
+                                        <span><i class="fa fa-download" aria-hidden="true"></i> {{ angka(r.diunduh) }}</span>
+                                    </span>
+                                </li>
+                            </ol>
+                            <div v-if="w.catatan" class="sb-catatan">{{ w.catatan }}</div>
+                        </div>
+
                         <!-- UBIN TEMA -->
                         <div v-else-if="w.chart === 'ubin'" class="sb-ubin-grid">
                             <a v-for="t in ubin(w)" :key="t.slug" :href="'/sdi/pemanfaatan/index/' + t.slug" class="sb-kartu sb-ubin">
@@ -240,7 +259,7 @@
  * pemanfaatan-beranda — dashboard halaman depan /sdi (#11158; rencana/sdi-pemanfaatan-kueri-chart.md §11, mockup §11.1b).
  * Data = snapshot JSON statis tema registry `beranda` (GET {getUrl}/data/beranda). Tiap widget dirender menurut `chart`:
  *   hero | kpi (+ sparkline dari widget opsi.sparkline) | data (tak dirender) | kolom_tahun | barh | status | treemap |
- *   bulanan (ApexCharts area) | daftar | ubin (opsi.sumber = slug widget kpi, opsi.peta id→slug tema)
+ *   bulanan (ApexCharts area) | daftar | populer (#11171: id, nama, opd, dilihat, diunduh) | ubin (opsi.sumber = slug widget kpi, opsi.peta id→slug tema)
  * Widget dengan opsi.bagian memulai bagian baru (judul + keterangan); widget sesudahnya tanpa opsi.bagian ikut bagian itu.
  * Admin/webmaster: tombol "Bangkitkan ulang semua data" (POST cmd=bangkitkan tema=semua; server memeriksa role).
  * Dua pintu (#11169): di bawah hero hanya ada pilihan "Satu Data" dan "Satu Peta"; bagian grafik baru dirender setelah
@@ -487,6 +506,12 @@ module.exports = {
                 puncak: puncak && puncak.v ? puncak.l + ', ' + vm.angka(puncak.v) + ' nilai' : '',
             };
         },
+        populer(w) {
+            var n = Number((w.opsi || {}).n || 10);
+            return this.objek(w).slice(0, n).map(function (r) {
+                return { id: r.id, nama: r.nama, opd: r.opd || '', dilihat: Number(r.dilihat) || 0, diunduh: Number(r.diunduh) || 0 };
+            });
+        },
         daftar(w) {
             var n = Number((w.opsi || {}).n || 6), peta = {}, urut = [];
             this.objek(w).forEach(function (r) {
@@ -618,6 +643,11 @@ module.exports = {
 .sdi-beranda .sb-daftar-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--bs-border-color, #eef0f5); text-decoration: none; color: inherit; }
 .sdi-beranda .sb-daftar-item:hover .sb-daftar-nama { color: var(--sb-ungu2); }
 .sdi-beranda .sb-daftar-nama { font-size: 13px; font-weight: 600; line-height: 1.3; }
+/* populer */
+.sdi-beranda .sb-populer { list-style: decimal; margin: 0; padding-left: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 24px; }
+.sdi-beranda .sb-populer li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--bs-border-color, #eef0f5); }
+.sdi-beranda .sb-populer li > a { flex: 1 1 auto; min-width: 0; border-bottom: 0; padding: 0; }
+.sdi-beranda .sb-populer-angka { flex: 0 0 auto; display: inline-flex; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--sb-ungu2); white-space: nowrap; }
 /* ubin tema */
 .sdi-beranda .sb-ubin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .sdi-beranda .sb-ubin { flex-direction: row; align-items: center; gap: 14px; padding: 16px; }

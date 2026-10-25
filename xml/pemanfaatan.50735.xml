@@ -6,7 +6,7 @@
 
   Satu <tema> = satu halaman /sdi/pemanfaatan/index/{slug}; satu <widget> = satu kartu. Atribut widget:
     chart     kpi | line | area | column | stacked | stacked100 | piramida | mixed | heatmap | radar | radialbar | donut | tabel
-              beranda: hero | data (tak dirender) | kolom_tahun | barh | status | treemap | bulanan | daftar | ubin (tanpa sql, opsi.sumber)
+              beranda: hero | data (tak dirender) | kolom_tahun | barh | status | treemap | bulanan | daftar | populer | ubin (tanpa sql, opsi.sumber)
   <tema menu="0"> = tidak tampil di pil/daftar tema (beranda dirender di landing /sdi oleh vue/pemanfaatan-beranda.vue).
   Data halaman = SNAPSHOT JSON yang dibangkitkan admin (POST cmd=bangkitkan), selalu dengan kebijakan publik.
     lebar     kolom bootstrap 1–12 (col-lg-*)      tinggi   px        polaritas  naik_baik (default) | turun_baik
@@ -157,6 +157,24 @@ JOIN v_daftar d ON d.id = x.daftar_data_id AND d.sifat = 'Terbuka'
 ORDER BY x.waktu DESC, d.id
 LIMIT 24
       ]]></sql>
+    </widget>
+    <widget slug="populer" judul="Paling banyak dilihat &amp; diunduh (30 hari)" chart="populer" lebar="12">
+      <opsi>{"n": 10, "tautan_dasar": "/sdi/dcat/index", "kosong": "Belum ada catatan akses. Penghitungan dimulai 25 Oktober 2026."}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.opd, x.dilihat, x.diunduh
+FROM (
+  SELECT a.daftar_data_id,
+         SUM(CASE WHEN a.jenis = 'lihat' THEN a.jumlah ELSE 0 END) AS dilihat,
+         SUM(CASE WHEN a.jenis = 'unduh' THEN a.jumlah ELSE 0 END) AS diunduh
+  FROM v_akses a
+  WHERE a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+  GROUP BY a.daftar_data_id
+) x
+JOIN v_daftar d ON d.id = x.daftar_data_id AND d.sifat = 'Terbuka'
+ORDER BY x.dilihat + x.diunduh DESC, x.diunduh DESC, d.id
+LIMIT 10
+      ]]></sql>
+      <catatan>Hitungan tanpa data pribadi: satu kunjungan per pengunjung per data per hari; bot tidak dihitung (#11171).</catatan>
     </widget>
     <widget slug="ubin" judul="Jelajahi tema pembangunan" chart="ubin" lebar="12">
       <opsi>{"bagian": "Jelajahi tema pembangunan", "bagian_ket": "Setiap tema berisi grafik lengkap dari data SDI.", "sumber": "iku", "peta": {"5269": "ipm", "5270": "pe", "5271": "kemiskinan", "5272": "tpt", "5273": "iks", "5274": "ikli", "4819": "iklh"}, "iku": {"nilai": "7", "tahun": "indikator"}}</opsi>

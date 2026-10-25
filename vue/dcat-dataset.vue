@@ -13,6 +13,11 @@
                     <span class="badge bg-success me-1">{{ ds.accessLevel }}</span>
                     <span class="badge bg-secondary me-1" v-for="t in (ds.theme || [])" :key="'t' + t">{{ t }}</span>
                     <span class="badge bg-light text-dark border me-1" v-for="k in (ds.keyword || [])" :key="'k' + k">{{ k }}</span>
+                    <div v-if="statistik" class="small text-muted mt-2" title="Satu hitungan per pengunjung per hari; bot tidak dihitung">
+                        <i class="fa fa-eye me-1" aria-hidden="true"></i>Dilihat {{ angka(statistik.dilihat) }} kali
+                        <span class="mx-1">&middot;</span><i class="fa fa-download me-1" aria-hidden="true"></i>diunduh {{ angka(statistik.diunduh) }} kali
+                        <span v-if="statistik.sejak"> (sejak {{ tanggal(statistik.sejak) }})</span>
+                    </div>
                 </div>
                 <div class="text-end">
                     <a v-for="d in (ds.distribution || [])" :key="d.downloadURL" :href="d.downloadURL"
@@ -57,12 +62,16 @@ module.exports = {
         return { ds: null, loaded: false, error: '', showJson: false };
     },
     computed: {
+        // ekstensi sdi:statistik {dilihat, diunduh, sejak} dari GET dataset/{id} (#11171); tidak ada bila tabel belum dibuat
+        statistik() {
+            return this.ds && this.ds['sdi:statistik'] ? this.ds['sdi:statistik'] : null;
+        },
         json() {
             return this.ds ? JSON.stringify(this.ds, null, 2) : '';
         },
         fields() {
             if (!this.ds) { return []; }
-            const skip = ['@type', 'title', 'description', 'distribution', 'keyword', 'theme', 'contactpoint'];
+            const skip = ['@type', 'title', 'description', 'distribution', 'keyword', 'theme', 'contactpoint', 'sdi:statistik'];
             const out = [];
             Object.keys(this.ds).forEach((k) => {
                 if (skip.includes(k)) { return; }
@@ -80,6 +89,13 @@ module.exports = {
         }
     },
     methods: {
+        angka(v) {
+            return Number(v || 0).toLocaleString('id-ID');
+        },
+        tanggal(iso) {
+            const d = new Date(iso + 'T00:00:00');
+            return isNaN(d.getTime()) ? iso : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        },
         isUrl(v) {
             return typeof v === 'string' && /^https?:\/\//.test(v);
         },

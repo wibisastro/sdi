@@ -14,6 +14,8 @@ use App\sdi\model\index as ModelIndex;
  *   GET /sdi/dcat/csv/{id}         distribusi CSV  (lebar: level, kode_wilayah, wilayah, tahun...)
  *   GET /sdi/dcat/xlsx/{id}        distribusi XLSX (sheet Data + sheet Metadata)
  *   GET /sdi/dcat/data/{id}        distribusi JSON (panjang/tidy: level, kode_wilayah, wilayah, tahun, nilai)
+ * Statistik akses (#11171): landingPage & detail = dilihat; csv/xlsx/data = diunduh (lib/StatistikAkses.php, tanpa data pribadi);
+ *   dataset/{id} membawa ekstensi sdi:statistik {dilihat, diunduh, sejak}.
  * Endpoint halaman (sdi-tablepack): table/{scroll}/0, count/0, detail/{id}; GET filterFields/filterReferensi/filterUrusan, POST cmd filterApply/filterReset (panel filter M9).
  */
 class dcat extends \Gov2lib\api {
@@ -42,6 +44,9 @@ class dcat extends \Gov2lib\api {
         $doc->body("pageTitle",'Katalog DCAT (Data Terbuka)');
         $self->loadTable();
         $GLOBALS['vueData']['dcatId'] = (int) ($vars['id'] ?? 0);
+        if ($GLOBALS['vueData']['dcatId'] > 0) {
+            $self->catatAkses($GLOBALS['vueData']['dcatId'], 'lihat'); // landingPage = dilihat (#11171)
+        }
         $self->content();
 
     }
@@ -66,7 +71,12 @@ class dcat extends \Gov2lib\api {
 
     function detail ($vars) {
         global $self, $doc;
-        return $doc->responseGet($self->detail((int) ($vars['id'] ?? 0)));
+        $id = (int) ($vars['id'] ?? 0);
+        $out = $self->detail($id);
+        if (isset($out['identifier'])) {
+            $self->catatAkses($id, 'lihat');
+        }
+        return $doc->responseGet($out);
     }
 
 
@@ -90,6 +100,11 @@ class dcat extends \Gov2lib\api {
         if (!$d) {
             $this->emitJson(['error' => "Dataset #{$id} tidak ditemukan atau bukan data terbuka"], 404);
         }
+        // ekstensi sdi:statistik (#11171) hanya di rekaman tunggal, bukan di data.json katalog
+        $st = $self->ringkasAkses($id);
+        if ($st !== null) {
+            $d['sdi:statistik'] = $st;
+        }
         $this->emitJson($d);
     }
 
@@ -101,6 +116,7 @@ class dcat extends \Gov2lib\api {
         if (!$d) {
             $this->emitJson(['error' => "Dataset #{$id} tidak ditemukan atau bukan data terbuka"], 404);
         }
+        $self->catatAkses($id, 'unduh', 'json');
         $this->emitJson([
             'dataset'   => [
                 'identifier' => $d['identifier'],
@@ -124,6 +140,7 @@ class dcat extends \Gov2lib\api {
         if (!$d) {
             $this->emitJson(['error' => "Dataset #{$id} tidak ditemukan atau bukan data terbuka"], 404);
         }
+        $self->catatAkses($id, 'unduh', 'csv');
         $tabel = $self->tabelLebar($id);
 
         $this->bersihkanBuffer();
@@ -154,6 +171,7 @@ class dcat extends \Gov2lib\api {
         if (!$d) {
             $this->emitJson(['error' => "Dataset #{$id} tidak ditemukan atau bukan data terbuka"], 404);
         }
+        $self->catatAkses($id, 'unduh', 'xlsx');
         $tabel = $self->tabelLebar($id);
 
         $xlsx = new \Gov2lib\XLSXWriter();

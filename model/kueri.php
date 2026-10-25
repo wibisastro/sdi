@@ -23,7 +23,7 @@ class kueri extends basemodel
     const DETIK = 20;
     const SQL_MAKS = 20000; // karakter
 
-    const VIRTUAL = ['v_daftar', 'v_nilai', 'v_status', 'v_telaah', 'v_wilayah', 'v_opd', 'v_urusan', 'v_tahun'];
+    const VIRTUAL = ['v_daftar', 'v_nilai', 'v_status', 'v_telaah', 'v_wilayah', 'v_opd', 'v_urusan', 'v_tahun', 'v_akses'];
 
     /** true: audit tidak mencatat kueri yang berhasil (turunan dengan banyak kueri per permintaan mencatat ringkasan sendiri). */
     protected bool $auditSenyap = false;
@@ -228,6 +228,11 @@ v_tahun AS (
   SELECT CAST(c.nama AS UNSIGNED) AS tahun, (c.value = '1') AS aktif
   FROM {$t->options} p JOIN {$t->options} c ON c.parent_id = p.id
   WHERE p.nama = 'Tahun' AND p.app = 'sdi'
+),
+v_akses AS (
+  SELECT a.daftar_data_id, a.tanggal, a.jenis, a.format, a.jumlah
+  FROM {$t->statistik_akses} a
+  WHERE a.daftar_data_id IN (SELECT id FROM v_daftar)
 )";
     }
 
@@ -261,6 +266,8 @@ v_tahun AS (
                 'v_opd' => ['keterangan' => 'OPD / instansi produsen data (kementerian).', 'kolom' => ['id', 'parent_id', 'level (eselon1|eselon2)', 'nama', 'portal (slug)', 'kode']],
                 'v_urusan' => ['keterangan' => 'Urusan pemerintahan (kategori > urusan).', 'kolom' => ['id', 'parent_id', 'level (kategori|urusan)', 'kode', 'nama']],
                 'v_tahun' => ['keterangan' => 'Tahun yang tersedia di portal; aktif = tahun berjalan portal.', 'kolom' => ['tahun', 'aktif (0|1)']],
+                'v_akses' => ['keterangan' => 'Statistik akses harian per daftar data (#11171): berapa kali dilihat/diunduh (tanggal WIB; dihitung sejak fitur dipasang, tanpa data pribadi).',
+                    'kolom' => ['daftar_data_id', 'tanggal (DATE)', 'jenis (lihat|unduh)', 'format (\'\' untuk lihat; csv|xlsx|json)', 'jumlah']],
             ],
             'contoh' => [
                 'rata_per_kecamatan' => "SELECT w.nama AS kecamatan, AVG(n.nilai_angka) AS rata, COUNT(n.nilai_angka) AS n_tahun FROM v_nilai n JOIN v_wilayah w ON w.id = n.wilayah_id WHERE n.daftar_data_id = 123 AND n.level = 'kecamatan' AND n.tahun BETWEEN 2023 AND 2025 GROUP BY w.nama ORDER BY rata DESC",
