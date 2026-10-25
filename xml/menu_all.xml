@@ -240,6 +240,11 @@
 			<url>/sdi/pemanfaatan/index/gender</url>
 			<icon>fa fa-venus-mars</icon>
 		</menu>
+		<menu>
+			<caption>Data Kecamatan</caption>
+			<url>/sdi/pemanfaatan/kecamatan</url>
+			<icon>fa fa-map-signs</icon>
+		</menu>
 		<!-- <menu>
 			<caption>Dataset</caption>
 			<url>/sdi/dataset</url>

@@ -12,6 +12,9 @@ namespace App\sdi\model;
  *    (READ ONLY + batas + audit) dengan kebijakan PUBLIK yang dipaksa (sifat Terbuka saja, tanpa OPD Tertutup), lalu tulis
  *    snapshot <dir>/<id domain>/<tema>.json secara atomik. Satu proses pada satu waktu (flock).
  *  - data(tema) — publik: hanya MEMBACA snapshot; tidak pernah menjalankan kueri. Belum ada → SnapshotBelumAda.
+ *  - Data Kecamatan (#11170): kecTahun/kecDaftar/kecNilai — kueri tetap atas v_* dengan kebijakan publik, di-cache berkas
+ *    <dir>/<id domain>/kecamatan/*.json (1 jam, env SDI_PEMANFAATAN_KEC_DETIK) dan dibersihkan saat bangkitkan. Bukan snapshot
+ *    penuh karena isinya ±1.100 daftar data × 27 kecamatan (+ desa); tiap kueri nilai tersaring satu id daftar data.
  * Kebijakan dipaksa publik karena berkas snapshot dibaca pengunjung anonim: data Terbatas/Tertutup yang terlihat oleh admin
  * yang menekan tombol tidak boleh ikut tersimpan. SQL widget tidak ikut ke snapshot (publik tidak membutuhkannya).
  * Lokasi snapshot: env SDI_PEMANFAATAN_SNAPSHOT_DIR → <app>/json/pemanfaatan (di-ignore git) → <temp>/sdi_pemanfaatan.
@@ -258,6 +261,7 @@ class pemanfaatan extends kueri
                 $hasil[] = ['tema' => $t['slug'], 'ok' => $tulis] + array_intersect_key($out['snapshot'], array_flip(['widget_ok', 'widget_galat', 'durasi_ms']))
                     + ($tulis ? [] : ['sebab' => 'gagal menulis berkas snapshot']);
             }
+            $this->kecBersihkan($dir);
         } finally {
             flock($kunci, LOCK_UN);
             fclose($kunci);
@@ -290,6 +294,130 @@ class pemanfaatan extends kueri
         $isi['tema_list'] = $this->daftarTema();
         $isi['registry_berubah'] = (($isi['snapshot']['registry_sha1'] ?? '') !== $reg['sha1']);
         return $isi;
+    }
+
+    // ------------------------------------------------------------------ data kecamatan (#11170)
+
+    /** Detik cache berkas halaman Data Kecamatan (env SDI_PEMANFAATAN_KEC_DETIK, default 1 jam); dibersihkan saat bangkitkan. */
+    private function kecDetik(): int
+    {
+        $env = (int) getenv('SDI_PEMANFAATAN_KEC_DETIK');
+        return $env > 0 ? $env : 3600;
+    }
+
+    /**
+     * Jalankan SQL atas v_* (kebijakan publik dipaksa, tanpa audit per permintaan) dengan cache berkas
+     * <snapshot dir>/kecamatan/<kunci>.json. Tanpa folder yang bisa ditulis → langsung dijalankan.
+     */
+    private function kecKueri(string $kunci, string $sql, int $batas, string $judul): array
+    {
+        $dir = $this->snapshotDir(true);
+        $f = $dir !== '' ? "{$dir}/kecamatan/" . preg_replace('/[^a-z0-9_-]/', '', $kunci) . '.json' : '';
+        if ($f !== '' && is_file($f) && (time() - (int) filemtime($f)) < $this->kecDetik()) {
+            $isi = json_decode((string) file_get_contents($f), true);
+            if (is_array($isi) && !empty($isi['ok'])) { return $isi; }
+        }
+        $this->auditSenyap = true;
+        $r = $this->jalankan($sql, $batas, [], $judul);
+        $this->auditSenyap = false;
+        if (empty($r['ok'])) {
+            return ['ok' => false, 'kode' => (string) ($r['kode'] ?? 'KueriGagal'), 'sebab' => (string) ($r['sebab'] ?? 'kueri gagal')];
+        }
+        $isi = ['ok' => true, 'kolom' => $r['kolom'], 'baris' => $r['baris'], 'terpotong' => $r['terpotong'], 'dibuat_pada' => date('c')];
+        if ($f !== '' && (is_dir(dirname($f)) || @mkdir(dirname($f), 0775, true))) {
+            $tmp = $f . '.' . getmypid() . '.tmp';
+            if (@file_put_contents($tmp, json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false) { @rename($tmp, $f); }
+        }
+        return $isi;
+    }
+
+    /** Hapus cache Data Kecamatan (dipanggil bangkitkan) supaya angka ikut segar bersama snapshot tema. */
+    private function kecBersihkan(string $dir): void
+    {
+        foreach (glob("{$dir}/kecamatan/*.json") ?: [] as $f) { @unlink($f); }
+    }
+
+    private static function baris(array $r): array
+    {
+        return array_map(fn($b) => array_combine($r['kolom'], $b), $r['baris']);
+    }
+
+    /** Tahun yang punya nilai tingkat kecamatan (daftar data Terbuka), terbaru dulu: [{tahun, jumlah}]. */
+    public function kecTahun(): array
+    {
+        $r = $this->kecKueri('tahun', "SELECT n.tahun, COUNT(DISTINCT n.daftar_data_id) AS jumlah
+FROM v_nilai n
+WHERE n.level = 'kecamatan' AND n.nilai IS NOT NULL AND n.nilai <> ''
+GROUP BY n.tahun
+ORDER BY n.tahun DESC", 100, 'pemanfaatan:kecamatan/tahun');
+        if (empty($r['ok'])) { return $r; }
+        return ['ok' => true, 'tahun' => array_map(fn($x) => ['tahun' => (int) $x['tahun'], 'jumlah' => (int) $x['jumlah']], self::baris($r)), 'dibuat_pada' => $r['dibuat_pada'] ?? null];
+    }
+
+    /** Daftar data bernilai kecamatan pada satu tahun, dikelompokkan per urusan: {urusan: [{id, nama, n, data: [...]}]}. */
+    public function kecDaftar(int $tahun): array
+    {
+        $r = $this->kecKueri("daftar-{$tahun}", "SELECT d.id, d.nama, d.opd, d.satuan, d.urusan_id, d.urusan, x.n_kec
+FROM v_daftar d
+JOIN (
+  SELECT n.daftar_data_id, COUNT(DISTINCT n.kec_id) AS n_kec
+  FROM v_nilai n
+  WHERE n.level = 'kecamatan' AND n.tahun = {$tahun} AND n.nilai IS NOT NULL AND n.nilai <> ''
+  GROUP BY n.daftar_data_id
+) x ON x.daftar_data_id = d.id
+WHERE d.jenis <> 'Spasial'
+ORDER BY d.urusan, d.nama", 5000, "pemanfaatan:kecamatan/daftar/{$tahun}");
+        if (empty($r['ok'])) { return $r; }
+        $urusan = [];
+        foreach (self::baris($r) as $x) {
+            // nama urusan di ref_urusan ada yang ganda (id berbeda) dan berakhiran spasi tak terlihat → satukan per nama bersih
+            $nama = trim(preg_replace('/[\s\x{00A0}\x{00C2}]+/u', ' ', (string) ($x['urusan'] ?? ''))) ?: '(tanpa urusan)';
+            $nama = preg_replace('/^URUSAN PEMERINTAHAN BIDANG /i', '', $nama);
+            $kunci = mb_strtolower($nama);
+            $urusan[$kunci] ??= ['nama' => mb_convert_case(mb_strtolower($nama), MB_CASE_TITLE), 'data' => []];
+            $urusan[$kunci]['data'][] = ['id' => (int) $x['id'], 'nama' => trim((string) $x['nama']), 'opd' => (string) ($x['opd'] ?? ''),
+                'satuan' => (string) ($x['satuan'] ?? ''), 'n_kec' => (int) $x['n_kec']];
+        }
+        $urusan = array_values($urusan);
+        usort($urusan, fn($a, $b) => count($b['data']) <=> count($a['data']) ?: strcmp($a['nama'], $b['nama']));
+        foreach ($urusan as &$u) { $u['n'] = count($u['data']); }
+        return ['ok' => true, 'tahun' => $tahun, 'urusan' => $urusan, 'jumlah' => count($r['baris']), 'terpotong' => $r['terpotong'], 'dibuat_pada' => $r['dibuat_pada'] ?? null];
+    }
+
+    /** Nilai satu daftar data per kecamatan (kec=0, + nilai kabupaten) atau per desa/kelurahan dalam satu kecamatan. */
+    public function kecNilai(int $id, int $kec, int $tahun): array
+    {
+        $meta = $this->kecKueri("meta-{$id}-{$tahun}", "SELECT d.id, d.nama, d.opd, d.satuan, d.rekap, d.urusan,
+  (SELECT MAX(k.nilai) FROM v_nilai k WHERE k.daftar_data_id = d.id AND k.level = 'kabupaten' AND k.tahun = {$tahun}) AS kabupaten,
+  (SELECT GROUP_CONCAT(DISTINCT t.tahun ORDER BY t.tahun) FROM v_nilai t WHERE t.daftar_data_id = d.id AND t.level = 'kecamatan' AND t.nilai <> '') AS tahun_kecamatan
+FROM v_daftar d
+WHERE d.id = {$id}", 1, "pemanfaatan:kecamatan/meta/{$id}");
+        if (empty($meta['ok'])) { return $meta; }
+        $m = self::baris($meta)[0] ?? null;
+        if (!$m) { return ['ok' => false, 'kode' => 'DataTidakAda', 'sebab' => 'daftar data tidak ada atau bukan data Terbuka']; }
+        if ($kec > 0) {
+            $sql = "SELECT w.id, w.nama, MAX(n.nilai) AS nilai
+FROM v_wilayah w
+LEFT JOIN v_nilai n ON n.kel_id = w.id AND n.daftar_data_id = {$id} AND n.level = 'kelurahan' AND n.tahun = {$tahun}
+WHERE w.level = 'kelurahan' AND w.parent_id = {$kec}
+GROUP BY w.id, w.nama
+ORDER BY w.nama";
+        } else {
+            $sql = "SELECT w.id, w.nama, MAX(n.nilai) AS nilai
+FROM v_wilayah w
+LEFT JOIN v_nilai n ON n.kec_id = w.id AND n.daftar_data_id = {$id} AND n.level = 'kecamatan' AND n.tahun = {$tahun}
+WHERE w.level = 'kecamatan'
+GROUP BY w.id, w.nama
+ORDER BY w.nama";
+        }
+        $r = $this->kecKueri("nilai-{$id}-{$kec}-{$tahun}", $sql, 1000, "pemanfaatan:kecamatan/nilai/{$id}");
+        if (empty($r['ok'])) { return $r; }
+        return ['ok' => true, 'tahun' => $tahun, 'kec' => $kec,
+            'data' => ['id' => (int) $m['id'], 'nama' => trim((string) $m['nama']), 'opd' => (string) ($m['opd'] ?? ''), 'satuan' => (string) ($m['satuan'] ?? ''),
+                'rekap' => (string) ($m['rekap'] ?? ''), 'kabupaten' => $m['kabupaten'],
+                'tahun_kecamatan' => array_map('intval', array_filter(explode(',', (string) ($m['tahun_kecamatan'] ?? ''))))],
+            'wilayah' => array_map(fn($x) => ['id' => (int) $x['id'], 'nama' => (string) $x['nama'], 'nilai' => $x['nilai']], self::baris($r)),
+            'dibuat_pada' => $r['dibuat_pada'] ?? null];
     }
 
     // ------------------------------------------------------------------ halaman

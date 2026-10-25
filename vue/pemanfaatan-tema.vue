@@ -6,6 +6,9 @@
                     <i :class="t.ikon + ' me-1'"></i>{{ t.judul }}
                 </a>
             </li>
+            <li class="nav-item" v-if="kecamatanUrl && registryOk">
+                <a class="nav-link py-1 px-3" :href="kecamatanUrl" title="Nilai daftar data per kecamatan dan desa menurut urusan"><i class="fa fa-map-signs me-1"></i>Data Kecamatan</a>
+            </li>
         </ul>
 
         <div v-if="!registryOk && diam" class="text-muted small"><!-- registry Pemanfaatan belum dikonfigurasi untuk portal ini --></div>
@@ -139,6 +142,8 @@ module.exports = {
         diam: { type: Boolean, default: false },
         // admin/webmaster: tampilkan tombol regenerasi snapshot (POST cmd=bangkitkan; server tetap memeriksa role)
         bolehBangkitkan: { type: Boolean, default: false },
+        // pil tambahan ke halaman Data Kecamatan (#11170); kosong = disembunyikan
+        kecamatanUrl: { type: String, default: '/sdi/pemanfaatan/kecamatan' },
     },
     data() {
         return { data: null, memuat: false, galat: '', belum: false, sedang: false };

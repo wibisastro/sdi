@@ -10,6 +10,9 @@ use App\sdi\model\index as ModelIndex;
  * GET  /sdi/pemanfaatan/data/{tema}    → JSON snapshot tema (publik, tanpa kueri; beranda = tema 'beranda')
  * GET  /sdi/pemanfaatan/tema           → JSON daftar tema
  * POST /sdi/pemanfaatan {cmd:"bangkitkan", tema:"<slug>"|"semua"} → hitung ulang snapshot — HANYA admin/webmaster
+ * GET  /sdi/pemanfaatan/kecamatan              → halaman Data Kecamatan (#11170): urusan → data → 27 kecamatan → desa
+ * GET  /sdi/pemanfaatan/kecdaftar?tahun=       → JSON {tahun_list, tahun, urusan: [{nama, n, data: [...]}]}
+ * GET  /sdi/pemanfaatan/kecnilai/{id}?kec=&tahun= → JSON nilai per kecamatan (kec=0, + kabupaten) atau per desa
  *
  * Halaman & data publik (authenticate 'public'). Snapshot selalu dihitung dengan kebijakan publik (sifat Terbuka)
  * apa pun role penekan tombol (model::kebijakan()). SQL hanya dari xml/pemanfaatan.<id domain>.xml.
@@ -61,6 +64,52 @@ class pemanfaatan extends \Gov2lib\api {
         global $self;
         $reg = $self->registry();
         return ['ok' => $reg['ok'], 'sebab' => $reg['sebab'], 'kabupaten' => $reg['kabupaten'], 'registry' => ['berkas' => $reg['berkas'], 'versi' => $reg['versi']], 'tema' => $self->daftarTema()];
+    }
+
+    /** GET /sdi/pemanfaatan/kecamatan — halaman publik Data Kecamatan (#11170). */
+    function kecamatan($vars = []) {
+        global $self, $doc;
+
+        $self->gov2nav->setDefaultNav('menu_all.xml');
+        $self->loadTable('');
+        $GLOBALS['vueData']['tema'] = 'kecamatan';
+        $doc->body("pageTitle", 'Pemanfaatan — Data Kecamatan');
+        $doc->body("subTitle", 'Nilai daftar data per kecamatan dan desa/kelurahan, menurut urusan pemerintahan');
+        $self->externalJS('pemanfaatanAssets.html');
+        $self->content('pemanfaatanKecamatan.html');
+    }
+
+    /** GET /sdi/pemanfaatan/kecdaftar?tahun= — daftar data bernilai kecamatan per urusan (tahun kosong → tahun terbaru yang berisi). */
+    function kecdaftar($vars = []) {
+        global $self;
+
+        $th = $self->kecTahun();
+        if (empty($th['ok'])) { return $this->gagalKec($th); }
+        $list = $th['tahun'];
+        $tahun = (int) ($_GET['tahun'] ?? 0);
+        if (!in_array($tahun, array_column($list, 'tahun'), true)) { $tahun = $list[0]['tahun'] ?? (int) date('Y'); }
+        $out = $self->kecDaftar($tahun);
+        if (empty($out['ok'])) { return $this->gagalKec($out); }
+        return $out + ['tahun_list' => $list];
+    }
+
+    /** GET /sdi/pemanfaatan/kecnilai/{id daftar_data}?kec={id kecamatan}&tahun= */
+    function kecnilai($vars = []) {
+        global $self;
+
+        $id = (int) ($vars['id'] ?? 0);
+        $tahun = (int) ($_GET['tahun'] ?? 0);
+        if ($id <= 0 || $tahun < 1900 || $tahun > 2100) {
+            return $this->gagalKec(['kode' => 'ParameterSalah', 'sebab' => 'id daftar data dan tahun wajib diisi']);
+        }
+        $out = $self->kecNilai($id, max(0, (int) ($_GET['kec'] ?? 0)), $tahun);
+        return empty($out['ok']) ? $this->gagalKec($out) : $out;
+    }
+
+    private function gagalKec(array $out): array {
+        $kode = (string) ($out['kode'] ?? 'Gagal');
+        http_response_code(in_array($kode, ['DataTidakAda'], true) ? 404 : ($kode === 'ParameterSalah' ? 422 : 503));
+        return ['ok' => false, 'kode' => $kode, 'sebab' => (string) ($out['sebab'] ?? ''), 'class' => 'is-warning', 'notification' => "{$kode}: " . (string) ($out['sebab'] ?? '')];
     }
 
     /** POST cmd=bangkitkan {tema} — hitung ulang snapshot; hanya admin/webmaster. */

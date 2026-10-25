@@ -1,0 +1,7 @@
+{# Pemanfaatan — Data Kecamatan (#11170, permintaan SDI Sumenep #11167). Komponen vue/pemanfaatan-kecamatan.vue membaca
+   GET /sdi/pemanfaatan/kecdaftar dan /kecnilai/{id} (kebijakan publik: Terbuka saja; cache berkas 1 jam) lalu menggambar
+   nilai 27 kecamatan dan desa/kelurahan dengan vue/apex-chart.vue. #}
+<pemanfaatan-kecamatan
+    :tema-list="temaList"
+    get-url="/sdi/pemanfaatan">
+</pemanfaatan-kecamatan>
