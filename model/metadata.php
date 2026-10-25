@@ -118,7 +118,7 @@ class metadata extends \Gov2lib\crudHandler
 
         $q = "SELECT parent.id, parent.referensi_id, parent.kodeindikator, parent.nama, parent.jenis, parent.jenis_spasial,
                 parent.cara_hitung, parent.formula, parent.type,
-                parent.deskripsi, parent.kata_kunci, parent.lisensi,
+                parent.deskripsi, parent.kata_kunci, parent.lisensi, parent.tingkat_produsen,
                 parent.urusan as urusan_lama, urusan.nama as urusan,
                 kl.nama as opd, satuan.nama as satuan
                 FROM {$this->tbl->table} parent
@@ -347,6 +347,10 @@ class metadata extends \Gov2lib\crudHandler
 
                     $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->table} WHERE id=%i", $id);
                 }
+                // #11183: instansi kecamatan → data khas kecamatan (tingkat kecamatan); OPD: kolom tidak disentuh
+                if (!empty($opd['id']) && $this->tingkatProdusenSah($opd['id'], '') === 'kecamatan') {
+                    $data['tingkat_produsen'] = 'kecamatan';
+                }
 
                 if($nama){
                     if ($exists) {
@@ -377,6 +381,21 @@ class metadata extends \Gov2lib\crudHandler
         return $response;
     }
 
+    /**
+     * Tingkat produsen nilai yang sah (#11183): instansi kecamatan (wilayah_id terisi) → selalu 'kecamatan'
+     * (data khas kecamatan itu); selain itu pilihan form bila dikenal, default 'kabupaten'.
+     */
+    public function tingkatProdusenSah($opdId, $tingkat): string
+    {
+        try {
+            $wilayahId = \DB::queryFirstField("SELECT wilayah_id FROM {$this->tbl->instansi} WHERE id=%i", (int) $opdId);
+        } catch (\MeekroDBException $e) {
+            $wilayahId = null;
+        }
+        if ((int) $wilayahId > 0) { return 'kecamatan'; }
+        return in_array($tingkat, ['kabupaten', 'kecamatan'], true) ? $tingkat : 'kabupaten';
+    }
+
     public function getDetail($id){
         global $doc, $self;
 
@@ -385,6 +404,7 @@ class metadata extends \Gov2lib\crudHandler
             $_query ="SELECT parent.kodeindikator as kode_indikator, parent.jadwal_rilis, parent.periode, parent.referensi_id,
                         parent.type, parent.formula, parent.cara_hitung,
                         parent.deskripsi, parent.kata_kunci, parent.lisensi, parent.kontak_nama, parent.kontak_email, parent.tanggal_terbit,
+                        parent.tingkat_produsen,
                         parent.jenis, parent.jenis_spasial, urusan.nama as urusan, satuan.rekap,
                         kd.sifat, pertumbuhan.nama as pertumbuhan, sd.definisi,
                         member_create.fullname as user_buat,

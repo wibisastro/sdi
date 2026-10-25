@@ -72,6 +72,8 @@ class metadata extends \Gov2lib\api {
 
         $data = array(
             'opd_id' => $_POST['opd_id'],
+            // #11183: instansi kecamatan selalu tingkat kecamatan (data khas kecamatan)
+            'tingkat_produsen' => $self->tingkatProdusenSah($_POST['opd_id'] ?? 0, $_POST['tingkat_produsen'] ?? ''),
             'sifat_data_id' => $_POST['sifat_data_id'] ?? 0,
             'satuan_id' => $_POST['satuan_id'] ?? 0,
             'referensi_id' => $referensiId,
@@ -129,6 +131,8 @@ class metadata extends \Gov2lib\api {
         $data = array(
             'id' => $_POST['id'],
             'opd_id' => $_POST['opd_id'],
+            // #11183: instansi kecamatan selalu tingkat kecamatan (data khas kecamatan)
+            'tingkat_produsen' => $self->tingkatProdusenSah($_POST['opd_id'] ?? 0, $_POST['tingkat_produsen'] ?? ''),
             'sifat_data_id' => $_POST['sifat_data_id'],
             'satuan_id' => $_POST['satuan_id'],
             'referensi_id' => $referensiId,

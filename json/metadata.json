@@ -11,10 +11,21 @@
 },{
     "name": "opd_id",
     "value": "",
-    "label": "Produsen Data",
+    "label": "Produsen Data (pengampu)",
     "error_message": "Produsen Data wajib dipilih",
     "type": "gov2component",
     "required": "true"
+},{
+    "name": "tingkat_produsen",
+    "value": "kabupaten",
+    "label": "Tingkat Produsen Nilai",
+    "error_message": "Tingkat produsen nilai harus dipilih",
+    "type": "select",
+    "required": "true",
+    "options": {
+        "kabupaten": "Kabupaten — instansi pengampu mengisi per desa, direkap ke kecamatan & kabupaten",
+        "kecamatan": "Kecamatan — tiap kecamatan mengisi nilai kecamatannya sendiri"
+    }
 },{
     "name": "kodeindikator",
     "value": "",

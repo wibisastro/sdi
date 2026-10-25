@@ -18,13 +18,16 @@ trait HistoryMetadataTrait
         'opd_id', 'sifat_data_id', 'satuan_id', 'referensi_id', 'pertumbuhan_id', 'urusan_id', 'data_formula_id',
         'kodeindikator', 'nama', 'jenis', 'jenis_spasial', 'type', 'prioritas', 'periode', 'urusan', 'formula',
         'cara_hitung', 'periode_tahun', 'jadwal_rilis',
+        // produsen kecamatan (#11183, sql/instansi_kecamatan.sql)
+        'tingkat_produsen',
         // metadata DCAT (sql/dcat_metadata.sql)
         'deskripsi', 'kata_kunci', 'lisensi', 'kontak_nama', 'kontak_email', 'tanggal_terbit',
     ];
 
     /** Label tampilan mengikuti json/metadata.json. */
     protected array $historyMetadataLabels = [
-        'opd_id' => 'Produsen Data',
+        'opd_id' => 'Produsen Data (pengampu)',
+        'tingkat_produsen' => 'Tingkat Produsen Nilai',
         'sifat_data_id' => 'Sifat Data',
         'satuan_id' => 'Satuan',
         'referensi_id' => 'Referensi',
