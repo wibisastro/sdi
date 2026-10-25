@@ -306,6 +306,7 @@ v_akses AS (
                 'Hasil dipotong pada batas baris; ORDER BY + LIMIT sendiri bila perlu. Waktu maksimum ' . self::DETIK . ' detik.',
                 'nilai = teks apa adanya; pakai nilai_angka untuk SUM/AVG (NULL bila bukan angka → tidak dihitung 0).',
                 'v_status sudah berisi satu status yang berlaku per (daftar_data_id, level, wilayah_id, tahun) — tidak perlu memilih created_at maksimum.',
+                'Sebut v_status hanya SEKALI per kueri dan saring level (+ wilayah_id bila bukan kabupaten) serta tahun: v_status dihitung dengan pewarisan wilayah, dan rujukan kedua (self-join/subkueri) membuat seluruhnya dihitung → melebihi batas waktu. Untuk "terbaru lintas tahun" pakai ROW_NUMBER() OVER (PARTITION BY daftar_data_id ORDER BY created_at DESC).',
                 'Dashboard pantau (#11162) menghitung status pada level = \'kabupaten\' (satu baris per daftar data per tahun; tanpa baris = belum ditelaah) dan "terisi" = nilai kabupaten tahun itu tidak kosong.',
             ],
             'tabel' => [
