@@ -1,14 +1,10 @@
-{# Landing portal SDI = chart Pemanfaatan per tema (#11158; rencana/sdi-pemanfaatan-kueri-chart.md §10).
-   Data dari MVC pemanfaatan (GET /sdi/pemanfaatan/data/{tema}, registry xml/pemanfaatan.<id domain>.xml);
-   pil tema menunjuk ke landing sendiri (/sdi/index/tema/{slug}). Portal tanpa registry → komponen diam
-   (landing kosong, seperti sebelum ada iframe). Iframe Looker Studio Sumenep yang dulu di sini dihapus. #}
-<pemanfaatan-tema
-    :tema="tema"
+{# Landing portal SDI = dashboard beranda (#11158; rencana/sdi-pemanfaatan-kueri-chart.md §11, mockup §11.1b).
+   Data = snapshot JSON tema registry `beranda` (GET /sdi/pemanfaatan/data/beranda), dibangkitkan admin
+   (tombol di kaki halaman, POST /sdi/pemanfaatan cmd=bangkitkan). Portal tanpa registry → komponen tidak merender. #}
+<pemanfaatan-beranda
     :tema-list="temaList"
     :registry-ok="registryOk"
-    :registry-sebab="registrySebab"
-    :kabupaten="kabupaten"
-    :diam="true"
-    page-url="/sdi/index/tema"
+    :boleh-bangkitkan="bolehBangkitkan"
+    tema="beranda"
     get-url="/sdi/pemanfaatan">
-</pemanfaatan-tema>
+</pemanfaatan-beranda>

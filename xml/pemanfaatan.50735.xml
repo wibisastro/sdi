@@ -6,6 +6,9 @@
 
   Satu <tema> = satu halaman /sdi/pemanfaatan/index/{slug}; satu <widget> = satu kartu. Atribut widget:
     chart     kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
+              beranda: hero | data (tak dirender) | kolom_tahun | barh | status | treemap | bulanan | daftar | ubin (tanpa sql, opsi.sumber)
+  <tema menu="0"> = tidak tampil di pil/daftar tema (beranda dirender di landing /sdi oleh vue/pemanfaatan-beranda.vue).
+  Data halaman = SNAPSHOT JSON yang dibangkitkan admin (POST cmd=bangkitkan), selalu dengan kebijakan publik.
     lebar     kolom bootstrap 1–12 (col-lg-*)      tinggi   px        polaritas  naik_baik (default) | turun_baik
     aktif="0" widget disimpan tapi tidak dijalankan/ditampilkan (menunggu koreksi data #11159)
   <opsi> = JSON: x (tahun) · seri (nama) · y (nilai) · kunci (id) · turun_baik [id] · sparkline <slug widget sumber>
@@ -16,7 +19,149 @@
     Tahun tanpa nilai TIDAK diisi 0 — celah sengaja ditampilkan. Angka di dalam IN (...) = id daftar_data → metadata sumber.
   Rancangan & alasan: rencana/sdi-pemanfaatan-kueri-chart.md (repo sdi). Tiket: #11158 (dev), #11159 (koreksi data).
 -->
-<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.0.0">
+<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.1.0">
+
+  <tema slug="beranda" judul="Beranda" ikon="fa fa-home" menu="0" ringkas="Dashboard halaman depan portal">
+    <keterangan>Dashboard halaman depan (landing /sdi). Hanya daftar data bersifat Terbuka. Snapshot dibangkitkan admin; rancangan rencana §11.</keterangan>
+    <widget slug="ringkas" judul="Ringkasan portal" chart="hero" lebar="12">
+      <opsi>{"eyebrow": "Satu Data Indonesia · Kabupaten Sumenep", "judul": "Data pembangunan Sumenep, terbuka untuk semua", "deskripsi": "Indikator kinerja daerah dan ribuan daftar data dari perangkat daerah, dihimpun walidata dan bisa diunduh bebas.", "tombol": [{"label": "Jelajahi dataset", "url": "/sdi/terbuka", "utama": true}, {"label": "Katalog DCAT (data.json)", "url": "/sdi/dcat"}]}</opsi>
+      <sql><![CDATA[
+SELECT (SELECT MAX(tahun) FROM v_tahun WHERE aktif = 1) AS tahun_aktif,
+       COUNT(*) AS daftar,
+       COUNT(DISTINCT d.opd_id) AS opd,
+       SUM(t.daftar_data_id IS NOT NULL) AS terisi
+FROM v_daftar d
+LEFT JOIN (
+  SELECT DISTINCT n.daftar_data_id FROM v_nilai n
+  WHERE n.tahun = (SELECT MAX(tahun) FROM v_tahun WHERE aktif = 1) AND n.nilai IS NOT NULL AND n.nilai <> ''
+) t ON t.daftar_data_id = d.id
+WHERE d.sifat = 'Terbuka'
+      ]]></sql>
+    </widget>
+    <widget slug="iku" judul="Indikator Kinerja Utama" chart="kpi" lebar="12">
+      <opsi>{"bagian": "Indikator Kinerja Utama", "bagian_ket": "Nilai tingkat kabupaten terakhir yang tersedia. Panah hijau berarti membaik menurut arah indikator.", "tautan": {"label": "Lihat tema IKU", "url": "/sdi/pemanfaatan/index/iku"}, "turun_baik": [5271, 5272], "sparkline": "iku_deret", "sparkline_y": "nilai"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
+FROM v_daftar d
+LEFT JOIN (
+  SELECT n.daftar_data_id, n.tahun, n.nilai_angka AS nilai,
+         LAG(n.nilai_angka) OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS nilai_sebelum,
+         LAG(n.tahun)       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun) AS tahun_sebelum,
+         ROW_NUMBER()       OVER (PARTITION BY n.daftar_data_id ORDER BY n.tahun DESC) AS rn
+  FROM v_nilai n
+  WHERE n.daftar_data_id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+) q ON q.daftar_data_id = d.id AND q.rn = 1
+WHERE d.id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+ORDER BY FIELD(d.id, 5269, 5270, 5271, 5272, 5273, 5274, 4819)
+      ]]></sql>
+    </widget>
+    <widget slug="iku_deret" judul="Deret IKU (sumber sparkline)" chart="data" lebar="12">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+  AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="per_tahun" judul="Daftar data terisi per tahun" chart="kolom_tahun" lebar="4">
+      <opsi>{"bagian": "Kesehatan data", "bagian_ket": "Seberapa lengkap daftar data terbuka sudah berisi nilai, dan siapa yang perlu dibantu."}</opsi>
+      <sql><![CDATA[
+SELECT 0 AS id, 'Daftar data terisi' AS nama, t.tahun,
+       ROUND(COUNT(DISTINCT x.daftar_data_id) / (SELECT COUNT(*) FROM v_daftar WHERE sifat = 'Terbuka') * 100, 1) AS nilai,
+       COUNT(DISTINCT x.daftar_data_id) AS terisi
+FROM v_tahun t
+LEFT JOIN (
+  SELECT DISTINCT n.daftar_data_id, n.tahun FROM v_nilai n
+  JOIN v_daftar d ON d.id = n.daftar_data_id AND d.sifat = 'Terbuka'
+  WHERE n.nilai IS NOT NULL AND n.nilai <> ''
+) x ON x.tahun = t.tahun
+GROUP BY t.tahun
+ORDER BY t.tahun
+      ]]></sql>
+      <catatan>Persen daftar data terbuka yang punya nilai pada tahun itu, di tingkat wilayah mana pun. Batang tua = tahun aktif.</catatan>
+    </widget>
+    <widget slug="opd" judul="Kelengkapan per OPD tahun aktif" chart="barh" lebar="4">
+      <opsi>{"n": 6, "label_rendah": "Perlu dibantu", "label_tinggi": "Terlengkap"}</opsi>
+      <sql><![CDATA[
+SELECT d.opd_id AS id, d.opd AS nama, COUNT(*) AS daftar, SUM(t.daftar_data_id IS NOT NULL) AS terisi,
+       ROUND(SUM(t.daftar_data_id IS NOT NULL) / COUNT(*) * 100, 1) AS nilai
+FROM v_daftar d
+LEFT JOIN (
+  SELECT DISTINCT n.daftar_data_id FROM v_nilai n
+  WHERE n.tahun = (SELECT MAX(tahun) FROM v_tahun WHERE aktif = 1) AND n.nilai IS NOT NULL AND n.nilai <> ''
+) t ON t.daftar_data_id = d.id
+WHERE d.sifat = 'Terbuka'
+GROUP BY d.opd_id, d.opd
+ORDER BY nilai, daftar DESC
+      ]]></sql>
+    </widget>
+    <widget slug="status" judul="Status pemeriksaan walidata tahun aktif" chart="status" lebar="4">
+      <opsi>{"label": {"approved": "Disetujui walidata", "pending": "Menunggu pemeriksaan", "rejected": "Ditolak, perlu perbaikan"}, "warna": {"approved": "#352c78", "pending": "#e0a33a", "rejected": "#b4471f"}}</opsi>
+      <sql><![CDATA[
+SELECT q.status AS nama, COUNT(*) AS nilai
+FROM (
+  SELECT s.daftar_data_id, s.status,
+         ROW_NUMBER() OVER (PARTITION BY s.daftar_data_id ORDER BY s.created_at DESC) AS rn
+  FROM v_status s
+  JOIN v_daftar d ON d.id = s.daftar_data_id AND d.sifat = 'Terbuka'
+  WHERE s.level = 'kabupaten' AND s.tahun = (SELECT MAX(tahun) FROM v_tahun WHERE aktif = 1)
+) q
+WHERE q.rn = 1
+GROUP BY q.status
+ORDER BY nilai DESC
+      ]]></sql>
+      <catatan>Status terakhir di tingkat kabupaten untuk daftar data yang sudah diajukan.</catatan>
+    </widget>
+    <widget slug="urusan" judul="Peta data per urusan" chart="treemap" lebar="12">
+      <opsi>{"bagian": "Peta data per urusan", "bagian_ket": "Ukuran kotak = jumlah daftar data. Warna makin tua = makin banyak yang sudah terisi tahun aktif.", "n": 15, "tautan_dasar": "/sdi/terbuka"}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(d.urusan_id, 0) AS id, COALESCE(NULLIF(TRIM(d.urusan), ''), 'Belum diberi urusan') AS nama,
+       COUNT(*) AS daftar, SUM(t.daftar_data_id IS NOT NULL) AS terisi
+FROM v_daftar d
+LEFT JOIN (
+  SELECT DISTINCT n.daftar_data_id FROM v_nilai n
+  WHERE n.tahun = (SELECT MAX(tahun) FROM v_tahun WHERE aktif = 1) AND n.nilai IS NOT NULL AND n.nilai <> ''
+) t ON t.daftar_data_id = d.id
+WHERE d.sifat = 'Terbuka'
+GROUP BY COALESCE(d.urusan_id, 0), COALESCE(NULLIF(TRIM(d.urusan), ''), 'Belum diberi urusan')
+ORDER BY daftar DESC
+      ]]></sql>
+    </widget>
+    <widget slug="bulanan" judul="Nilai diperbarui per bulan, 12 bulan terakhir" chart="bulanan" lebar="7" tinggi="220">
+      <opsi>{"bagian": "Denyut pembaruan", "bagian_ket": "Berapa banyak nilai yang diisi atau diperbarui produsen data setiap bulan."}</opsi>
+      <sql><![CDATA[
+SELECT DATE_FORMAT(n.modify_at, '%Y-%m') AS bulan, COUNT(*) AS nilai
+FROM v_nilai n
+JOIN v_daftar d ON d.id = n.daftar_data_id AND d.sifat = 'Terbuka'
+WHERE n.modify_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND n.nilai IS NOT NULL AND n.nilai <> ''
+GROUP BY DATE_FORMAT(n.modify_at, '%Y-%m')
+ORDER BY bulan
+      ]]></sql>
+      <catatan>Bulan tanpa pembaruan ditampilkan nol karena memang tidak ada pengisian.</catatan>
+    </widget>
+    <widget slug="terakhir" judul="Terakhir diperbarui" chart="daftar" lebar="5">
+      <opsi>{"n": 6, "tautan_dasar": "/sdi/dcat/index"}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.opd, x.tahun, x.waktu
+FROM (
+  SELECT n.daftar_data_id, n.tahun, MAX(n.modify_at) AS waktu
+  FROM v_nilai n
+  WHERE n.modify_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND n.nilai IS NOT NULL AND n.nilai <> ''
+  GROUP BY n.daftar_data_id, n.tahun
+) x
+JOIN v_daftar d ON d.id = x.daftar_data_id AND d.sifat = 'Terbuka'
+ORDER BY x.waktu DESC, d.id
+LIMIT 24
+      ]]></sql>
+    </widget>
+    <widget slug="ubin" judul="Jelajahi tema pembangunan" chart="ubin" lebar="12">
+      <opsi>{"bagian": "Jelajahi tema pembangunan", "bagian_ket": "Setiap tema berisi grafik lengkap dari data SDI.", "sumber": "iku", "peta": {"5269": "ipm", "5270": "pe", "5271": "kemiskinan", "5272": "tpt", "5273": "iks", "5274": "ikli", "4819": "iklh"}, "iku": {"nilai": "7", "tahun": "indikator"}}</opsi>
+      <sql></sql>
+    </widget>
+  </tema>
 
   <tema slug="iku" judul="Indeks Kinerja Utama (IKU)" ikon="fa fa-dashboard" ringkas="Capaian 7 indikator kinerja utama RPJMD tingkat kabupaten">
     <keterangan>Tujuh indikator kinerja utama RPJMD Kabupaten Sumenep (sumber BPS, kecuali IKLH dari Dinas Lingkungan Hidup). Tahun tanpa nilai ditampilkan sebagai celah, bukan nol.</keterangan>

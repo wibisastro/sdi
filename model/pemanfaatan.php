@@ -3,20 +3,22 @@
 namespace App\sdi\model;
 
 /**
- * Model menu Pemanfaatan — chart per tema (IKU, IPM, PE, Kemiskinan, TPT, IKS, IKLI, IKLH) dari KUERI TETAP
- * atas skema virtual v_* (#11158; rencana/sdi-pemanfaatan-kueri-chart.md repo sdi).
+ * Model menu Pemanfaatan + beranda dashboard — chart per tema dari SNAPSHOT JSON statis (#11158;
+ * rencana/sdi-pemanfaatan-kueri-chart.md §9–§11, repo sdi).
  *
- * Mewarisi model `kueri`: kebijakan() (sifat terlihat per sesi — publik = Terbuka), cte() v_*, periksa() (tokenizer),
- * jalankan() (READ ONLY + batas waktu/baris + audit). Yang ditambah di sini hanya:
- *  - registry per portal: xml/pemanfaatan.<domain id>.xml (fallback xml/pemanfaatan.xml) → tema → widget {sql, chart, opsi}
- *  - data(tema): jalankan semua widget tema, metadata sumber dari v_daftar, cache berkas 10 menit per (tema, kebijakan)
- *  - loadTable(): vueData halaman.
- * Tidak ada SQL dari klien: slug tema hanya memilih entri registry. Celah data (tahun tanpa nilai) sengaja TIDAK diisi 0.
+ * Alur:
+ *  - registry per portal  xml/pemanfaatan.<id domain>.xml (fallback xml/pemanfaatan.xml) → tema → widget {sql, chart, opsi}
+ *  - bangkitkan(tema|semua) — HANYA admin/webmaster (gerbang di controller): jalankan semua widget lewat kueri::jalankan()
+ *    (READ ONLY + batas + audit) dengan kebijakan PUBLIK yang dipaksa (sifat Terbuka saja, tanpa OPD Tertutup), lalu tulis
+ *    snapshot <dir>/<id domain>/<tema>.json secara atomik. Satu proses pada satu waktu (flock).
+ *  - data(tema) — publik: hanya MEMBACA snapshot; tidak pernah menjalankan kueri. Belum ada → SnapshotBelumAda.
+ * Kebijakan dipaksa publik karena berkas snapshot dibaca pengunjung anonim: data Terbatas/Tertutup yang terlihat oleh admin
+ * yang menekan tombol tidak boleh ikut tersimpan. SQL widget tidak ikut ke snapshot (publik tidak membutuhkannya).
+ * Lokasi snapshot: env SDI_PEMANFAATAN_SNAPSHOT_DIR → <app>/json/pemanfaatan (di-ignore git) → <temp>/sdi_pemanfaatan.
  */
 class pemanfaatan extends kueri
 {
-    const BATAS_BARIS = 500;      // per widget — chart deret tahun kabupaten jauh di bawah ini
-    const CACHE_DETIK = 600;      // env SDI_PEMANFAATAN_CACHE_DETIK (0 = tanpa cache)
+    const BATAS_BARIS = 500;      // per widget
 
     private ?array $registry = null;
 
@@ -25,28 +27,39 @@ class pemanfaatan extends kueri
         parent::__construct();
     }
 
+    /** Kebijakan selalu PUBLIK untuk model ini (snapshot dibaca anonim). Identitas penekan tombol tetap tercatat di audit. */
+    public function kebijakan(): array
+    {
+        $kb = parent::kebijakan();
+        $kb['sifat_terlihat'] = ['Terbuka'];
+        $kb['opd_tertutup'] = null;
+        $kb['opd_tertutup_nama'] = null;
+        return $kb;
+    }
+
     // ------------------------------------------------------------------ registry
+
+    private function idDomain(): string
+    {
+        global $config;
+        return preg_replace('/[^0-9A-Za-z_-]/', '', trim((string) ($config->domain->attr['id'] ?? ''))) ?: 'umum';
+    }
 
     /** Berkas registry portal aktif: xml/pemanfaatan.<id domain>.xml, lalu xml/pemanfaatan.xml. '' bila tidak ada. */
     public function registryBerkas(): string
     {
-        global $config;
-        $id = preg_replace('/[^0-9A-Za-z_-]/', '', trim((string) ($config->domain->attr['id'] ?? '')));
         $dir = __DIR__ . '/../xml';
-        $kandidat = [];
-        if ($id !== '') { $kandidat[] = "{$dir}/pemanfaatan.{$id}.xml"; }
-        $kandidat[] = "{$dir}/pemanfaatan.xml";
-        foreach ($kandidat as $f) {
+        foreach (["{$dir}/pemanfaatan.{$this->idDomain()}.xml", "{$dir}/pemanfaatan.xml"] as $f) {
             if (is_file($f)) { return $f; }
         }
         return '';
     }
 
-    /** Registry terurai: {ok, sebab?, kabupaten, id, versi, berkas, tema: {slug: {slug, judul, ikon, ringkas, keterangan, widget: [...]}}} */
+    /** Registry terurai: {ok, sebab?, kabupaten, id, versi, berkas, sha1, tema: {slug: {slug, judul, ikon, ringkas, keterangan, menu, widget: [...]}}} */
     public function registry(): array
     {
         if ($this->registry !== null) { return $this->registry; }
-        $reg = ['ok' => false, 'sebab' => '', 'kabupaten' => '', 'id' => '', 'versi' => '', 'berkas' => '', 'mtime' => 0, 'tema' => []];
+        $reg = ['ok' => false, 'sebab' => '', 'kabupaten' => '', 'id' => '', 'versi' => '', 'berkas' => '', 'sha1' => '', 'tema' => []];
         $f = $this->registryBerkas();
         if ($f === '') {
             $reg['sebab'] = 'registry Pemanfaatan belum dikonfigurasi untuk portal ini (xml/pemanfaatan.<id domain>.xml)';
@@ -63,7 +76,7 @@ class pemanfaatan extends kueri
         $reg['id'] = trim((string) ($xml['id'] ?? ''));
         $reg['versi'] = trim((string) ($xml['versi'] ?? ''));
         $reg['berkas'] = basename($f);
-        $reg['mtime'] = (int) filemtime($f);
+        $reg['sha1'] = (string) sha1_file($f);
         foreach ($xml->tema as $t) {
             $slug = strtolower(trim((string) ($t['slug'] ?? '')));
             if (!preg_match('/^[a-z0-9_-]{1,40}$/', $slug) || isset($reg['tema'][$slug])) { continue; }
@@ -74,6 +87,7 @@ class pemanfaatan extends kueri
                 'ikon' => trim((string) ($t['ikon'] ?? '')) ?: 'fa fa-bar-chart',
                 'ringkas' => trim((string) ($t['ringkas'] ?? '')),
                 'keterangan' => trim((string) $t->keterangan),
+                'menu' => (string) ($t['menu'] ?? '1') !== '0',   // menu="0": tidak tampil di pil/daftar tema (mis. beranda)
                 'widget' => [],
             ];
             foreach ($t->widget as $w) {
@@ -99,11 +113,12 @@ class pemanfaatan extends kueri
         return $this->registry = $reg;
     }
 
-    /** Daftar tema untuk navigasi: [{slug, judul, ikon, ringkas}] */
+    /** Daftar tema untuk navigasi (tanpa tema menu="0"): [{slug, judul, ikon, ringkas}] */
     public function daftarTema(): array
     {
         $out = [];
         foreach ($this->registry()['tema'] as $t) {
+            if (!$t['menu']) { continue; }
             $out[] = ['slug' => $t['slug'], 'judul' => $t['judul'], 'ikon' => $t['ikon'], 'ringkas' => $t['ringkas']];
         }
         return $out;
@@ -114,7 +129,7 @@ class pemanfaatan extends kueri
         return $this->registry()['tema'][strtolower(trim($slug))] ?? null;
     }
 
-    /** Semua angka di dalam `IN (...)` SQL = id daftar_data yang dirujuk → metadata sumber (hanya yang lolos kebijakan, lihat kueri::sumber()). */
+    /** Semua angka di dalam `IN (...)` SQL = id daftar_data yang dirujuk → metadata sumber (hanya yang lolos kebijakan). */
     public static function idDariSql(string $sql): array
     {
         $ids = [];
@@ -128,13 +143,133 @@ class pemanfaatan extends kueri
         return array_keys($ids);
     }
 
-    // ------------------------------------------------------------------ data
+    // ------------------------------------------------------------------ snapshot
+
+    /** Folder snapshot portal aktif (dibuat bila perlu). '' bila tidak ada yang bisa ditulis. */
+    public function snapshotDir(bool $buat = false): string
+    {
+        $env = trim((string) getenv('SDI_PEMANFAATAN_SNAPSHOT_DIR'));
+        $kandidat = [];
+        if ($env !== '') { $kandidat[] = rtrim($env, '/'); }
+        $kandidat[] = __DIR__ . '/../json/pemanfaatan';
+        $kandidat[] = rtrim(sys_get_temp_dir(), '/') . '/sdi_pemanfaatan';
+        foreach ($kandidat as $akar) {
+            $dir = "{$akar}/{$this->idDomain()}";
+            if (is_dir($dir) && (!$buat || is_writable($dir))) { return $dir; }
+            if ($buat && (is_dir($akar) ? is_writable($akar) : @mkdir($akar, 0775, true)) && (is_dir($dir) || @mkdir($dir, 0775, true)) && is_writable($dir)) {
+                return $dir;
+            }
+        }
+        return '';
+    }
+
+    private function snapshotBerkas(string $slug, bool $buat = false): string
+    {
+        $dir = $this->snapshotDir($buat);
+        return $dir === '' ? '' : "{$dir}/{$slug}.json";
+    }
+
+    /** Hitung satu tema (menjalankan kueri). Hanya dipanggil dari bangkitkan(). */
+    private function hitung(array $t, array $reg, array $kb): array
+    {
+        $t0 = microtime(true);
+        $widgets = [];
+        $ok = 0;
+        $galat = 0;
+        foreach ($t['widget'] as $w) {
+            $item = $w;
+            unset($item['sql']);
+            if ($w['sql'] === '' && !empty($w['opsi']['sumber'])) {
+                // widget turunan (mis. ubin tema) memakai baris widget lain di klien — tanpa kueri sendiri
+                $ok++;
+            } elseif ($w['sql'] === '') {
+                $item['galat'] = 'sql widget kosong di registry';
+                $galat++;
+            } else {
+                $r = $this->jalankan($w['sql'], self::BATAS_BARIS, self::idDariSql($w['sql']), "pemanfaatan:{$t['slug']}/{$w['slug']}");
+                if (empty($r['ok'])) {
+                    $item['galat'] = (string) ($r['sebab'] ?? 'kueri gagal');
+                    $galat++;
+                } else {
+                    $item['kolom'] = $r['kolom'];
+                    $item['baris'] = $r['baris'];
+                    $item['jumlah'] = $r['jumlah'];
+                    $item['terpotong'] = $r['terpotong'];
+                    $item['sumber'] = $r['sumber'];
+                    $ok++;
+                }
+            }
+            $widgets[] = $item;
+        }
+        $durasi = (int) round((microtime(true) - $t0) * 1000);
+        return [
+            'ok' => true,
+            'tema' => ['slug' => $t['slug'], 'judul' => $t['judul'], 'ikon' => $t['ikon'], 'ringkas' => $t['ringkas'], 'keterangan' => $t['keterangan']],
+            'widget' => $widgets,
+            'kebijakan' => ['sifat_terlihat' => $kb['sifat_terlihat'], 'kabupaten_id' => $kb['kabupaten_id']],
+            'tahun_aktif' => $kb['tahun_aktif'],
+            'kabupaten' => $reg['kabupaten'],
+            'snapshot' => [
+                'dibuat_pada' => date('c'),
+                'dibuat_oleh' => $kb['email'] ?: ($kb['role'] ?? ''),
+                'registry' => $reg['berkas'], 'registry_versi' => $reg['versi'], 'registry_sha1' => $reg['sha1'],
+                'durasi_ms' => $durasi, 'widget_ok' => $ok, 'widget_galat' => $galat,
+            ],
+        ];
+    }
 
     /**
-     * Data satu tema: tiap widget dijalankan lewat kueri::jalankan() (kebijakan sesi penanya → publik = Terbuka saja).
-     * @return array ok=true: tema, tema_list, widget[{slug,judul,chart,lebar,tinggi,polaritas,opsi,catatan,sql,kolom,baris,jumlah,terpotong,durasi_ms,sumber}|{…,galat}],
-     *               kebijakan, tahun_aktif, kabupaten, registry, ditarik_pada, dari_cache
-     *               ok=false: kode (RegistryKosong|TemaTidakAda), sebab, tema_list
+     * Bangkitkan snapshot satu tema atau semua (termasuk tema menu="0" seperti beranda). Gerbang admin ada di controller.
+     * @return array {ok, hasil: [{tema, ok, widget_ok, widget_galat, durasi_ms, sebab?}], dir} | {ok:false, kode, sebab}
+     */
+    public function bangkitkan(string $slug): array
+    {
+        $reg = $this->registry();
+        if (!$reg['ok']) {
+            return ['ok' => false, 'kode' => 'RegistryKosong', 'sebab' => $reg['sebab']];
+        }
+        $slug = strtolower(trim($slug));
+        if ($slug === '' || $slug === 'semua') {
+            $daftar = array_values($reg['tema']);
+        } else {
+            $t = $this->tema($slug);
+            if (!$t) {
+                return ['ok' => false, 'kode' => 'TemaTidakAda', 'sebab' => "tema '" . substr($slug, 0, 40) . "' tidak ada di registry"];
+            }
+            $daftar = [$t];
+        }
+        $dir = $this->snapshotDir(true);
+        if ($dir === '') {
+            return ['ok' => false, 'kode' => 'SnapshotTakBisaDitulis', 'sebab' => 'tidak ada folder snapshot yang bisa ditulis (atur SDI_PEMANFAATAN_SNAPSHOT_DIR)'];
+        }
+        $kunci = @fopen("{$dir}/.bangkitkan.lock", 'c');
+        if (!$kunci || !flock($kunci, LOCK_EX | LOCK_NB)) {
+            return ['ok' => false, 'kode' => 'SedangBerjalan', 'sebab' => 'regenerasi lain sedang berjalan; coba lagi sebentar lagi'];
+        }
+        @set_time_limit(300);
+        $kb = $this->kebijakan();
+        $hasil = [];
+        try {
+            foreach ($daftar as $t) {
+                $out = $this->hitung($t, $reg, $kb);
+                $f = "{$dir}/{$t['slug']}.json";
+                $tmp = $f . '.' . getmypid() . '.tmp';
+                $tulis = @file_put_contents($tmp, json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false && @rename($tmp, $f);
+                $hasil[] = ['tema' => $t['slug'], 'ok' => $tulis] + array_intersect_key($out['snapshot'], array_flip(['widget_ok', 'widget_galat', 'durasi_ms']))
+                    + ($tulis ? [] : ['sebab' => 'gagal menulis berkas snapshot']);
+            }
+        } finally {
+            flock($kunci, LOCK_UN);
+            fclose($kunci);
+        }
+        error_log(json_encode(['ev' => 'sdi.pemanfaatan.bangkitkan', 'email' => $kb['email'], 'role' => $kb['role'], 'tema' => array_column($hasil, 'tema'),
+            'ok' => count(array_filter(array_column($hasil, 'ok'))), 'ip' => $_SERVER['REMOTE_ADDR'] ?? '']));
+        return ['ok' => true, 'hasil' => $hasil, 'dir' => basename(dirname($dir)) . '/' . basename($dir)];
+    }
+
+    /**
+     * Data satu tema dari snapshot (publik, tanpa kueri).
+     * @return array ok=true: payload snapshot + tema_list ; ok=false: kode (RegistryKosong|TemaTidakAda|SnapshotBelumAda), sebab
      */
     public function data(string $slug): array
     {
@@ -146,102 +281,36 @@ class pemanfaatan extends kueri
         if (!$t) {
             return ['ok' => false, 'kode' => 'TemaTidakAda', 'sebab' => "tema '" . substr($slug, 0, 40) . "' tidak ada di registry", 'tema_list' => $this->daftarTema()];
         }
-        $kb = $this->kebijakan();
-        $cache = $this->cacheBaca($t['slug'], $kb, $reg['mtime']);
-        if ($cache !== null) {
-            $cache['dari_cache'] = true;
-            return $cache;
+        $f = $this->snapshotBerkas($t['slug']);
+        $isi = ($f !== '' && is_file($f)) ? json_decode((string) file_get_contents($f), true) : null;
+        if (!is_array($isi) || empty($isi['ok'])) {
+            return ['ok' => false, 'kode' => 'SnapshotBelumAda', 'sebab' => "data tema '{$t['judul']}' belum dibangkitkan",
+                'tema' => ['slug' => $t['slug'], 'judul' => $t['judul']], 'tema_list' => $this->daftarTema()];
         }
-        $widgets = [];
-        foreach ($t['widget'] as $w) {
-            $item = $w;
-            if ($w['sql'] === '') {
-                $item['galat'] = 'sql widget kosong di registry';
-            } else {
-                $ids = self::idDariSql($w['sql']);
-                $r = $this->jalankan($w['sql'], self::BATAS_BARIS, $ids, "pemanfaatan:{$t['slug']}/{$w['slug']}");
-                if (empty($r['ok'])) {
-                    $item['galat'] = (string) ($r['sebab'] ?? 'kueri gagal');
-                } else {
-                    $item['kolom'] = $r['kolom'];
-                    $item['baris'] = $r['baris'];
-                    $item['jumlah'] = $r['jumlah'];
-                    $item['terpotong'] = $r['terpotong'];
-                    $item['durasi_ms'] = $r['durasi_ms'];
-                    $item['sumber'] = $r['sumber'];
-                }
-            }
-            $widgets[] = $item;
-        }
-        $out = [
-            'ok' => true,
-            'tema' => ['slug' => $t['slug'], 'judul' => $t['judul'], 'ikon' => $t['ikon'], 'ringkas' => $t['ringkas'], 'keterangan' => $t['keterangan']],
-            'tema_list' => $this->daftarTema(),
-            'widget' => $widgets,
-            'kebijakan' => ['role' => $kb['role'], 'sifat_terlihat' => $kb['sifat_terlihat'], 'kabupaten_id' => $kb['kabupaten_id']],
-            'tahun_aktif' => $kb['tahun_aktif'],
-            'kabupaten' => $reg['kabupaten'],
-            'registry' => ['berkas' => $reg['berkas'], 'versi' => $reg['versi']],
-            'ditarik_pada' => date('c'),
-            'dari_cache' => false,
-        ];
-        $this->cacheTulis($t['slug'], $kb, $reg['mtime'], $out);
-        return $out;
-    }
-
-    // ------------------------------------------------------------------ cache berkas
-
-    private function cacheDetik(): int
-    {
-        $v = getenv('SDI_PEMANFAATAN_CACHE_DETIK');
-        if ($v === false || trim((string) $v) === '') { return self::CACHE_DETIK; }
-        $n = (int) $v;
-        return $n < 0 ? 0 : min($n, 86400);
-    }
-
-    /** Kunci = portal + tema + kebijakan (sifat, OPD Tertutup) + mtime registry → ubah registry = cache kedaluwarsa. */
-    private function cacheBerkas(string $slug, array $kb, int $mtime): string
-    {
-        $kunci = sha1(implode('|', [(string) $kb['kabupaten_id'], $slug, implode(',', $kb['sifat_terlihat']), (string) ($kb['opd_tertutup'] ?? ''), (string) $mtime]));
-        return rtrim(sys_get_temp_dir(), '/') . "/sdi_pemanfaatan_{$kunci}.json";
-    }
-
-    private function cacheBaca(string $slug, array $kb, int $mtime): ?array
-    {
-        $ttl = $this->cacheDetik();
-        if ($ttl <= 0) { return null; }
-        $f = $this->cacheBerkas($slug, $kb, $mtime);
-        if (!is_file($f) || (time() - (int) filemtime($f)) > $ttl) { return null; }
-        $isi = json_decode((string) file_get_contents($f), true);
-        return (is_array($isi) && !empty($isi['ok'])) ? $isi : null;
-    }
-
-    private function cacheTulis(string $slug, array $kb, int $mtime, array $out): void
-    {
-        if ($this->cacheDetik() <= 0) { return; }
-        $f = $this->cacheBerkas($slug, $kb, $mtime);
-        $tmp = $f . '.' . getmypid() . '.tmp';
-        if (@file_put_contents($tmp, json_encode($out)) !== false) {
-            @rename($tmp, $f);
-        }
+        $isi['tema_list'] = $this->daftarTema();
+        $isi['registry_berubah'] = (($isi['snapshot']['registry_sha1'] ?? '') !== $reg['sha1']);
+        return $isi;
     }
 
     // ------------------------------------------------------------------ halaman
 
-    /** vueData halaman: tema aktif (slug tak dikenal → tema pertama), daftar tema, status registry. */
+    /** vueData halaman: tema aktif (slug tak dikenal → tema menu pertama), daftar tema, status registry, hak regenerasi. */
     public function loadTable(string $slug = ''): array
     {
+        global $self;
         $reg = $this->registry();
         $list = $this->daftarTema();
         $slug = strtolower(trim($slug));
         if ($slug === '' || !isset($reg['tema'][$slug])) {
             $slug = $list ? $list[0]['slug'] : '';
         }
+        $role = (string) ($self->ses->val['userRole'] ?? '');
         $GLOBALS['vueData']['tema'] = $slug;
         $GLOBALS['vueData']['temaList'] = $list;
         $GLOBALS['vueData']['registryOk'] = $reg['ok'];
         $GLOBALS['vueData']['registrySebab'] = $reg['sebab'];
         $GLOBALS['vueData']['kabupaten'] = $reg['kabupaten'];
+        $GLOBALS['vueData']['bolehBangkitkan'] = !empty($self->ses->val['account_id']) && in_array($role, ['admin', 'webmaster'], true);
         return $slug !== '' ? ($reg['tema'][$slug] ?? []) : [];
     }
 }

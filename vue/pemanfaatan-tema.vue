@@ -13,6 +13,12 @@
             <i class="fa fa-exclamation-triangle me-1"></i>{{ registrySebab || 'Registry Pemanfaatan belum dikonfigurasi untuk portal ini.' }}
         </div>
         <div v-else-if="galat" class="alert alert-danger"><i class="fa fa-times-circle me-1"></i>{{ galat }}</div>
+        <div v-else-if="belum" class="alert alert-info d-flex flex-wrap align-items-center gap-2">
+            <span class="me-auto"><i class="fa fa-info-circle me-1"></i>Data tema ini belum dibangkitkan.<span v-if="!bolehBangkitkan"> Silakan kembali lagi nanti.</span></span>
+            <button v-if="bolehBangkitkan" type="button" class="btn btn-sm btn-primary" :disabled="sedang" @click="bangkitkan(tema)">
+                <span v-if="sedang" class="spinner-border spinner-border-sm me-1"></span>Bangkitkan sekarang
+            </button>
+        </div>
         <div v-else-if="memuat" class="text-muted py-5 text-center">
             <span class="spinner-border spinner-border-sm me-2" role="status"></span>Mengambil data…
         </div>
@@ -27,7 +33,10 @@
                         </div>
                         <span class="badge bg-light text-dark border" title="Sifat data yang boleh dilihat sesi ini">Sifat: {{ data.kebijakan.sifat_terlihat.join(', ') }}</span>
                         <span class="badge bg-light text-dark border">Tahun aktif {{ data.tahun_aktif }}</span>
-                        <span class="badge bg-light text-dark border" :title="data.ditarik_pada">Ditarik {{ waktu(data.ditarik_pada) }}<span v-if="data.dari_cache"> · cache</span></span>
+                        <span class="badge bg-light text-dark border" :title="'Snapshot dibangkitkan ' + (data.snapshot ? data.snapshot.dibuat_pada : '')">Data per {{ waktu(data.snapshot && data.snapshot.dibuat_pada) }}</span>
+                        <button v-if="bolehBangkitkan" type="button" class="btn btn-sm btn-outline-primary py-0" :disabled="sedang" @click="bangkitkan(tema)" title="Hitung ulang data tema ini dari basis data (hanya admin)">
+                            <span v-if="sedang" class="spinner-border spinner-border-sm me-1"></span><i v-else class="fa fa-refresh me-1"></i>Bangkitkan ulang
+                        </button>
                     </div>
                 </div>
             </div>
@@ -90,7 +99,8 @@
 </template>
 <script>
 /**
- * pemanfaatan-tema — chart per tema Pemanfaatan (#11158); dipasang di landing /sdi (view/index.html) dan halaman alias /sdi/pemanfaatan. Mengambil GET {getUrl}/data/{tema} (semua widget tema:
+ * pemanfaatan-tema — halaman tema Pemanfaatan (#11158). Data = snapshot JSON statis (GET {getUrl}/data/{tema});
+ * admin/webmaster melihat tombol "Bangkitkan ulang" (POST cmd=bangkitkan). Mengambil GET {getUrl}/data/{tema} (semua widget tema:
  * kolom/baris hasil kueri tetap atas v_* + metadata sumber), lalu merender tiap widget sesuai `chart` registry:
  *   kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
  * Baris format panjang (id, nama, satuan, opd, tahun, nilai) dipivot menjadi seri Apex; tahun tanpa nilai = null
@@ -110,13 +120,15 @@ module.exports = {
         registrySebab: { type: String, default: '' },
         kabupaten: { type: String, default: '' },
         getUrl: { type: String, default: '/sdi/pemanfaatan' },
-        // pangkal tautan pil tema; kosong = getUrl + '/index' (halaman MVC pemanfaatan). Landing memakai '/sdi/index/tema'.
+        // pangkal tautan pil tema; kosong = getUrl + '/index' (halaman MVC pemanfaatan). (landing kini memakai komponen pemanfaatan-beranda).
         pageUrl: { type: String, default: '' },
         // true = tanpa peringatan bila registry tidak ada (dipakai landing portal lain, mis. Kukar)
         diam: { type: Boolean, default: false },
+        // admin/webmaster: tampilkan tombol regenerasi snapshot (POST cmd=bangkitkan; server tetap memeriksa role)
+        bolehBangkitkan: { type: Boolean, default: false },
     },
     data() {
-        return { data: null, memuat: false, galat: '' };
+        return { data: null, memuat: false, galat: '', belum: false, sedang: false };
     },
     mounted() {
         if (this.registryOk && this.tema) { this.muat(); }
@@ -128,7 +140,7 @@ module.exports = {
         // ---------------------------------------------------------------- data
         muat() {
             var vm = this;
-            vm.memuat = true; vm.galat = ''; vm.data = null;
+            vm.memuat = true; vm.galat = ''; vm.belum = false; vm.data = null;
             axios.get(vm.getUrl + '/data/' + encodeURIComponent(vm.tema))
                 .then(function (res) {
                     var d = res.data || {};
@@ -137,9 +149,26 @@ module.exports = {
                 })
                 .catch(function (e) {
                     var r = e && e.response && e.response.data ? e.response.data : null;
+                    if (r && r.kode === 'SnapshotBelumAda') { vm.belum = true; return; }
                     vm.galat = (r && (r.notification || r.sebab)) || (e && e.message) || 'Gagal mengambil data.';
                 })
                 .finally(function () { vm.memuat = false; });
+        },
+        bangkitkan(slug) {
+            var vm = this;
+            if (!window.confirm('Hitung ulang data tema ini dari basis data? Proses bisa memakan waktu beberapa detik.')) return;
+            vm.sedang = true;
+            axios.post(vm.getUrl, { cmd: 'bangkitkan', tema: slug || 'semua' }, { headers: { Accept: 'application/json' } })
+                .then(function (res) {
+                    if (window.eventBus && res.data && res.data.notification) window.eventBus.$emit('openNotif', res.data);
+                    vm.muat();
+                })
+                .catch(function (e) {
+                    var r = e && e.response && e.response.data ? e.response.data : null;
+                    var pesan = (r && (r.notification || r.sebab)) || (e && e.message) || 'Regenerasi gagal.';
+                    if (window.eventBus) window.eventBus.$emit('openNotif', { class: 'is-danger', notification: pesan }); else window.alert(pesan);
+                })
+                .finally(function () { vm.sedang = false; });
         },
         idx(w, nama) {
             return (w.kolom || []).indexOf(nama);

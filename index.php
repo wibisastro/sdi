@@ -25,21 +25,13 @@ class index extends \Gov2lib\api {
         $this->prod = $_SERVER['SERVER_NAME'] == 'sdi.kukarkab.go.id';
     }
 
-    function index($vars = []) {
-        $this->landing('');
-    }
-
-    /** GET /sdi/index/tema/{slug} — landing dengan tema Pemanfaatan terpilih (iku|ipm|pe|kemiskinan|tpt|iks|ikli|iklh). */
-    function tema($vars = []) {
-        $this->landing(strtolower(trim((string) ($vars['id'] ?? ''))));
-    }
-
     /**
-     * Halaman depan = chart Pemanfaatan (#11158, rencana/sdi-pemanfaatan-kueri-chart.md §10): komponen
-     * vue/pemanfaatan-tema.vue membaca GET /sdi/pemanfaatan/data/{tema}; MVC `pemanfaatan` tetap penyedia data
-     * (registry per portal, snapshot). Portal tanpa registry → komponen diam (landing kosong seperti sebelumnya).
+     * Halaman depan = dashboard beranda (#11158, rencana/sdi-pemanfaatan-kueri-chart.md §11): komponen
+     * vue/pemanfaatan-beranda.vue membaca snapshot GET /sdi/pemanfaatan/data/beranda (tema registry menu="0").
+     * MVC `pemanfaatan` = penyedia data (registry per portal, snapshot JSON, regenerasi admin). Portal tanpa registry
+     * → komponen tidak merender apa pun (landing kosong seperti sebelumnya).
      */
-    private function landing(string $slug) {
+    function index($vars = []) {
         global $self,$doc;
 
         $self->gov2nav->setDefaultNav('menu_all.xml');
@@ -51,10 +43,10 @@ class index extends \Gov2lib\api {
         $doc->body("pageTitle", $template['name']);
         $self->loadTable();
 
-        // model pemanfaatan → vueData tema/temaList/registryOk + vendor ApexCharts di luar #app
+        // model pemanfaatan → vueData temaList/registryOk/bolehBangkitkan + vendor ApexCharts di luar #app
         $self->take('sdi', 'pemanfaatan');
-        $tema = $self->pemanfaatan->loadTable($slug);
-        $doc->body("subTitle", $tema ? ('Satu Data Indonesia — ' . $tema['judul']) : 'Satu Data Indonesia');
+        $self->pemanfaatan->loadTable('beranda');
+        $doc->body("subTitle", 'Satu Data Indonesia');
         $self->externalJS('pemanfaatanAssets.html');
         $self->content();
     }

@@ -2,6 +2,10 @@
 
 Kronologis versi MVC ini, terbaru di atas. Konteks: `/sdi/pemanfaatan/artefak`.
 
+## v1.2.0 — 2026-10-25
+- **Statis**: `data/{tema}` hanya membaca snapshot JSON; cmd baru `bangkitkan` (POST, admin/webmaster) menghitung ulang satu/semua tema dengan kebijakan publik dipaksa, tulis atomik + flock + audit; cache berkas 10 menit dihapus; SQL tidak ikut ke snapshot. Keputusan Wibi 2026-10-25 (rencana §9).
+- Tema registry `beranda` (`menu="0"`, 11 widget) untuk dashboard landing; komponen baru `vue/pemanfaatan-beranda.vue`; `vue/pemanfaatan-tema.vue` mendapat tombol "Bangkitkan ulang" + pesan "belum dibangkitkan". Menu kembali ke `/sdi/pemanfaatan/index/{slug}`. Rencana §11.
+
 ## v1.1.1 — 2026-10-25
 - MVC `analisis` (iframe Looker Studio: controller, model, view, dokumen, 4 rute, item menu *Analisis (Looker Studio)*) **dihapus** — keputusan Wibi 2026-10-25; Pemanfaatan sepenuhnya dari data SDI.
 - Blok "Cara hitung (SQL atas skema virtual v_*)" di kaki widget dihapus dari tampilan (publik tidak membutuhkannya); SQL tetap di registry dan JSON.

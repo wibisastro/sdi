@@ -7,3 +7,6 @@
 
 # Rahasia pertukaran sesi agen (MCP gov3sdi) — manual di server, JANGAN di-commit (rencana/gov3sdi-mcp.md)
 xml/agen.secret
+
+# Snapshot data Pemanfaatan/beranda — dibangkitkan admin di server (model/pemanfaatan.php::bangkitkan), bukan kode
+json/pemanfaatan/
