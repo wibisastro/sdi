@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Registry dashboard Pemeriksaan (MVC pantau, #11162; rencana/sdi-dashboard-grup-menu.md §3.4). Aturan placeholder: lihat pantau.pengumpulan.xml.
+  Status kabupaten (status_daftar_data level kabupaten) satu baris per (daftar data, tahun). Arti status menurut walidata.php:
+  pending = sudah ada telaah tetapi belum disetujui dua jenjang (Walidata Pendukung sudah, Walidata Daerah belum);
+  approved = disetujui Pendukung + Daerah; rejected = ada yang menolak; belum = belum ada telaah sama sekali.
+  telaah_daftar_data (9 GB) hanya dibaca untuk alasan penolakan, lewat indeks transaction_id per id (tier B).
+-->
+<grup slug="pemeriksaan" judul="Dashboard Pemeriksaan" ringkas="Pemantauan antrian telaah walidata dan pembina data" ikon="fa fa-check-square-o" peran="member" versi="1.0.0">
+
+  <bagian judul="Antrian per meja" ket="Siapa yang harus bertindak sekarang. Klik angka untuk daftarnya.">
+    <widget slug="antrian" judul="Antrian telaah tahun terpilih" chart="angka" lebar="12" tier="A" tautan="/sdi/walidata">
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Menunggu Walidata Pendukung' WHEN 2 THEN 'Menunggu Walidata Daerah' WHEN 3 THEN 'Ditolak, kembali ke produsen' ELSE 'Disetujui' END AS label,
+       CASE u.n WHEN 1 THEN a.pendukung WHEN 2 THEN a.daerah WHEN 3 THEN a.tolak ELSE a.setuju END AS jumlah,
+       a.total AS total,
+       CASE u.n WHEN 1 THEN 'nilai terisi, belum ada telaah' WHEN 2 THEN 'sudah ditelaah OPD, belum Diskominfo' WHEN 3 THEN 'produsen memperbaiki lalu diajukan ulang' ELSE 'status kabupaten approved' END AS ket,
+       CASE u.n WHEN 1 THEN 'pendukung' WHEN 2 THEN 'pending' WHEN 3 THEN 'rejected' ELSE 'approved' END AS kunci,
+       CASE u.n WHEN 4 THEN 'baik' WHEN 3 THEN 'buruk' ELSE 'waspada' END AS nada
+FROM (SELECT COUNT(*) AS total,
+             COALESCE(SUM(s.id IS NULL AND k.terisi = 1), 0) AS pendukung,
+             COALESCE(SUM(s.status = 'pending'), 0) AS daerah,
+             COALESCE(SUM(s.status = 'rejected'), 0) AS tolak,
+             COALESCE(SUM(s.status = 'approved'), 0) AS setuju
+      FROM v_daftar d
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+                 WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
+                 WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+      WHERE d.jenis <> 'Spasial' AND {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, COALESCE(s.status, 'belum') AS status, s.waktu AS sejak, DATEDIFF(NOW(), s.waktu) AS hari
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status, MAX(created_at) AS waktu FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.jenis <> 'Spasial' AND {opd}
+  AND ((({kunci} = 'pendukung') AND s.id IS NULL AND k.terisi = 1) OR s.status = {kunci})
+ORDER BY s.waktu, d.opd, d.nama
+      ]]></rinci>
+      <opsi>{"kolom_kartu": 4, "rinci_label": {"sejak": "Status sejak", "hari": "Hari"}}</opsi>
+      <catatan>Pending dibaca sebagai "menunggu Walidata Daerah" karena status pending ditulis setelah telaah pertama (Walidata Pendukung) dan berubah menjadi approved setelah Walidata Daerah menyetujui.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Komposisi status" ket="Seluruh daftar data non-spasial, tahun terpilih.">
+    <widget slug="status" judul="Status telaah tingkat kabupaten" chart="status" lebar="5" tier="A" tautan="/sdi/walidata">
+      <opsi>{"label": {"approved": "Disetujui", "pending": "Menunggu Walidata Daerah", "rejected": "Ditolak", "advise": "Diberi advis", "belum": "Belum ditelaah"}}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(s.status, 'belum') AS status, COUNT(*) AS jumlah
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+WHERE d.jenis <> 'Spasial' AND {opd}
+GROUP BY COALESCE(s.status, 'belum')
+ORDER BY MIN(FIELD(COALESCE(s.status, 'belum'), 'approved', 'pending', 'advise', 'rejected', 'belum'))
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, s.waktu AS sejak
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status, MAX(created_at) AS waktu FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+WHERE d.jenis <> 'Spasial' AND {opd} AND COALESCE(s.status, 'belum') = {kunci}
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+      <catatan>"Belum ditelaah" mencakup data yang nilainya belum terisi. Dashboard lama meleburnya ke pending.</catatan>
+    </widget>
+    <widget slug="status_opd" judul="Status per OPD" chart="kolom" lebar="7" tier="A" tinggi="640" tautan="/sdi/walidata">
+      <opsi>{"horizontal": true, "tumpuk": true, "label": {"approved": "Disetujui", "pending": "Menunggu Walidata Daerah", "rejected": "Ditolak", "advise": "Diberi advis", "belum": "Belum ditelaah"}}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(d.opd, '(tanpa OPD)') AS label, COALESCE(s.status, 'belum') AS seri, COUNT(*) AS jumlah
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+WHERE d.jenis <> 'Spasial' AND {opd}
+GROUP BY d.opd, COALESCE(s.status, 'belum')
+ORDER BY SUM(SUM(COALESCE(s.status, 'belum') <> 'approved')) OVER (PARTITION BY d.opd) DESC, d.opd
+      ]]></sql>
+      <catatan>OPD dengan antrian (selain disetujui) terbanyak di atas.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Umur dan denyut telaah" ket="Berapa lama antrian menunggu, dan apakah penelaah sedang bekerja.">
+    <widget slug="umur" judul="Umur antrian Walidata Daerah (pending)" chart="kolom" lebar="4" tier="A" tinggi="240">
+      <opsi>{"warna_tunggal": "#d9822b"}</opsi>
+      <sql><![CDATA[
+SELECT CASE WHEN DATEDIFF(NOW(), s.waktu) <= 7 THEN '≤ 7 hari'
+            WHEN DATEDIFF(NOW(), s.waktu) <= 30 THEN '8–30 hari'
+            WHEN DATEDIFF(NOW(), s.waktu) <= 90 THEN '31–90 hari'
+            ELSE '> 90 hari' END AS label,
+       COUNT(*) AS jumlah
+FROM (SELECT daftar_data_id AS id, MAX(created_at) AS waktu FROM v_status
+      WHERE level = 'kabupaten' AND tahun = {tahun} AND status = 'pending' GROUP BY daftar_data_id) s
+JOIN v_daftar d ON d.id = s.id
+WHERE {opd}
+GROUP BY label
+ORDER BY MIN(DATEDIFF(NOW(), s.waktu))
+      ]]></sql>
+    </widget>
+    <widget slug="denyut_telaah" judul="Status ditulis per hari (30 hari)" chart="denyut" lebar="4" tier="B" hari="30" tinggi="240">
+      <opsi>{"satuan": "hari", "tumpuk": true, "label": {"approved": "Disetujui", "pending": "Pending", "rejected": "Ditolak", "advise": "Advis"}}</opsi>
+      <sql><![CDATA[
+SELECT DATE(s.created_at) AS hari, s.status AS seri, COUNT(*) AS jumlah
+FROM v_status s JOIN v_daftar d ON d.id = s.daftar_data_id
+WHERE s.level = 'kabupaten' AND s.created_at >= {hari} AND {opd}
+GROUP BY DATE(s.created_at), s.status
+ORDER BY hari
+      ]]></sql>
+    </widget>
+    <widget slug="denyut_telaah_bulanan" judul="Status ditulis per bulan (12 bulan)" chart="denyut" lebar="4" tier="B" hari="365" tinggi="240">
+      <opsi>{"satuan": "bulan", "tumpuk": true, "label": {"approved": "Disetujui", "pending": "Pending", "rejected": "Ditolak", "advise": "Advis"}}</opsi>
+      <sql><![CDATA[
+SELECT DATE_FORMAT(s.created_at, '%Y-%m') AS hari, s.status AS seri, COUNT(*) AS jumlah
+FROM v_status s JOIN v_daftar d ON d.id = s.daftar_data_id
+WHERE s.level = 'kabupaten' AND s.created_at >= {hari} AND {opd}
+GROUP BY DATE_FORMAT(s.created_at, '%Y-%m'), s.status
+ORDER BY hari
+      ]]></sql>
+    </widget>
+  </bagian>
+
+  <bagian judul="Penolakan dan penelaah" ket="Alasan penolakan untuk ditindaklanjuti produsen, dan siapa yang menelaah.">
+    <widget slug="ditolak_alasan" judul="Ditolak beserta alasan" chart="tabel" lebar="7" tier="B" tinggi="360" tautan="/sdi/walidata">
+      <opsi>{"label": {"nama": "Daftar data", "opd": "OPD", "penelaah": "Penelaah", "catatan": "Alasan", "tanggal": "Tanggal"}, "sembunyi": ["id"], "tanggal": ["tanggal"], "kosong": "Tidak ada data yang ditolak."}</opsi>
+      <sql><![CDATA[
+SELECT r.id, d.nama, d.opd, t.walidata AS penelaah, t.catatan, t.created_at AS tanggal
+FROM (SELECT daftar_data_id AS id FROM v_status
+      WHERE level = 'kabupaten' AND tahun = {tahun} AND status = 'rejected' GROUP BY daftar_data_id) r
+JOIN v_daftar d ON d.id = r.id
+JOIN v_telaah t ON t.daftar_data_id = r.id AND t.level = 'kabupaten' AND t.tahun = {tahun}
+               AND t.status_telaah = 'active' AND t.review = 'rejected'
+WHERE {opd}
+ORDER BY t.created_at DESC
+      ]]></sql>
+    </widget>
+    <widget slug="penelaah" judul="Penelaah 12 bulan terakhir" chart="tabel" lebar="5" tier="B" hari="365" tinggi="360">
+      <opsi>{"label": {"penelaah": "Penelaah", "status_ditulis": "Status ditulis", "terakhir": "Terakhir"}, "tanggal": ["terakhir"], "kosong": "Belum ada telaah dalam 12 bulan terakhir."}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(a.nama, CONCAT('akun ', s.dibuat_oleh)) AS penelaah, COUNT(*) AS status_ditulis, MAX(s.created_at) AS terakhir
+FROM v_status s
+JOIN v_daftar d ON d.id = s.daftar_data_id
+LEFT JOIN v_akun a ON a.akun_id = s.dibuat_oleh
+WHERE s.level = 'kabupaten' AND s.created_at >= {hari} AND {opd}
+GROUP BY s.dibuat_oleh, a.nama
+ORDER BY terakhir DESC
+      ]]></sql>
+      <catatan>Dihitung dari status tingkat kabupaten yang ditulis tiap akun.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Pemeriksaan metadata" ket="Telaah Pembina Data atas metadata daftar data yang sudah punya standar data.">
+    <widget slug="pembina" judul="Telaah metadata oleh Pembina Data" chart="angka" lebar="12" tier="A" tautan="/sdi/pembinadata">
+      <opsi>{"kolom_kartu": 4}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Punya standar data' WHEN 2 THEN 'Metadata disetujui' WHEN 3 THEN 'Metadata ditolak' ELSE 'Belum ditelaah Pembina' END AS label,
+       CASE u.n WHEN 1 THEN a.standar WHEN 2 THEN a.ok WHEN 3 THEN a.tolak ELSE a.standar - a.ok - a.tolak END AS jumlah,
+       CASE u.n WHEN 1 THEN a.total ELSE a.standar END AS total,
+       CASE u.n WHEN 1 THEN 'syarat ditelaah Pembina' WHEN 2 THEN 'tahun terpilih' WHEN 3 THEN 'tahun terpilih' ELSE 'antrian Pembina Data' END AS ket,
+       CASE u.n WHEN 3 THEN 'buruk' WHEN 4 THEN 'waspada' WHEN 2 THEN 'baik' ELSE '' END AS nada
+FROM (SELECT COUNT(*) AS total, COUNT(st.id) AS standar,
+             COALESCE(SUM(st.id IS NOT NULL AND p.status = 'approved'), 0) AS ok,
+             COALESCE(SUM(st.id IS NOT NULL AND p.status = 'rejected'), 0) AS tolak
+      FROM v_daftar d
+      LEFT JOIN (SELECT daftar_data_id AS id FROM v_standar GROUP BY daftar_data_id) st ON st.id = d.id
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_pembina WHERE tahun = {tahun} GROUP BY daftar_data_id) p ON p.id = d.id
+      WHERE {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
+ORDER BY u.n
+      ]]></sql>
+    </widget>
+  </bagian>
+</grup>

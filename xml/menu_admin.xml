@@ -2,7 +2,7 @@
 <mainmenu>
 	<menu>
 		<caption>Dashboard</caption>
-		<url>/sdi/dashboard</url>
+		<url>/sdi/pantau</url>
 		<icon>fa fa-dashboard</icon>
 	</menu>
 	<menu>

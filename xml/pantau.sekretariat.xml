@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Registry dashboard Sekretariat (MVC pantau, #11162; rencana/sdi-dashboard-grup-menu.md §3.1). HANYA admin/webmaster (peran="admin").
+  Aturan placeholder: lihat pantau.pengumpulan.xml. Akun = tabel member (v_akun, tanpa email); "oleh" di tabel lain = account_id = v_akun.akun_id.
+  member.lastlogin_at hanya menyimpan login terakhir (bukan log), jadi tidak ada denyut login harian.
+-->
+<grup slug="sekretariat" judul="Dashboard Sekretariat" ringkas="Pemantauan kelembagaan: petugas, penugasan, dan keaktifan" ikon="fa fa-users" peran="admin" versi="1.0.0">
+
+  <bagian judul="Akun dan keaktifan" ket="Aktif = login dalam 30 hari terakhir. Klik kartu peran untuk daftar akunnya.">
+    <widget slug="akun" judul="Akun portal" chart="angka" lebar="12" tier="A" tautan="/sdi/sekretariat">
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Aktif 30 hari' WHEN 2 THEN 'Webmaster aktif' WHEN 3 THEN 'Admin aktif' WHEN 4 THEN 'Member aktif' ELSE 'Guest aktif' END AS label,
+       CASE u.n WHEN 1 THEN a.aktif WHEN 2 THEN a.wm_aktif WHEN 3 THEN a.adm_aktif WHEN 4 THEN a.mem_aktif ELSE a.gst_aktif END AS jumlah,
+       CASE u.n WHEN 1 THEN a.total WHEN 2 THEN a.wm WHEN 3 THEN a.adm WHEN 4 THEN a.mem ELSE a.gst END AS total,
+       CASE u.n WHEN 1 THEN CONCAT('dari ', a.total, ' akun terdaftar') WHEN 3 THEN 'walidata pendukung & daerah' WHEN 4 THEN 'produsen data' ELSE '' END AS ket,
+       CASE u.n WHEN 1 THEN 'semua' WHEN 2 THEN 'webmaster' WHEN 3 THEN 'admin' WHEN 4 THEN 'member' ELSE 'guest' END AS kunci,
+       CASE WHEN u.n IN (1, 3, 4) AND (CASE u.n WHEN 1 THEN a.aktif WHEN 3 THEN a.adm_aktif ELSE a.mem_aktif END) * 4 < (CASE u.n WHEN 1 THEN a.total WHEN 3 THEN a.adm ELSE a.mem END) THEN 'buruk' ELSE '' END AS nada
+FROM (SELECT COUNT(*) AS total, COALESCE(SUM(login_terakhir >= {hari}), 0) AS aktif,
+             COALESCE(SUM(peran = 'webmaster'), 0) AS wm, COALESCE(SUM(peran = 'webmaster' AND login_terakhir >= {hari}), 0) AS wm_aktif,
+             COALESCE(SUM(peran = 'admin'), 0) AS adm, COALESCE(SUM(peran = 'admin' AND login_terakhir >= {hari}), 0) AS adm_aktif,
+             COALESCE(SUM(peran = 'member'), 0) AS mem, COALESCE(SUM(peran = 'member' AND login_terakhir >= {hari}), 0) AS mem_aktif,
+             COALESCE(SUM(peran = 'guest'), 0) AS gst, COALESCE(SUM(peran = 'guest' AND login_terakhir >= {hari}), 0) AS gst_aktif
+      FROM v_akun) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT a.akun_id AS id, a.nama, a.peran, o.opd, a.login_terakhir, a.jumlah_login, a.status
+FROM v_akun a
+LEFT JOIN (SELECT p.akun_id, GROUP_CONCAT(x.nama ORDER BY x.nama SEPARATOR ', ') AS opd
+           FROM v_penugasan_opd p JOIN v_opd x ON x.id = p.opd_id GROUP BY p.akun_id) o ON o.akun_id = a.akun_id
+WHERE {kunci} = 'semua' OR a.peran = {kunci}
+ORDER BY (a.login_terakhir IS NULL), a.login_terakhir DESC
+      ]]></rinci>
+      <opsi>{"kolom_kartu": 5, "rinci_label": {"nama": "Nama", "peran": "Peran", "opd": "OPD ditugaskan", "login_terakhir": "Login terakhir", "jumlah_login": "Jumlah login"}}</opsi>
+    </widget>
+    <widget slug="login_ember" judul="Login terakhir per peran" chart="kolom" lebar="6" tier="A" tinggi="260">
+      <opsi>{"tumpuk": true, "label": {"webmaster": "Webmaster", "admin": "Admin", "member": "Member", "guest": "Guest"}, "warna": {"webmaster": "#493f94", "admin": "#5b4fb9", "member": "#2e8b57", "guest": "#8a6d3b"}}</opsi>
+      <sql><![CDATA[
+SELECT b.label, b.seri, b.jumlah FROM (
+  SELECT CASE WHEN a.login_terakhir IS NULL THEN 'belum pernah'
+              WHEN a.login_terakhir >= NOW() - INTERVAL 7 DAY THEN '≤ 7 hari'
+              WHEN a.login_terakhir >= NOW() - INTERVAL 30 DAY THEN '8–30 hari'
+              WHEN a.login_terakhir >= NOW() - INTERVAL 90 DAY THEN '31–90 hari'
+              WHEN a.login_terakhir >= NOW() - INTERVAL 365 DAY THEN '91–365 hari'
+              ELSE '> 1 tahun' END AS label,
+         a.peran AS seri, COUNT(*) AS jumlah,
+         MIN(CASE WHEN a.login_terakhir IS NULL THEN 99999 ELSE DATEDIFF(NOW(), a.login_terakhir) END) AS urut
+  FROM v_akun a
+  GROUP BY 1, 2
+) b
+ORDER BY CASE b.label WHEN '≤ 7 hari' THEN 1 WHEN '8–30 hari' THEN 2 WHEN '31–90 hari' THEN 3 WHEN '91–365 hari' THEN 4 WHEN '> 1 tahun' THEN 5 ELSE 6 END, b.seri
+      ]]></sql>
+    </widget>
+    <widget slug="penugasan" judul="Penugasan" chart="angka" lebar="6" tier="A" tautan="/sdi/opdmember">
+      <opsi>{"kolom_kartu": 2}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'OPD punya petugas' WHEN 2 THEN 'Akun ditugaskan ke OPD' WHEN 3 THEN 'Akun ditugaskan ke data' ELSE 'Akun ditugaskan ke wilayah' END AS label,
+       CASE u.n WHEN 1 THEN a.opd_ada WHEN 2 THEN a.akun_opd WHEN 3 THEN a.akun_data ELSE a.akun_wil END AS jumlah,
+       CASE u.n WHEN 1 THEN a.opd ELSE NULL END AS total,
+       CASE u.n WHEN 1 THEN 'perangkat daerah eselon 2' WHEN 3 THEN 'membatasi baris yang boleh diisi' WHEN 4 THEN 'membatasi wilayah isian' ELSE '' END AS ket,
+       NULL AS kunci, '' AS nada
+FROM (SELECT (SELECT COUNT(DISTINCT p.opd_id) FROM v_penugasan_opd p JOIN v_opd o ON o.id = p.opd_id WHERE o.level = 'eselon2') AS opd_ada,
+             (SELECT COUNT(*) FROM v_opd o WHERE o.level = 'eselon2') AS opd,
+             (SELECT COUNT(DISTINCT akun_id) FROM v_penugasan_opd) AS akun_opd,
+             (SELECT COUNT(DISTINCT akun_id) FROM v_penugasan_data) AS akun_data,
+             (SELECT COUNT(DISTINCT akun_id) FROM v_penugasan_wilayah) AS akun_wil) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
+ORDER BY u.n
+      ]]></sql>
+    </widget>
+  </bagian>
+
+  <bagian judul="Yang perlu dihubungi" ket="OPD tanpa petugas yang aktif, dan akun yang belum bisa bekerja.">
+    <widget slug="opd_tanpa_petugas" judul="OPD tanpa petugas aktif 30 hari" chart="daftar" lebar="6" tier="A" tautan="/sdi/opdmember">
+      <opsi>{"n": 10, "kosong": "Semua OPD punya petugas yang login dalam 30 hari terakhir."}</opsi>
+      <sql><![CDATA[
+SELECT o.id, o.nama AS judul,
+       CASE WHEN x.petugas IS NULL THEN 'belum ada petugas ditugaskan'
+            ELSE CONCAT(x.petugas, ' petugas · login terakhir ', COALESCE(DATE_FORMAT(x.terakhir, '%d-%m-%Y'), 'belum pernah')) END AS ket,
+       CASE WHEN x.petugas IS NULL THEN 'buruk' ELSE 'waspada' END AS nada
+FROM v_opd o
+LEFT JOIN (SELECT p.opd_id, COUNT(DISTINCT p.akun_id) AS petugas, MAX(a.login_terakhir) AS terakhir
+           FROM v_penugasan_opd p LEFT JOIN v_akun a ON a.akun_id = p.akun_id GROUP BY p.opd_id) x ON x.opd_id = o.id
+WHERE o.level = 'eselon2' AND (x.terakhir IS NULL OR x.terakhir < {hari})
+ORDER BY (x.terakhir IS NULL) DESC, x.terakhir
+      ]]></sql>
+    </widget>
+    <widget slug="tanpa_penugasan" judul="Member tanpa penugasan OPD" chart="daftar" lebar="6" tier="A" tautan="/sdi/opdmember">
+      <opsi>{"n": 10, "kosong": "Semua member sudah ditugaskan ke OPD.", "nada": "waspada"}</opsi>
+      <sql><![CDATA[
+SELECT a.akun_id AS id, a.nama AS judul,
+       CONCAT('login terakhir ', COALESCE(DATE_FORMAT(a.login_terakhir, '%d-%m-%Y'), 'belum pernah'), ' · ', a.jumlah_login, ' kali') AS ket
+FROM v_akun a
+LEFT JOIN v_penugasan_opd p ON p.akun_id = a.akun_id
+WHERE a.peran = 'member' AND p.akun_id IS NULL
+ORDER BY a.login_terakhir DESC
+      ]]></sql>
+      <catatan>Member tanpa penugasan OPD ditolak di halaman Pengumpulan (tidak bisa mengisi nilai).</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Petugas paling aktif" ket="Dari riwayat penyimpanan nilai.">
+    <widget slug="petugas_aktif" judul="Penyimpan nilai terbanyak (90 hari)" chart="tabel" lebar="7" tier="B" hari="90" tinggi="340">
+      <opsi>{"label": {"petugas": "Petugas", "simpan": "Nilai disimpan", "data": "Daftar data", "terakhir": "Terakhir"}, "tanggal": ["terakhir"], "kosong": "Tidak ada nilai yang disimpan dalam 90 hari terakhir."}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(a.nama, CONCAT('akun ', h.oleh)) AS petugas, COUNT(*) AS simpan, COUNT(DISTINCT h.daftar_data_id) AS data, MAX(h.dibuat) AS terakhir
+FROM v_riwayat_nilai h
+LEFT JOIN v_akun a ON a.akun_id = h.oleh
+WHERE h.dibuat >= {hari}
+GROUP BY h.oleh, a.nama
+ORDER BY simpan DESC
+LIMIT 15
+      ]]></sql>
+    </widget>
+    <widget slug="snapshot_pemanfaatan" judul="Kesehatan snapshot Pemanfaatan" chart="tabel" lebar="5" tier="A" tinggi="340" tautan="/sdi/pemanfaatan">
+      <opsi>{"sumber": "snapshot_pemanfaatan", "label": {"tema": "Tema", "dibangkitkan": "Dibangkitkan", "umur_jam": "Umur (jam)", "widget_gagal": "Widget gagal", "registry_berubah": "Registry berubah", "oleh": "Oleh"}, "tanggal": ["dibangkitkan"], "nada_kolom": {"umur_jam": [168, 720], "widget_gagal": [1, 1]}}</opsi>
+      <catatan>Halaman depan dan menu Pemanfaatan membaca snapshot ini. Registry berubah = registry diubah sesudah snapshot dibangkitkan; tekan "Bangkitkan ulang".</catatan>
+    </widget>
+  </bagian>
+</grup>

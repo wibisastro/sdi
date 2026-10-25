@@ -1,0 +1,13 @@
+{# Dashboard per grup menu — pemantauan proses, dibaca LIVE (#11162; rencana/sdi-dashboard-grup-menu.md repo sdi).
+   vue/pantau.vue memanggil GET /sdi/pantau/data/{grup}; kartu dirender vue/sdi-widget.vue (+ vue/apex-chart.vue,
+   ApexCharts dari vendor Cube lewat view/pemanfaatanAssets.html) dan panel Wilayah vue/pantau-wilayah.vue.
+   get-url absolut supaya tetap benar di /sdi/pantau/index/{grup}. #}
+<pantau
+    :grup="grup"
+    :grup-list="grupList"
+    :konteks="konteks"
+    :opd-list="opdList"
+    :tahun-list="tahunList"
+    :pesan-awal="pesanAwal"
+    get-url="/sdi/pantau">
+</pantau>

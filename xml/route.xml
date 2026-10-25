@@ -420,26 +420,6 @@
 		<handler>sdi\model\opd</handler>
 	</route>
 
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboard</uri>
-		<handler>sdi\model\dashboard</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboard/{cmd}[/{id}]</uri>
-		<handler>sdi\model\dashboard</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboard/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\dashboard</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/dashboard</uri>
-		<handler>sdi\model\dashboard</handler>
-	</route>
 
 	<route>
 		<method>GET</method>
@@ -1399,89 +1379,9 @@
 		<handler>sdi\model\perdataset</handler>
 	</route>
 
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardverval</uri>
-		<handler>sdi\model\dashboardverval</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardverval/{cmd}[/{id}]</uri>
-		<handler>sdi\model\dashboardverval</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardverval/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\dashboardverval</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/dashboardverval</uri>
-		<handler>sdi\model\dashboardverval</handler>
-	</route>
 	
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardsecre</uri>
-		<handler>sdi\model\dashboardsecre</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardsecre/{cmd}[/{id}]</uri>
-		<handler>sdi\model\dashboardsecre</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardsecre/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\dashboardsecre</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/dashboardsecre</uri>
-		<handler>sdi\model\dashboardsecre</handler>
-	</route>
 
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardcollecting</uri>
-		<handler>sdi\model\dashboardcollecting</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardcollecting/{cmd}[/{id}]</uri>
-		<handler>sdi\model\dashboardcollecting</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardcollecting/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\dashboardcollecting</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/dashboardcollecting</uri>
-		<handler>sdi\model\dashboardcollecting</handler>
-	</route>
 
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardplanning</uri>
-		<handler>sdi\model\dashboardplanning</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardplanning/{cmd}[/{id}]</uri>
-		<handler>sdi\model\dashboardplanning</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardplanning/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\dashboardplanning</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/dashboardplanning</uri>
-		<handler>sdi\model\dashboardplanning</handler>
-	</route>
 
 	<route>
 		<method>GET</method>
@@ -1756,26 +1656,6 @@
 		<handler>sdi\model\copy</handler>
 	</route>
 
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardpublished</uri>
-		<handler>sdi\model\dashboardpublished</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardpublished/{cmd}[/{id}]</uri>
-		<handler>sdi\model\dashboardpublished</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/dashboardpublished/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\dashboardpublished</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/dashboardpublished</uri>
-		<handler>sdi\model\dashboardpublished</handler>
-	</route>
 
 	<route>
 		<method>GET</method>
@@ -1955,6 +1835,22 @@
 		<method>POST</method>
 		<uri>/sdi/kueri</uri>
 		<handler>sdi\model\kueri</handler>
+	</route>
+	<!-- pantau: dashboard per grup menu, dibaca live untuk pemantauan proses (rencana/sdi-dashboard-grup-menu.md, #11162) -->
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pantau</uri>
+		<handler>sdi\model\pantau</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pantau/{cmd}[/{id}]</uri>
+		<handler>sdi\model\pantau</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/pantau/{cmd}/{scroll}/[{id}]</uri>
+		<handler>sdi\model\pantau</handler>
 	</route>
 	<!-- pemanfaatan: chart per tema dari kueri tetap atas v_* (menu Pemanfaatan; rencana/sdi-pemanfaatan-kueri-chart.md, #11158) -->
 	<route>

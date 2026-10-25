@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Registry dashboard Perencanaan (MVC pantau, #11162; rencana/sdi-dashboard-grup-menu.md §3.2). Aturan placeholder: lihat pantau.pengumpulan.xml.
+  Fokus: kelengkapan metadata sebagai prasyarat tahap berikutnya — kode indikator (e-Walidata), satuan (rekap), urusan (tematik),
+  standar data (Pembina), deskripsi/cara hitung (DCAT, pengguna data) — dan perubahan daftar data terakhir.
+-->
+<grup slug="perencanaan" judul="Dashboard Perencanaan" ringkas="Pemantauan penyusunan daftar data dan kelengkapan metadata" ikon="fa fa-pencil-square-o" peran="member" versi="1.0.0">
+
+  <bagian judul="Daftar data" ket="Seluruh daftar data portal (semua sifat).">
+    <widget slug="ringkas" judul="Komposisi daftar data" chart="angka" lebar="8" tier="A" tautan="/sdi/daftardata">
+      <opsi>{"kolom_kartu": 3}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Daftar data' WHEN 2 THEN 'Statistik' WHEN 3 THEN 'Spasial' WHEN 4 THEN 'Keuangan' WHEN 5 THEN 'Prioritas' ELSE 'Baru 30 hari' END AS label,
+       CASE u.n WHEN 1 THEN a.total WHEN 2 THEN a.stat WHEN 3 THEN a.spasial WHEN 4 THEN a.keu WHEN 5 THEN a.prio ELSE a.baru END AS jumlah,
+       CASE WHEN u.n IN (2, 3, 4, 5) THEN a.total ELSE NULL END AS total,
+       CASE u.n WHEN 1 THEN CONCAT(a.opd, ' OPD produsen') WHEN 6 THEN 'dibuat dalam 30 hari terakhir' ELSE '' END AS ket,
+       NULL AS kunci, '' AS nada
+FROM (SELECT COUNT(*) AS total, COALESCE(SUM(d.jenis = 'Statistik'), 0) AS stat, COALESCE(SUM(d.jenis = 'Spasial'), 0) AS spasial,
+             COALESCE(SUM(d.jenis = 'Keuangan'), 0) AS keu, COALESCE(SUM(d.prioritas = 'ya'), 0) AS prio,
+             COALESCE(SUM(d.created_at >= {hari}), 0) AS baru, COUNT(DISTINCT d.opd_id) AS opd
+      FROM v_daftar d WHERE {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) u
+ORDER BY u.n
+      ]]></sql>
+    </widget>
+    <widget slug="sifat" judul="Sifat data" chart="status" lebar="4" tier="A" tautan="/sdi/sifatdata">
+      <opsi>{"label": {"Terbuka": "Terbuka", "Terbatas": "Terbatas", "Tertutup": "Tertutup"}, "warna": {"Terbuka": "#2e8b57", "Terbatas": "#d9822b", "Tertutup": "#b5495b"}, "ikon": {"Terbuka": "fa-unlock", "Terbatas": "fa-users", "Tertutup": "fa-lock"}}</opsi>
+      <sql><![CDATA[
+SELECT d.sifat AS status, COUNT(*) AS jumlah
+FROM v_daftar d WHERE {opd}
+GROUP BY d.sifat
+ORDER BY FIELD(d.sifat, 'Terbuka', 'Terbatas', 'Tertutup')
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, d.jenis FROM v_daftar d WHERE {opd} AND d.sifat = {kunci} ORDER BY d.opd, d.nama
+      ]]></rinci>
+    </widget>
+  </bagian>
+
+  <bagian judul="Kelengkapan metadata" ket="Persentase daftar data yang sudah memiliki tiap unsur metadata. Klik baris untuk daftar yang belum.">
+    <widget slug="kelengkapan" judul="Unsur metadata terisi" chart="progress" lebar="6" tier="A" tautan="/sdi/metadata">
+      <opsi>{"n": 10, "ambang": [50, 90]}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Satuan' WHEN 2 THEN 'Urusan' WHEN 3 THEN 'Kode indikator' WHEN 4 THEN 'Standar data' WHEN 5 THEN 'Definisi (standar data)'
+                WHEN 6 THEN 'Cara hitung' WHEN 7 THEN 'Jadwal rilis' ELSE 'Deskripsi' END AS label,
+       CASE u.n WHEN 1 THEN a.satuan WHEN 2 THEN a.urusan WHEN 3 THEN a.kode WHEN 4 THEN a.standar WHEN 5 THEN a.definisi
+                WHEN 6 THEN a.cara WHEN 7 THEN a.jadwal ELSE a.deskripsi END AS jumlah,
+       a.total AS total,
+       CASE u.n WHEN 1 THEN 'satuan' WHEN 2 THEN 'urusan' WHEN 3 THEN 'kode' WHEN 4 THEN 'standar' WHEN 5 THEN 'definisi'
+                WHEN 6 THEN 'cara' WHEN 7 THEN 'jadwal' ELSE 'deskripsi' END AS kunci
+FROM (SELECT COUNT(*) AS total, COALESCE(SUM(m.ada_satuan), 0) AS satuan, COALESCE(SUM(m.ada_urusan), 0) AS urusan,
+             COALESCE(SUM(m.ada_kode), 0) AS kode, COUNT(st.id) AS standar, COALESCE(SUM(st.def), 0) AS definisi,
+             COALESCE(SUM(m.ada_cara_hitung), 0) AS cara, COALESCE(SUM(m.ada_jadwal), 0) AS jadwal, COALESCE(SUM(m.ada_deskripsi), 0) AS deskripsi
+      FROM v_daftar d
+      JOIN v_meta m ON m.id = d.id
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(ada_definisi) AS def FROM v_standar GROUP BY daftar_data_id) st ON st.id = d.id
+      WHERE {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, d.jenis
+FROM v_daftar d
+JOIN v_meta m ON m.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(ada_definisi) AS def FROM v_standar GROUP BY daftar_data_id) st ON st.id = d.id
+WHERE {opd}
+  AND (({kunci} = 'satuan' AND m.ada_satuan = 0) OR ({kunci} = 'urusan' AND m.ada_urusan = 0) OR ({kunci} = 'kode' AND m.ada_kode = 0)
+    OR ({kunci} = 'standar' AND st.id IS NULL) OR ({kunci} = 'definisi' AND COALESCE(st.def, 0) = 0)
+    OR ({kunci} = 'cara' AND m.ada_cara_hitung = 0) OR ({kunci} = 'jadwal' AND m.ada_jadwal = 0) OR ({kunci} = 'deskripsi' AND m.ada_deskripsi = 0))
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+      <catatan>Kode indikator dibutuhkan untuk push e-Walidata; satuan menentukan cara rekap; standar data menjadi syarat telaah Pembina Data.</catatan>
+    </widget>
+    <widget slug="kelengkapan_opd" judul="Metadata inti lengkap per OPD" chart="progress" lebar="6" tier="A" tautan="/sdi/metadata">
+      <opsi>{"n": 10, "ambang": [50, 90]}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(d.opd, '(tanpa OPD)') AS label,
+       COALESCE(SUM(m.ada_kode = 1 AND m.ada_satuan = 1 AND m.ada_urusan = 1 AND st.id IS NOT NULL), 0) AS jumlah,
+       COUNT(*) AS total, d.opd_id AS kunci
+FROM v_daftar d
+JOIN v_meta m ON m.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id FROM v_standar GROUP BY daftar_data_id) st ON st.id = d.id
+WHERE {opd}
+GROUP BY d.opd_id, d.opd
+ORDER BY COALESCE(SUM(m.ada_kode = 1 AND m.ada_satuan = 1 AND m.ada_urusan = 1 AND st.id IS NOT NULL), 0) / COUNT(*) ASC, COUNT(*) DESC
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama,
+       CONCAT_WS(', ', IF(m.ada_kode = 0, 'kode indikator', NULL), IF(m.ada_satuan = 0, 'satuan', NULL),
+                 IF(m.ada_urusan = 0, 'urusan', NULL), IF(st.id IS NULL, 'standar data', NULL)) AS kurang
+FROM v_daftar d
+JOIN v_meta m ON m.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id FROM v_standar GROUP BY daftar_data_id) st ON st.id = d.id
+WHERE d.opd_id = {kunci} AND NOT (m.ada_kode = 1 AND m.ada_satuan = 1 AND m.ada_urusan = 1 AND st.id IS NOT NULL)
+ORDER BY d.nama
+      ]]></rinci>
+      <catatan>Lengkap = punya kode indikator, satuan, urusan, dan standar data.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Kesiapan interoperabilitas dan anomali" ket="Kecocokan dengan referensi DSSD Kemendagri dan data yang perlu dibereskan.">
+    <widget slug="dssd" judul="Kode indikator vs referensi DSSD" chart="angka" lebar="6" tier="B" tautan="/sdi/ewalidata_ref_dssd">
+      <opsi>{"kolom_kartu": 3}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Cocok dengan DSSD' WHEN 2 THEN 'Kode tidak dikenal DSSD' ELSE 'Tanpa kode indikator' END AS label,
+       CASE u.n WHEN 1 THEN a.cocok WHEN 2 THEN a.asing ELSE a.tanpa END AS jumlah,
+       a.total AS total,
+       CASE u.n WHEN 1 THEN 'siap push e-Walidata' WHEN 2 THEN 'periksa penulisan kode' ELSE 'isi di Metadata' END AS ket,
+       CASE u.n WHEN 1 THEN NULL WHEN 2 THEN 'asing' ELSE 'tanpa' END AS kunci,
+       CASE u.n WHEN 1 THEN 'baik' WHEN 2 THEN 'waspada' ELSE 'buruk' END AS nada
+FROM (SELECT COUNT(*) AS total,
+             COALESCE(SUM(m.ada_kode = 1 AND r.kodeindikator IS NOT NULL), 0) AS cocok,
+             COALESCE(SUM(m.ada_kode = 1 AND r.kodeindikator IS NULL), 0) AS asing,
+             COALESCE(SUM(m.ada_kode = 0), 0) AS tanpa
+      FROM v_daftar d
+      JOIN v_meta m ON m.id = d.id
+      LEFT JOIN (SELECT kodeindikator FROM v_dssd GROUP BY kodeindikator) r ON r.kodeindikator = d.kodeindikator
+      WHERE {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, d.kodeindikator
+FROM v_daftar d
+JOIN v_meta m ON m.id = d.id
+LEFT JOIN (SELECT kodeindikator FROM v_dssd GROUP BY kodeindikator) r ON r.kodeindikator = d.kodeindikator
+WHERE {opd} AND (({kunci} = 'asing' AND m.ada_kode = 1 AND r.kodeindikator IS NULL) OR ({kunci} = 'tanpa' AND m.ada_kode = 0))
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+    </widget>
+    <widget slug="anomali" judul="Perlu dibereskan" chart="angka" lebar="6" tier="A">
+      <opsi>{"kolom_kartu": 3}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Standar data tanpa induk' WHEN 2 THEN 'Daftar data dengan >1 standar' ELSE 'Daftar data tanpa OPD' END AS label,
+       CASE u.n WHEN 1 THEN a.yatim WHEN 2 THEN a.ganda ELSE a.tanpa_opd END AS jumlah,
+       NULL AS total,
+       CASE u.n WHEN 1 THEN 'daftar datanya sudah dihapus' WHEN 2 THEN 'standar ganda membingungkan Pembina' ELSE 'tidak akan muncul di halaman OPD' END AS ket,
+       CASE u.n WHEN 1 THEN NULL WHEN 2 THEN 'ganda' ELSE 'tanpa_opd' END AS kunci,
+       'waspada' AS nada
+FROM (SELECT (SELECT COUNT(*) FROM v_standar s LEFT JOIN v_daftar d ON d.id = s.daftar_data_id WHERE d.id IS NULL) AS yatim,
+             (SELECT COUNT(*) FROM (SELECT s.daftar_data_id FROM v_standar s JOIN v_daftar d ON d.id = s.daftar_data_id WHERE {opd}
+                                    GROUP BY s.daftar_data_id HAVING COUNT(*) > 1) g) AS ganda,
+             (SELECT COUNT(*) FROM v_daftar d LEFT JOIN v_opd o ON o.id = d.opd_id WHERE o.id IS NULL) AS tanpa_opd) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, COALESCE(d.opd, '(tanpa OPD)') AS opd, x.n AS standar
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, COUNT(*) AS n FROM v_standar GROUP BY daftar_data_id) x ON x.id = d.id
+LEFT JOIN v_opd o ON o.id = d.opd_id
+WHERE ({kunci} = 'ganda' AND x.n > 1 AND {opd}) OR ({kunci} = 'tanpa_opd' AND o.id IS NULL)
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+    </widget>
+    <widget slug="tabel_pendukung" judul="Isian tabel perencanaan" chart="angka" lebar="12" tier="A">
+      <opsi>{"kolom_kartu": 4}</opsi>
+      <sql><![CDATA[
+SELECT CASE j.tabel WHEN 'standar_data' THEN 'Standar data' WHEN 'klasifikasi_data' THEN 'Klasifikasi' WHEN 'meta_data' THEN 'Metadata (tabel)' ELSE 'Interop' END AS label,
+       j.jumlah AS jumlah, NULL AS total,
+       CASE WHEN j.terakhir IS NULL THEN 'belum ada isian' ELSE CONCAT('terakhir ', DATE_FORMAT(j.terakhir, '%d-%m-%Y')) END AS ket,
+       NULL AS kunci,
+       CASE WHEN j.jumlah = 0 THEN 'waspada' ELSE '' END AS nada
+FROM v_jumlah_tabel j
+WHERE j.tabel IN ('standar_data', 'klasifikasi_data', 'meta_data', 'interop_data')
+ORDER BY FIELD(j.tabel, 'standar_data', 'klasifikasi_data', 'meta_data', 'interop_data')
+      ]]></sql>
+      <catatan>Jumlah baris seluruh portal (tidak disaring OPD). Tabel kosong ditampilkan apa adanya.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Perubahan terakhir" ket="Daftar data yang dibuat, diubah, dan dihapus.">
+    <widget slug="perubahan" judul="Perubahan daftar data per bulan (12 bulan)" chart="denyut" lebar="7" tier="B" hari="365" tinggi="240">
+      <opsi>{"satuan": "bulan", "tumpuk": false, "label": {"dibuat": "Dibuat", "diubah": "Diubah", "dihapus": "Dihapus"}, "warna": {"dibuat": "#2e8b57", "diubah": "#5b4fb9", "dihapus": "#b5495b"}}</opsi>
+      <sql><![CDATA[
+SELECT x.hari, x.seri, x.jumlah FROM (
+  SELECT DATE_FORMAT(d.created_at, '%Y-%m') AS hari, 'dibuat' AS seri, COUNT(*) AS jumlah
+  FROM v_daftar d WHERE d.created_at >= {hari} AND {opd} GROUP BY DATE_FORMAT(d.created_at, '%Y-%m')
+  UNION ALL
+  SELECT DATE_FORMAT(d.modify_at, '%Y-%m'), 'diubah', COUNT(*)
+  FROM v_daftar d WHERE d.modify_at >= {hari} AND {opd} GROUP BY DATE_FORMAT(d.modify_at, '%Y-%m')
+  UNION ALL
+  SELECT DATE_FORMAT(h.dihapus, '%Y-%m'), 'dihapus', COUNT(*)
+  FROM v_daftar_hapus h WHERE h.dihapus >= {hari} AND {opd:h} GROUP BY DATE_FORMAT(h.dihapus, '%Y-%m')
+) x
+ORDER BY x.hari
+      ]]></sql>
+      <catatan>Diubah = tanggal ubah terakhir tiap daftar data (bukan jumlah semua pengubahan).</catatan>
+    </widget>
+    <widget slug="terakhir_diubah" judul="Terakhir dibuat atau diubah" chart="daftar" lebar="5" tier="A" tautan="/sdi/daftardata">
+      <opsi>{"n": 8, "kosong": "Belum ada daftar data."}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama AS judul,
+       CONCAT(COALESCE(d.opd, '(tanpa OPD)'), ' · ', IF(d.modify_at IS NULL OR d.modify_at <= d.created_at, 'dibuat ', 'diubah '),
+              DATE_FORMAT(COALESCE(d.modify_at, d.created_at), '%d-%m-%Y %H:%i')) AS ket
+FROM v_daftar d
+WHERE {opd}
+ORDER BY COALESCE(d.modify_at, d.created_at) DESC
+LIMIT 10
+      ]]></sql>
+    </widget>
+  </bagian>
+</grup>

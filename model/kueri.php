@@ -25,6 +25,9 @@ class kueri extends basemodel
 
     const VIRTUAL = ['v_daftar', 'v_nilai', 'v_status', 'v_telaah', 'v_wilayah', 'v_opd', 'v_urusan', 'v_tahun'];
 
+    /** true: audit tidak mencatat kueri yang berhasil (turunan dengan banyak kueri per permintaan mencatat ringkasan sendiri). */
+    protected bool $auditSenyap = false;
+
     const KATA_TERLARANG = [
         'insert', 'update', 'delete', 'replace', 'drop', 'alter', 'create', 'truncate', 'rename', 'grant', 'revoke',
         'load', 'outfile', 'dumpfile', 'infile', 'into', 'handler', 'call', 'lock', 'unlock', 'set', 'sleep', 'benchmark',
@@ -129,7 +132,7 @@ class kueri extends basemodel
     // ------------------------------------------------------------------ skema virtual
 
     /** Kolom opsional daftar_data (ditambah sql/dcat_metadata.sql); bila belum ada → NULL supaya kueri tetap jalan. */
-    private function kolomDaftar(): array
+    protected function kolomDaftar(): array
     {
         static $ada = null;
         if ($ada === null) {
@@ -145,7 +148,7 @@ class kueri extends basemodel
         return $ada;
     }
 
-    private function kolomAtauNull(string $kolom, string $alias = ''): string
+    protected function kolomAtauNull(string $kolom, string $alias = ''): string
     {
         $ada = $this->kolomDaftar();
         $alias = $alias ?: $kolom;
@@ -159,6 +162,10 @@ class kueri extends basemodel
         $syarat = "sd.sifat IN ({$sifatIn})";
         if (!empty($kb['opd_tertutup'])) {
             $syarat = "({$syarat} OR (sd.sifat = 'Tertutup' AND d.opd_id = " . (int) $kb['opd_tertutup'] . "))";
+        }
+        if (!empty($kb['semua_sifat'])) {
+            // mode pemantauan (model pantau): semua daftar data ikut DIHITUNG; kolom nilai tidak tersedia di mode itu
+            $syarat = '1=1';
         }
         $kab = (int) $kb['kabupaten_id'];
         $t = $this->tbl;
@@ -193,7 +200,7 @@ v_nilai AS (
 ),
 v_status AS (
   SELECT s.daftar_data_id, s.opd_id, s.level_label AS level, s.wilayah_id, s.wilayah_parent_id,
-         s.periode_tahun AS tahun, s.nama AS status, s.created_at
+         s.periode_tahun AS tahun, s.nama AS status, s.created_at, s.created_by AS dibuat_oleh
   FROM {$t->status_daftar_data} s
   WHERE s.daftar_data_id IN (SELECT id FROM v_daftar)
 ),
@@ -238,7 +245,7 @@ v_tahun AS (
                 'Hasil dipotong pada batas baris; ORDER BY + LIMIT sendiri bila perlu. Waktu maksimum ' . self::DETIK . ' detik.',
                 'nilai = teks apa adanya; pakai nilai_angka untuk SUM/AVG (NULL bila bukan angka → tidak dihitung 0).',
                 'Status telaah terbaru per (daftar_data_id, level, wilayah_id, tahun): ambil baris v_status dengan created_at maksimum.',
-                'Dashboard portal menghitung status pada level = \'kabupaten\' (view_status) dan "terisi" = ada baris v_nilai (chart_dashboard).',
+                'Dashboard pantau (#11162) menghitung status pada level = \'kabupaten\' (satu baris per daftar data per tahun; tanpa baris = belum ditelaah) dan "terisi" = nilai kabupaten tahun itu tidak kosong.',
             ],
             'tabel' => [
                 'v_daftar' => ['keterangan' => 'Daftar data (metadata) yang BOLEH dilihat penanya — sudah disaring sifat/OPD.',
@@ -246,7 +253,7 @@ v_tahun AS (
                 'v_nilai' => ['keterangan' => 'Nilai per wilayah per tahun (tabel dataset) untuk daftar data yang terlihat.',
                     'kolom' => ['daftar_data_id', 'level (kabupaten|kecamatan|kelurahan)', 'wilayah_id', 'kab_id', 'kec_id', 'kel_id', 'wilayah (nama)', 'tahun', 'nilai (teks)', 'nilai_angka (DECIMAL atau NULL)', 'modify_at']],
                 'v_status' => ['keterangan' => 'Riwayat status pemeriksaan walidata (status_daftar_data).',
-                    'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'wilayah_parent_id', 'tahun', 'status (pending|approved|advise|rejected)', 'created_at']],
+                    'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'wilayah_parent_id', 'tahun', 'status (pending|approved|advise|rejected)', 'created_at', 'dibuat_oleh (account_id penelaah)']],
                 'v_telaah' => ['keterangan' => 'Riwayat telaah (telaah_daftar_data): walidata daerah/pendukung/pembina.',
                     'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'tahun', 'walidata', 'review (pending|approved|advise|rejected)', 'status_telaah (active|archived)', 'catatan', 'penelaah', 'created_at']],
                 'v_wilayah' => ['keterangan' => 'Wilayah kabupaten portal: kabupaten, kecamatan, desa/kelurahan.',
@@ -277,6 +284,12 @@ v_tahun AS (
     }
 
     /** @return string|null alasan penolakan, null bila lolos */
+    /** Tabel virtual yang boleh disebut SQL pengguna (turunan boleh menambah/mengurangi). */
+    public function virtual(): array
+    {
+        return self::VIRTUAL;
+    }
+
     public function periksa(string $sql): ?string
     {
         $sql = trim($sql);
@@ -295,7 +308,8 @@ v_tahun AS (
 
         $terlarang = array_flip(self::KATA_TERLARANG);
         $sistem = array_flip(self::SKEMA_SISTEM);
-        $virtual = array_flip(self::VIRTUAL);
+        $daftarVirtual = $this->virtual();
+        $virtual = array_flip($daftarVirtual);
         $n = count($tok);
         // Mesin keadaan: setiap referensi tabel (sesudah FROM/JOIN/STRAIGHT_JOIN/TABLE, sesudah koma di daftar FROM,
         // atau sesudah "(" yang membuka referensi tabel) WAJIB tabel virtual v_* atau subkueri SELECT.
@@ -313,7 +327,7 @@ v_tahun AS (
                 }
                 if (isset($sistem[$t])) { return "skema sistem '{$t}' tidak diizinkan"; }
                 if (str_starts_with($t, 'v_') && !isset($virtual[$t])) {
-                    return "tabel virtual '{$t}' tidak dikenal; yang ada: " . implode(', ', self::VIRTUAL);
+                    return "tabel virtual '{$t}' tidak dikenal; yang ada: " . implode(', ', $daftarVirtual);
                 }
             }
             if ($harapTabel) {
@@ -324,7 +338,7 @@ v_tahun AS (
                 if ($t === 'dual') { continue; }
                 if (!$identifier) { return 'nama tabel tidak valid sesudah FROM/JOIN'; }
                 if (!isset($virtual[$t])) {
-                    return "'{$t}' bukan tabel virtual; hanya " . implode(', ', self::VIRTUAL) . " yang boleh dibaca";
+                    return "'{$t}' bukan tabel virtual; hanya " . implode(', ', $daftarVirtual) . " yang boleh dibaca";
                 }
                 if ($berikut === '.') { return "nama tabel berkualifikasi skema ('{$t}.…') tidak diizinkan"; }
                 continue;
@@ -449,6 +463,7 @@ v_tahun AS (
 
     private function audit(string $hasil, array $kb, string $sql, array $extra = []): void
     {
+        if ($this->auditSenyap && $hasil === 'ok') { return; }
         error_log(json_encode(array_merge([
             'ev' => 'sdi.kueri', 'hasil' => $hasil, 'email' => $kb['email'], 'role' => $kb['role'],
             'sifat' => implode(',', $kb['sifat_terlihat']), 'opd_tertutup' => $kb['opd_tertutup'],

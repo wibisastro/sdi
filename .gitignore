@@ -10,3 +10,6 @@ xml/agen.secret
 
 # Snapshot data Pemanfaatan/beranda — dibangkitkan admin di server (model/pemanfaatan.php::bangkitkan), bukan kode
 json/pemanfaatan/
+
+# Cache dashboard pantau (tier B/C, umur 60 dtk/10 mnt) — dibuat otomatis di server (model/pantau.php), bukan kode
+json/pantau/

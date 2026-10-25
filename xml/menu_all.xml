@@ -5,7 +5,7 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
-			<url>/sdi/dashboardsecre</url>
+			<url>/sdi/pantau/index/sekretariat</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>
@@ -57,7 +57,7 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
-			<url>/sdi/dashboardplanning</url>
+			<url>/sdi/pantau/index/perencanaan</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>
@@ -125,7 +125,7 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
-			<url>/sdi/dashboardcollecting</url>
+			<url>/sdi/pantau/index/pengumpulan</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>
@@ -144,7 +144,7 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
-			<url>/sdi/dashboardverval</url>
+			<url>/sdi/pantau/index/pemeriksaan</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>
@@ -168,7 +168,7 @@
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
-			<url>/sdi/dashboardpublished</url>
+			<url>/sdi/pantau/index/penyebarluasan</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
 		<menu>

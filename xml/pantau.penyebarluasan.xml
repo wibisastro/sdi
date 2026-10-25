@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Registry dashboard Penyebarluasan (MVC pantau, #11162; rencana/sdi-dashboard-grup-menu.md §3.5). Aturan placeholder: lihat pantau.pengumpulan.xml.
+  Halaman Terbuka dan katalog DCAT menerbitkan nilai apa adanya (tidak disaring status approved). Karena itu angka yang dikejar
+  ke nol adalah "Terbuka tetapi belum disetujui": data yang sudah tampil ke publik tanpa telaah selesai.
+-->
+<grup slug="penyebarluasan" judul="Dashboard Penyebarluasan" ringkas="Pemantauan data yang terbit ke publik, katalog DCAT, dan e-Walidata" ikon="fa fa-share-alt" peran="member" versi="1.0.0">
+
+  <bagian judul="Kelayakan terbit" ket="Daftar data bersifat Terbuka (non-spasial), tahun terpilih. Klik angka untuk daftarnya.">
+    <widget slug="layak" judul="Data Terbuka tahun terpilih" chart="angka" lebar="12" tier="A" tautan="/sdi/terbuka">
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Layak terbit' WHEN 2 THEN 'Tampil publik, belum disetujui' WHEN 3 THEN 'Terbuka tanpa nilai' ELSE 'Daftar data Terbuka' END AS label,
+       CASE u.n WHEN 1 THEN a.layak WHEN 2 THEN a.belum_ok WHEN 3 THEN a.kosong ELSE a.total END AS jumlah,
+       CASE WHEN u.n < 4 THEN a.total ELSE NULL END AS total,
+       CASE u.n WHEN 1 THEN 'Terbuka, disetujui, dan terisi' WHEN 2 THEN 'terisi tetapi telaah belum selesai — kejar ke nol' WHEN 3 THEN 'halaman Terbuka menampilkan kosong' ELSE CONCAT(a.opd, ' OPD') END AS ket,
+       CASE u.n WHEN 1 THEN 'layak' WHEN 2 THEN 'belum_ok' WHEN 3 THEN 'kosong' ELSE NULL END AS kunci,
+       CASE u.n WHEN 1 THEN 'baik' WHEN 2 THEN 'buruk' WHEN 3 THEN 'waspada' ELSE '' END AS nada
+FROM (SELECT COUNT(*) AS total, COUNT(DISTINCT d.opd_id) AS opd,
+             COALESCE(SUM(s.status = 'approved' AND k.terisi = 1), 0) AS layak,
+             COALESCE(SUM(k.terisi = 1 AND COALESCE(s.status, '') <> 'approved'), 0) AS belum_ok,
+             COALESCE(SUM(COALESCE(k.terisi, 0) = 0), 0) AS kosong
+      FROM v_daftar d
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+                 WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
+                 WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+      WHERE d.sifat = 'Terbuka' AND d.jenis <> 'Spasial' AND {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, COALESCE(s.status, 'belum') AS status,
+       CASE WHEN k.terisi = 1 THEN 'terisi' ELSE 'kosong' END AS keadaan
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.sifat = 'Terbuka' AND d.jenis <> 'Spasial' AND {opd}
+  AND (({kunci} = 'layak' AND s.status = 'approved' AND k.terisi = 1)
+    OR ({kunci} = 'belum_ok' AND k.terisi = 1 AND COALESCE(s.status, '') <> 'approved')
+    OR ({kunci} = 'kosong' AND COALESCE(k.terisi, 0) = 0))
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+      <opsi>{"kolom_kartu": 4, "rinci_label": {"status": "Status telaah", "keadaan": "Nilai kabupaten"}, "rinci_tautan": "/sdi/dcat/index/{id}"}</opsi>
+    </widget>
+  </bagian>
+
+  <bagian judul="Per OPD dan per tahun" ket="Siapa yang datanya paling siap terbit, dan perkembangan lintas tahun.">
+    <widget slug="opd_terbit" judul="Layak terbit per OPD" chart="progress" lebar="6" tier="A" tautan="/sdi/terbuka">
+      <opsi>{"n": 10, "ambang": [40, 75]}</opsi>
+      <sql><![CDATA[
+SELECT COALESCE(d.opd, '(tanpa OPD)') AS label, COALESCE(SUM(s.status = 'approved' AND k.terisi = 1), 0) AS jumlah, COUNT(*) AS total, d.opd_id AS kunci
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.sifat = 'Terbuka' AND d.jenis <> 'Spasial' AND {opd}
+GROUP BY d.opd_id, d.opd
+ORDER BY COALESCE(SUM(s.status = 'approved' AND k.terisi = 1), 0) / COUNT(*) ASC, COUNT(*) DESC
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, COALESCE(s.status, 'belum') AS status, CASE WHEN k.terisi = 1 THEN 'terisi' ELSE 'kosong' END AS keadaan
+FROM v_daftar d
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(status) AS status FROM v_status
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) s ON s.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
+           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.sifat = 'Terbuka' AND d.jenis <> 'Spasial' AND d.opd_id = {kunci} AND NOT (COALESCE(s.status, '') = 'approved' AND COALESCE(k.terisi, 0) = 1)
+ORDER BY d.nama
+      ]]></rinci>
+    </widget>
+    <widget slug="per_tahun" judul="Data Terbuka terisi per tahun" chart="kolom" lebar="6" tier="B" tinggi="280" tautan="/sdi/terbuka">
+      <opsi>{"tumpuk": true, "label": {"disetujui": "Terisi &amp; disetujui", "belum": "Terisi, belum disetujui"}, "warna": {"disetujui": "#2e8b57", "belum": "#d9822b"}}</opsi>
+      <sql><![CDATA[
+SELECT k.tahun AS label, CASE WHEN s.status = 'approved' THEN 'disetujui' ELSE 'belum' END AS seri, COUNT(*) AS jumlah
+FROM (SELECT daftar_data_id AS id, tahun FROM v_isi WHERE level = 'kabupaten' AND terisi = 1 GROUP BY daftar_data_id, tahun) k
+JOIN v_daftar d ON d.id = k.id
+JOIN v_tahun t ON t.tahun = k.tahun
+LEFT JOIN (SELECT daftar_data_id AS id, tahun, MAX(status) AS status FROM v_status
+           WHERE level = 'kabupaten' GROUP BY daftar_data_id, tahun) s ON s.id = k.id AND s.tahun = k.tahun
+WHERE d.sifat = 'Terbuka' AND d.jenis <> 'Spasial' AND {opd}
+GROUP BY k.tahun, CASE WHEN s.status = 'approved' THEN 'disetujui' ELSE 'belum' END
+ORDER BY k.tahun
+      ]]></sql>
+      <catatan>Hanya tahun yang terdaftar di opsi Tahun portal.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="Katalog DCAT" ket="Kelengkapan rekaman DCAT (data.json) yang dipanen Portal Satu Data Provinsi.">
+    <widget slug="dcat" judul="Unsur DCAT terisi (daftar data Terbuka)" chart="progress" lebar="6" tier="A" tautan="/sdi/dcat">
+      <opsi>{"n": 10, "ambang": [50, 90]}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Urusan (theme)' WHEN 2 THEN 'Kode indikator (identifier tambahan)' WHEN 3 THEN 'Deskripsi' WHEN 4 THEN 'Kata kunci'
+                WHEN 5 THEN 'Lisensi' WHEN 6 THEN 'Kontak' ELSE 'Tanggal terbit' END AS label,
+       CASE u.n WHEN 1 THEN a.urusan WHEN 2 THEN a.kode WHEN 3 THEN a.deskripsi WHEN 4 THEN a.kata WHEN 5 THEN a.lisensi WHEN 6 THEN a.kontak ELSE a.terbit END AS jumlah,
+       a.total AS total,
+       CASE u.n WHEN 1 THEN 'urusan' WHEN 2 THEN 'kode' WHEN 3 THEN 'deskripsi' WHEN 4 THEN 'kata' WHEN 5 THEN 'lisensi' WHEN 6 THEN 'kontak' ELSE 'terbit' END AS kunci
+FROM (SELECT COUNT(*) AS total, COALESCE(SUM(m.ada_urusan), 0) AS urusan, COALESCE(SUM(m.ada_kode), 0) AS kode,
+             COALESCE(SUM(m.ada_deskripsi), 0) AS deskripsi, COALESCE(SUM(m.ada_kata_kunci), 0) AS kata,
+             COALESCE(SUM(m.ada_lisensi), 0) AS lisensi, COALESCE(SUM(m.ada_kontak), 0) AS kontak, COALESCE(SUM(m.ada_terbit), 0) AS terbit
+      FROM v_daftar d JOIN v_meta m ON m.id = d.id
+      WHERE d.sifat = 'Terbuka' AND {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd
+FROM v_daftar d JOIN v_meta m ON m.id = d.id
+WHERE d.sifat = 'Terbuka' AND {opd}
+  AND (({kunci} = 'urusan' AND m.ada_urusan = 0) OR ({kunci} = 'kode' AND m.ada_kode = 0) OR ({kunci} = 'deskripsi' AND m.ada_deskripsi = 0)
+    OR ({kunci} = 'kata' AND m.ada_kata_kunci = 0) OR ({kunci} = 'lisensi' AND m.ada_lisensi = 0)
+    OR ({kunci} = 'kontak' AND m.ada_kontak = 0) OR ({kunci} = 'terbit' AND m.ada_terbit = 0))
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+      <catatan>Lisensi dan kontak yang kosong diisi bawaan xml/dcat.xml saat katalog dibentuk; deskripsi kosong jatuh ke definisi standar data lalu judul. Diisi di Perencanaan > Metadata.</catatan>
+    </widget>
+    <widget slug="snapshot_dataset" judul="Tabel dataset_snapshot" chart="angka" lebar="6" tier="A">
+      <opsi>{"kolom_kartu": 1}</opsi>
+      <sql><![CDATA[
+SELECT 'Baris snapshot nilai' AS label, j.jumlah AS jumlah, NULL AS total,
+       CASE WHEN j.terakhir IS NULL THEN 'belum pernah dibuat' ELSE CONCAT('terakhir dibuat ', DATE_FORMAT(j.terakhir, '%d-%m-%Y'), ' (', DATEDIFF(NOW(), j.terakhir), ' hari lalu)') END AS ket,
+       NULL AS kunci,
+       CASE WHEN j.terakhir IS NULL OR j.terakhir < NOW() - INTERVAL 90 DAY THEN 'waspada' ELSE '' END AS nada
+FROM v_jumlah_tabel j WHERE j.tabel = 'dataset_snapshot'
+      ]]></sql>
+      <catatan>Fitur snapshot di halaman Terbuka/Terbatas menyimpan satu tahun per wilayah (bug yang tercatat) — angka basi ini peringatan, bukan target.</catatan>
+    </widget>
+  </bagian>
+
+  <bagian judul="e-Walidata (SIPD Kemendagri)" ket="Pengiriman nilai indikator yang sudah disetujui ke e-Walidata.">
+    <widget slug="ewalidata" judul="Pengiriman tahun terpilih" chart="angka" lebar="6" tier="B" tautan="/sdi/ewalidata">
+      <opsi>{"kolom_kartu": 3}</opsi>
+      <sql><![CDATA[
+SELECT CASE u.n WHEN 1 THEN 'Disetujui tahun ini' WHEN 2 THEN 'Sudah dikirim' ELSE 'Disetujui, belum dikirim' END AS label,
+       CASE u.n WHEN 1 THEN a.approved WHEN 2 THEN a.dikirim ELSE a.belum END AS jumlah,
+       CASE u.n WHEN 1 THEN NULL ELSE a.approved END AS total,
+       CASE u.n WHEN 1 THEN 'status kabupaten approved' WHEN 2 THEN CONCAT('terakhir ', COALESCE(DATE_FORMAT(a.terakhir, '%d-%m-%Y'), '—')) ELSE 'perlu kode indikator untuk dikirim' END AS ket,
+       CASE u.n WHEN 3 THEN 'belum' ELSE NULL END AS kunci,
+       CASE u.n WHEN 3 THEN 'waspada' WHEN 2 THEN 'baik' ELSE '' END AS nada
+FROM (SELECT COUNT(*) AS approved, COUNT(e.id) AS dikirim, COUNT(*) - COUNT(e.id) AS belum, MAX(e.terakhir) AS terakhir
+      FROM v_daftar d
+      JOIN (SELECT daftar_data_id AS id FROM v_status WHERE level = 'kabupaten' AND tahun = {tahun} AND status = 'approved' GROUP BY daftar_data_id) s ON s.id = d.id
+      LEFT JOIN (SELECT daftar_data_id AS id, MAX(dikirim) AS terakhir FROM v_ewalidata WHERE tahun = {tahun} GROUP BY daftar_data_id) e ON e.id = d.id
+      WHERE {opd}) a
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3) u
+ORDER BY u.n
+      ]]></sql>
+      <rinci><![CDATA[
+SELECT d.id, d.nama, d.opd, d.kodeindikator
+FROM v_daftar d
+JOIN (SELECT daftar_data_id AS id FROM v_status WHERE level = 'kabupaten' AND tahun = {tahun} AND status = 'approved' GROUP BY daftar_data_id) s ON s.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id FROM v_ewalidata WHERE tahun = {tahun} GROUP BY daftar_data_id) e ON e.id = d.id
+WHERE {opd} AND e.id IS NULL AND {kunci} = 'belum'
+ORDER BY d.opd, d.nama
+      ]]></rinci>
+    </widget>
+    <widget slug="ewalidata_bulanan" judul="Pengiriman per bulan (12 bulan)" chart="denyut" lebar="6" tier="B" hari="365" tinggi="230">
+      <opsi>{"satuan": "bulan"}</opsi>
+      <sql><![CDATA[
+SELECT DATE_FORMAT(e.dikirim, '%Y-%m') AS hari, COUNT(*) AS jumlah
+FROM v_ewalidata e JOIN v_daftar d ON d.id = e.daftar_data_id
+WHERE e.dikirim >= {hari} AND {opd}
+GROUP BY DATE_FORMAT(e.dikirim, '%Y-%m')
+ORDER BY hari
+      ]]></sql>
+      <catatan>Termasuk usulan disable indikator (tercatat di riwayat yang sama).</catatan>
+    </widget>
+  </bagian>
+</grup>
