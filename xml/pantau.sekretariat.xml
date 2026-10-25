@@ -52,21 +52,25 @@ SELECT b.label, b.seri, b.jumlah FROM (
 ORDER BY CASE b.label WHEN '≤ 7 hari' THEN 1 WHEN '8–30 hari' THEN 2 WHEN '31–90 hari' THEN 3 WHEN '91–365 hari' THEN 4 WHEN '> 1 tahun' THEN 5 ELSE 6 END, b.seri
       ]]></sql>
     </widget>
+    <!-- #11183: instansi kecamatan (slug kec-*) dihitung terpisah dari OPD; kartu kecamatan hanya muncul bila portal punya instansi kecamatan -->
     <widget slug="penugasan" judul="Penugasan" chart="angka" lebar="6" tier="A" tautan="/sdi/opdmember">
       <opsi>{"kolom_kartu": 2}</opsi>
       <sql><![CDATA[
-SELECT CASE u.n WHEN 1 THEN 'OPD punya petugas' WHEN 2 THEN 'Akun ditugaskan ke OPD' WHEN 3 THEN 'Akun ditugaskan ke data' ELSE 'Akun ditugaskan ke wilayah' END AS label,
-       CASE u.n WHEN 1 THEN a.opd_ada WHEN 2 THEN a.akun_opd WHEN 3 THEN a.akun_data ELSE a.akun_wil END AS jumlah,
-       CASE u.n WHEN 1 THEN a.opd ELSE NULL END AS total,
-       CASE u.n WHEN 1 THEN 'perangkat daerah eselon 2' WHEN 3 THEN 'membatasi baris yang boleh diisi' WHEN 4 THEN 'membatasi wilayah isian' ELSE '' END AS ket,
+SELECT CASE u.n WHEN 1 THEN 'OPD punya petugas' WHEN 5 THEN 'Kecamatan punya petugas' WHEN 2 THEN 'Akun ditugaskan ke OPD/kecamatan' WHEN 3 THEN 'Akun ditugaskan ke data' ELSE 'Akun ditugaskan ke wilayah' END AS label,
+       CASE u.n WHEN 1 THEN a.opd_ada WHEN 5 THEN a.kec_ada WHEN 2 THEN a.akun_opd WHEN 3 THEN a.akun_data ELSE a.akun_wil END AS jumlah,
+       CASE u.n WHEN 1 THEN a.opd WHEN 5 THEN a.kec ELSE NULL END AS total,
+       CASE u.n WHEN 1 THEN 'perangkat daerah eselon 2' WHEN 5 THEN 'instansi kecamatan (produsen data tingkat kecamatan)' WHEN 3 THEN 'membatasi baris yang boleh diisi' WHEN 4 THEN 'membatasi wilayah isian desa/UPTD' ELSE '' END AS ket,
        NULL AS kunci, '' AS nada
-FROM (SELECT (SELECT COUNT(DISTINCT p.opd_id) FROM v_penugasan_opd p JOIN v_opd o ON o.id = p.opd_id WHERE o.level = 'eselon2') AS opd_ada,
-             (SELECT COUNT(*) FROM v_opd o WHERE o.level = 'eselon2') AS opd,
+FROM (SELECT (SELECT COUNT(DISTINCT p.opd_id) FROM v_penugasan_opd p JOIN v_opd o ON o.id = p.opd_id WHERE o.level = 'eselon2' AND o.portal NOT LIKE 'kec-%') AS opd_ada,
+             (SELECT COUNT(*) FROM v_opd o WHERE o.level = 'eselon2' AND o.portal NOT LIKE 'kec-%') AS opd,
+             (SELECT COUNT(DISTINCT p.opd_id) FROM v_penugasan_opd p JOIN v_opd o ON o.id = p.opd_id WHERE o.level = 'eselon2' AND o.portal LIKE 'kec-%') AS kec_ada,
+             (SELECT COUNT(*) FROM v_opd o WHERE o.level = 'eselon2' AND o.portal LIKE 'kec-%') AS kec,
              (SELECT COUNT(DISTINCT akun_id) FROM v_penugasan_opd) AS akun_opd,
              (SELECT COUNT(DISTINCT akun_id) FROM v_penugasan_data) AS akun_data,
              (SELECT COUNT(DISTINCT akun_id) FROM v_penugasan_wilayah) AS akun_wil) a
-CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
-ORDER BY u.n
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 5 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
+WHERE u.n <> 5 OR a.kec > 0
+ORDER BY FIELD(u.n, 1, 5, 2, 3, 4)
       ]]></sql>
     </widget>
   </bagian>
@@ -82,7 +86,7 @@ SELECT o.id, o.nama AS judul,
 FROM v_opd o
 LEFT JOIN (SELECT p.opd_id, COUNT(DISTINCT p.akun_id) AS petugas, MAX(a.login_terakhir) AS terakhir
            FROM v_penugasan_opd p LEFT JOIN v_akun a ON a.akun_id = p.akun_id GROUP BY p.opd_id) x ON x.opd_id = o.id
-WHERE o.level = 'eselon2' AND (x.terakhir IS NULL OR x.terakhir < {hari})
+WHERE o.level = 'eselon2' AND o.portal NOT LIKE 'kec-%' AND (x.terakhir IS NULL OR x.terakhir < {hari})
 ORDER BY (x.terakhir IS NULL) DESC, x.terakhir
       ]]></sql>
     </widget>
