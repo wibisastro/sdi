@@ -56,7 +56,7 @@
 <div class="row" v-if="is_hitung_rekap">
 	<div class="col-md-12">
         <button v-if="is_webgrid" class="btn btn-primary" @click="setRekapKec">Browse</button>
-        <button v-if="is_rekapkel" class="btn btn-primary" @click="setWebgrid">Edit Webgrid</button>
+        <button v-if="is_rekapkel || (is_rekapkec && is_entri_kec)" class="btn btn-primary" @click="setWebgrid">Edit Webgrid</button>
     </div>
 </div>
 <br>

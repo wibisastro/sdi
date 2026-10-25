@@ -4,10 +4,13 @@
 
     <template v-for="(w, i) in path" :key="w.id">
         <i v-if="i > 0" class="bi bi-chevron-right sdi-crumbs-sep"></i>
-        <a v-if="i < path.length - 1" href="#" class="sdi-crumbs-item"
+        <a v-if="i < path.length - 1 && i >= kunciIdx" href="#" class="sdi-crumbs-item"
            :title="'Kembali ke ' + levelName(w)" @click.prevent="goTo(w)">
             <span class="sdi-crumbs-lvl">{{ levelPrefix(w) }}</span>{{ w.nama }}
         </a>
+        <span v-else-if="i < path.length - 1" class="sdi-crumbs-item" :title="levelName(w) + ' — di luar kecamatan penugasan'">
+            <span class="sdi-crumbs-lvl">{{ levelPrefix(w) }}</span>{{ w.nama }}
+        </span>
         <span v-else class="sdi-crumbs-item active" :title="levelName(w)">
             <span class="sdi-crumbs-lvl">{{ levelPrefix(w) }}</span>{{ w.nama }}
         </span>
@@ -63,7 +66,7 @@ module.exports = {
     },
     data() {
         return {
-            ctx: { wilayah: null, wilayah_parent: null, wilayah_path: [], wilayah_kab: null, instansi: null, locked: true, role: '' },
+            ctx: { wilayah: null, wilayah_parent: null, wilayah_path: [], wilayah_kab: null, wilayah_kunci: null, instansi: null, locked: true, role: '' },
             loaded: false,
             busy: false,
             // pemilih turun level (role terkunci)
@@ -85,8 +88,19 @@ module.exports = {
         last() {
             return this.path.length ? this.path[this.path.length - 1] : null;
         },
+        // operator kecamatan (#11183): crumb di atas kecamatan penugasan tidak bisa diklik
+        kunciIdx() {
+            var k = this.ctx.wilayah_kunci;
+            if (!k) { return 0; }
+            for (var i = 0; i < this.path.length; i++) {
+                if (String(this.path[i].id) === String(k.id)) { return i; }
+            }
+            return 0;
+        },
         canDrill() {
             var l = this.last;
+            // operator kecamatan bekerja di level kecamatan (data tingkat kecamatan diisi langsung, bukan per desa)
+            if (this.ctx.wilayah_kunci) { return false; }
             return !!(this.ctx.locked && l && (l.level_label === 'kabupaten' || l.level_label === 'kecamatan'));
         },
         nextLevelName() {

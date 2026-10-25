@@ -73,6 +73,9 @@ class produsendata extends \Gov2lib\crudHandler
         $GLOBALS['vueData']['is_rekapkec'] = false;
         $GLOBALS['vueData']['is_rekapkel'] = false;
         $GLOBALS['vueData']['is_webgrid'] = false;
+        // operator kecamatan (#11183) mengisi data tingkat kecamatan langsung di tabel Rekap Kecamatan
+        $GLOBALS['vueData']['is_entri_kec'] = (bool) index::wilayahKunci();
+        $GLOBALS['vueData']['webgrid_dari'] = 'kel';
         $GLOBALS['vueData']['wilayah_data'] = null;
         $GLOBALS['vueData']['id'] = null;
         $GLOBALS['vueData']['is_hitung_rekap'] = $readonly;
@@ -114,6 +117,7 @@ class produsendata extends \Gov2lib\crudHandler
             }
         },
         setWebgrid: function(){
+            this.webgrid_dari = this.is_rekapkec ? "kec" : "kel";
             this.is_webgrid = true;
             this.is_rekapkab = false;
             this.is_rekapkec = false;
@@ -121,8 +125,13 @@ class produsendata extends \Gov2lib\crudHandler
         },
         setRekapKec: function(){
             this.is_webgrid = false;
-            this.is_rekapkel = true;
-            eventBus.$emit("refreshDataprodusendata_kel", this.id);
+            if (this.webgrid_dari === "kec") {
+                this.is_rekapkec = true;
+                eventBus.$emit("refreshDataprodusendata_kec", this.id);
+            } else {
+                this.is_rekapkel = true;
+                eventBus.$emit("refreshDataprodusendata_kel", this.id);
+            }
         },
         ';
         $instances = ['produsendata_kab', 'produsendata_kec', 'produsendata_kel'];
@@ -151,63 +160,14 @@ class produsendata extends \Gov2lib\crudHandler
         $dsnId = (int) $this->dsn_id;
         $wilayahId = $this->setRememberId((int)($vars['id'] ?? 0));
         $wilayah = $this->getWilayah($wilayahId);
-        $taggingWilayah = $this->getTaggingWilayah();
 
         $self->ses->val['produsendata_wilayah_id'] = $wilayahId;
         $self->ses->sesSave($self->ses->val);
 
         $_response = [];
         try {
-            $ids = [];
-            $where = "";
-
-            if($self->ses->val['is_tagging_opd'] == 1 || $dsnId){
-                $where .= " AND t1.opd_id={$dsnId}";
-            }
-
-            $getTaggingDataMember = $this->getTaggingDataMember();
-            if($getTaggingDataMember){
-                foreach($getTaggingDataMember as $key => $value){
-                    array_push($ids, $value['data_id']);
-                }
-            }
-
-            if($taggingWilayah){
-                $isDataTaggingWilayah = false;
-                
-                if($wilayah['level_label'] == 'kabupaten'){
-                    $isDataTaggingWilayah = true;
-                }
-
-                if($taggingWilayah['wilayah_level'] == 'kecamatan'){
-                    $getKecKel = $this->getKecKel($taggingWilayah['wilayah_id']);
-                    if(in_array($wilayah['id'], $getKecKel)){
-                        $isDataTaggingWilayah = true;
-                    }
-                }
-
-                if($taggingWilayah['wilayah_level'] == 'kelurahan'){
-                    $getKel = $this->getWilayah($taggingWilayah['wilayah_id']);
-
-                    if(in_array($wilayah['id'], [$getKel['id']])){
-                        $isDataTaggingWilayah = true;
-                    }
-                }
-
-                if($isDataTaggingWilayah){
-                    $getDaftarDataKec = $this->getDaftarDataKec();
-                    foreach($getDaftarDataKec as $key => $value){
-                        array_push($ids, $value['id']);
-                    }
-                }else{
-                    array_push($ids, 0);
-                }
-            }
-
-            if($ids){
-                $strId = implode("','",$ids);
-                $where .= " AND t1.id IN ('{$strId}')";
-            }
+            // saringan produsen nilai (#11183): instansi, operator kecamatan, penugasan data/wilayah
+            $where = $this->kondisiProdusen($wilayah, 't1');
 
             if($wilayah['level_label'] == 'kecamatan'){
                 $whereDataset = "AND dataset.level_label = 'kecamatan' AND dataset.kec_id = %i";
@@ -224,6 +184,10 @@ class produsendata extends \Gov2lib\crudHandler
 
             if($vars['jenis'] == 'webgrid'){
                 $where .= " AND t1.jenis != 'Spasial'";
+                // webgrid hanya memuat baris yang sah disimpan di level ini (lihat idsBolehSimpan)
+                $where .= (($wilayah['level_label'] ?? '') === 'kecamatan')
+                    ? " AND t1.tingkat_produsen = 'kecamatan'"
+                    : " AND t1.tingkat_produsen <> 'kecamatan'";
             }
 
             $select = "";
@@ -347,46 +311,86 @@ class produsendata extends \Gov2lib\crudHandler
         return $result;
     }
 
-    function getDaftarDataKec(){
-        global $doc, $self;
+    /**
+     * Saringan baris daftar data menurut produsen nilai (#11183, rencana/sdi-produsen-kecamatan.md §3.3), dipakai
+     * browse/getCounts/save supaya tabel, hitungan, dan hak simpan selalu sama. $wilayah = baris wilayah konteks.
+     *  - Operator kecamatan (instansi penugasan ber-wilayah_id K): hanya data tingkat_produsen='kecamatan' yang
+     *    bersama (pengampu bukan instansi kecamatan) atau khas K (opd_id = instansi K), dan hanya di K/desanya.
+     *  - Instansi OPD (penugasan / pilihan topbar): opd_id = instansi — perilaku lama, termasuk data tingkat
+     *    kecamatan yang diampunya (melihat nilai 27 kecamatan).
+     *  - Penugasan data (tagging_datamember) membatasi ke id yang ditugaskan; penugasan wilayah lama (desa/UPTD)
+     *    menambah data selain tingkat kabupaten di wilayah penugasan (pengganti bendera referensi 'kec').
+     *  - Tanpa instansi (Walidata Daerah, webmaster): semua.
+     */
+    function kondisiProdusen(?array $wilayah, string $a = 't1'): string
+    {
+        global $self;
 
-        $result = [];
-        try {
-            $refKecId = $this->refKec();
-
-            $_query ="SELECT * FROM {$this->tbl->daftar_data} WHERE referensi_id LIKE '%{$refKecId}%'";
-            $result = \DB::query($_query);
-        } catch (\MeekroDBException $DBException) {
-            $this->exceptionHandler($DBException->getMessage());
+        $kecId = index::wilayahKunci();
+        if ($kecId) {
+            if (!index::dalamKecamatan($wilayah, $kecId)) { return ' AND 0'; }
+            return (string) index::kondisiOperatorKecamatan($a, $this->tbl->instansi);
         }
 
-        return $result;
+        $dsnId = (int) $this->dsn_id;
+        $where = '';
+        if (!empty($self->ses->val['is_tagging_opd']) || $dsnId) {
+            $where .= " AND {$a}.opd_id = {$dsnId}";
+        }
+
+        $ids = [];
+        foreach ((array) $this->getTaggingDataMember() as $row) {
+            if (!empty($row['data_id'])) { $ids[] = (int) $row['data_id']; }
+        }
+        $inIds = $ids ? "{$a}.id IN (" . implode(',', $ids) . ")" : '';
+
+        $tw = $this->getTaggingWilayah();
+        if ($tw) {
+            $level = (string) ($wilayah['level_label'] ?? '');
+            $twId = (int) $tw['wilayah_id'];
+            $dalam = $level === 'kabupaten'
+                || ($tw['wilayah_level'] === 'kecamatan' && index::dalamKecamatan($wilayah, $twId))
+                || ($tw['wilayah_level'] === 'kelurahan' && (int) ($wilayah['id'] ?? 0) === $twId);
+            $kec = $dalam ? "{$a}.tingkat_produsen <> 'kabupaten'" : '0';
+            $where .= $inIds ? " AND ({$inIds} OR {$kec})" : " AND {$kec}";
+        } elseif ($inIds) {
+            $where .= " AND {$inIds}";
+        }
+
+        return $where;
+    }
+
+    /**
+     * Id daftar data dari $ids yang boleh disimpan di $wilayah: lolos kondisiProdusen dan tingkat produsennya
+     * cocok dengan level simpan — level kecamatan hanya data tingkat kecamatan (diisi langsung), level desa hanya
+     * data yang direkap dari desa (tingkat kabupaten).
+     *
+     * @return array<int,bool>
+     */
+    function idsBolehSimpan(array $ids, array $wilayah): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (!$ids) { return []; }
+        $tingkat = ($wilayah['level_label'] ?? '') === 'kecamatan' ? "= 'kecamatan'" : "<> 'kecamatan'";
+        $q = "SELECT t1.id FROM {$this->tbl->daftar_data} t1
+              WHERE t1.id IN %li AND t1.tingkat_produsen {$tingkat}" . $this->kondisiProdusen($wilayah, 't1');
+        $boleh = [];
+        foreach (\DB::queryFirstColumn($q, $ids) as $id) { $boleh[(int) $id] = true; }
+        return $boleh;
     }
 
     function getCounts ()
     {
-        global $self, $scriptID;
+        global $self;
 
-        $dsnId = (int) $this->dsn_id;
-        $activeYear = $this->opt->getActiveYear();
-        $taggingWilayah = $this->getTaggingWilayah();
+        $wilayahId = (int) ($self->ses->val['produsendata_wilayah_id'] ?? 0);
+        $wilayah = $wilayahId ? $this->getWilayah($wilayahId) : null;
 
         $result = [];
         try {
-            $where = "";
-            if($dsnId){
-                $where = " AND opd_id={$dsnId}";
-            }
-
-            $whereWilayah = "";
-            if($taggingWilayah){
-                $refKecId = $this->refKec();
-                $whereWilayah = " AND referensi_id LIKE '%{$refKecId}%'";
-            }
-
-            $_query = "SELECT COUNT(id) as totalRecord
-                        FROM {$this->tbl->daftar_data}
-                        WHERE id IS NOT NULL {$where} {$whereWilayah}";
+            $_query = "SELECT COUNT(t1.id) as totalRecord
+                        FROM {$this->tbl->daftar_data} t1
+                        WHERE t1.id IS NOT NULL" . $this->kondisiProdusen($wilayah, 't1');
             $result = \DB::queryFirstRow($_query);
         } catch (\MeekroDBException $e) {
             $this->exceptionHandler($e->getMessage());
@@ -394,6 +398,11 @@ class produsendata extends \Gov2lib\crudHandler
         return $result;
     }
 
+    /**
+     * Simpan nilai webgrid di satu wilayah. Level kelurahan = data yang direkap dari desa (perilaku lama);
+     * level kecamatan = data tingkat_produsen 'kecamatan' yang diisi langsung oleh operator kecamatan (#11183).
+     * Baris yang tidak boleh disimpan (lihat idsBolehSimpan) atau sudah approved dilewati.
+     */
     function save ($list, $wilayahId)
     {
         global $config, $self;
@@ -403,140 +412,80 @@ class produsendata extends \Gov2lib\crudHandler
         $kabId = trim($config->domain->attr['id']);
         $activeYear = $this->opt->getActiveYear();
         $account_id = $self->ses->val['account_id'];
-        $wilayah = $this->getWilayahParentChild($wilayahId)['data'];
+        $wilayahRow = $this->getWilayah($wilayahId);
+        $level = (($wilayahRow['level_label'] ?? '') === 'kecamatan') ? 'kecamatan' : 'kelurahan';
+        if ($level === 'kecamatan') {
+            $wilayah = ['kec_id' => (int) $wilayahId, 'kel_id' => 0];
+        } else {
+            $wilayah = $this->getWilayahParentChild($wilayahId)['data'];
+        }
 
-        $formulaData = array_filter($list, function($x) {
-            return $x[4] === 'formula';
-        });
+        $boleh = $this->idsBolehSimpan(array_column($list, 0), (array) $wilayahRow);
+        $dilewati = 0;
 
-        $angkaData = array_filter($list, function($x) {
-            return $x[4] === 'angka';
-        });
+        $tulis = function ($id, $nilai) use ($kabId, $activeYear, $account_id, $wilayah, $level) {
+            $data = [
+                'kab_id' => $kabId,
+                'kec_id' => $wilayah['kec_id'],
+                'kel_id' => $wilayah['kel_id'],
+                'daftar_data_id' => $id,
+                'nilai' => $nilai,
+                'periode_tahun' => $activeYear, // injected by Rijal @2024-01-18,
+                'level_label' => $level
+            ];
 
-        $pertumbuhanData = array_filter($list, function($x) {
-            return $x[4] === 'pertumbuhan';
-        });
+            if ($level === 'kecamatan') {
+                $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->table} WHERE daftar_data_id=%i AND kec_id=%i AND level_label='kecamatan' AND periode_tahun='{$activeYear}'", $id, $wilayah['kec_id']);
+            } else {
+                $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->table} WHERE daftar_data_id=%i AND kec_id=%i AND kel_id=%i AND periode_tahun='{$activeYear}'", $id, $wilayah['kec_id'], $wilayah['kel_id']);
+            }
+            if ($exists) {
+                $data['modify_at'] = new \DateTime();
+                $data['modify_by'] = $account_id;
+
+                \DB::update($this->tbl->table, $data, 'id=%i', $exists['id']);
+            } else {
+                $data['created_at'] = new \DateTime();
+                $data['created_by'] = $account_id;
+
+                \DB::insert($this->tbl->table, $data);
+            }
+        };
+
+        // urutan penting: angka disimpan dulu karena formula & pertumbuhan membaca nilai yang baru tersimpan
+        $urut = [];
+        foreach (['angka', 'formula', 'pertumbuhan'] as $type) {
+            foreach ($list as $row) { if (($row[4] ?? '') === $type) { $urut[] = $row; } }
+        }
 
         try {
-            foreach ($angkaData AS $key => $row) {
-                $id = $row[0];
-                $nilai = trim($row[2]);
-                $angka = is_numeric($nilai) ? round($nilai, 2) : $nilai;
+            foreach ($urut as $row) {
+                $id = (int) $row[0];
+                if (empty($boleh[$id])) { $dilewati++; continue; }
 
-                $getDataStatus = $this->getDaftarDataByStatus($id, $wilayahId, 'kelurahan');
-                if($getDataStatus['status'] !='approved'){
-                    $this->generateHistoryDataset($id, $wilayahId, 'kelurahan', $angka);
+                $getDataStatus = $this->getDaftarDataByStatus($id, $wilayahId, $level);
+                if ($getDataStatus['status'] == 'approved') { continue; }
 
-                    $data = [
-                        'kab_id' => $kabId,
-                        'kec_id' => $wilayah['kec_id'],
-                        'kel_id' => $wilayah['kel_id'],
-                        'daftar_data_id' => $id,
-                        'nilai' => $angka,
-                        'periode_tahun' => $activeYear, // injected by Rijal @2024-01-18,
-                        'level_label' => 'kelurahan'
-                    ];
-    
-                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->table} WHERE daftar_data_id=%i AND kec_id=%i AND kel_id=%i AND periode_tahun='{$activeYear}'", $id, $wilayah['kec_id'], $wilayah['kel_id']);
-                    if ($exists) {
-                        $data['modify_at'] = new \DateTime();
-                        $data['modify_by'] = $account_id;
-    
-                        \DB::update($this->tbl->table, $data, 'id=%i', $exists['id']);
-                    } else {
-                        $data['created_at'] = new \DateTime();
-                        $data['created_by'] = $account_id;
-    
-                        \DB::insert($this->tbl->table, $data);
-                    }
-
-                    // $this->generateSnapshot($id, $angka, $wilayahId, 'kelurahan');
-                }
-            }
-
-            foreach ($formulaData AS $key => $row) {
-                $id = $row[0];
-
-                $getDataStatus = $this->getDaftarDataByStatus($id, $wilayahId, 'kelurahan');
-                if($getDataStatus['status'] !='approved'){
-                    $nilai = $this->hitungFormula($getDataStatus, $wilayahId, 'kelurahan');
+                if ($row[4] === 'formula') {
+                    $nilai = $this->hitungFormula($getDataStatus, $wilayahId, $level);
                     $angka = is_numeric($nilai) ? round($nilai, 2) : $nilai;
-
-                    $this->generateHistoryDataset($id, $wilayahId, 'kelurahan', $angka);
-
-                    $data = [
-                        'kab_id' => $kabId,
-                        'kec_id' => $wilayah['kec_id'],
-                        'kel_id' => $wilayah['kel_id'],
-                        'daftar_data_id' => $id,
-                        'nilai' => $angka,
-                        'periode_tahun' => $activeYear, // injected by Rijal @2024-01-18,
-                        'level_label' => 'kelurahan'
-                    ];
-    
-                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->table} WHERE daftar_data_id=%i AND kec_id=%i AND kel_id=%i AND periode_tahun='{$activeYear}'", $id, $wilayah['kec_id'], $wilayah['kel_id']);
-                    if ($exists) {
-                        $data['modify_at'] = new \DateTime();
-                        $data['modify_by'] = $account_id;
-    
-                        \DB::update($this->tbl->table, $data, 'id=%i', $exists['id']);
-                    } else {
-                        $data['created_at'] = new \DateTime();
-                        $data['created_by'] = $account_id;
-    
-                        \DB::insert($this->tbl->table, $data);
-                    }
-
-                    // $this->generateSnapshot($id, $angka, $wilayahId, 'kelurahan');
-                }
-            }
-
-            foreach ($pertumbuhanData AS $key => $row) {
-                $id = $row[0];
-
-                $getDataStatus = $this->getDaftarDataByStatus($id, $wilayahId, 'kelurahan');
-                if($getDataStatus['status'] !='approved'){
+                } else if ($row[4] === 'pertumbuhan') {
                     $daftarData = $this->getDaftarDataById($id);
                     $pertumbuhanId = $daftarData['pertumbuhan_id'] ?? null;
-
-                    $nilai = 0;
-                    if($pertumbuhanId){
-                        $nilai = $this->hitungPertumbuhan($pertumbuhanId, $wilayahId, 'kelurahan');
-                    }
-
-                    $this->generateHistoryDataset($id, $wilayahId, 'kelurahan', $nilai);
-
-                    $data = [
-                        'kab_id' => $kabId,
-                        'kec_id' => $wilayah['kec_id'],
-                        'kel_id' => $wilayah['kel_id'],
-                        'daftar_data_id' => $id,
-                        'nilai' => $nilai,
-                        'periode_tahun' => $activeYear, // injected by Rijal @2024-01-18,
-                        'level_label' => 'kelurahan'
-                    ];
-    
-                    $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->table} WHERE daftar_data_id=%i AND kec_id=%i AND kel_id=%i AND periode_tahun='{$activeYear}'", $id, $wilayah['kec_id'], $wilayah['kel_id']);
-                    if ($exists) {
-                        $data['modify_at'] = new \DateTime();
-                        $data['modify_by'] = $account_id;
-    
-                        \DB::update($this->tbl->table, $data, 'id=%i', $exists['id']);
-                    } else {
-                        $data['created_at'] = new \DateTime();
-                        $data['created_by'] = $account_id;
-    
-                        \DB::insert($this->tbl->table, $data);
-                    }
-
-                    // $this->generateSnapshot($id, $angka, $wilayahId, 'kelurahan');
+                    $angka = $pertumbuhanId ? $this->hitungPertumbuhan($pertumbuhanId, $wilayahId, $level) : 0;
+                } else {
+                    $nilai = trim($row[2]);
+                    $angka = is_numeric($nilai) ? round($nilai, 2) : $nilai;
                 }
+
+                $this->generateHistoryDataset($id, $wilayahId, $level, $angka);
+                $tulis($id, $angka);
             }
 
             $response = array(
                 'class'         => 'success',
                 'callback'      => 'infoSnackbar',
-                'notification'  => 'Data Berhasil disimpan'
+                'notification'  => 'Data Berhasil disimpan' . ($dilewati ? " ({$dilewati} baris di luar hak simpan dilewati)" : '')
             );
         } catch (\MeekroDBException $e) {
             $this->exceptionHandler($e->getMessage());
@@ -949,11 +898,6 @@ class produsendata extends \Gov2lib\crudHandler
 
     //     return $result;
     // }
-
-    function refKec(){
-
-        return \DB::queryFirstRow("SELECT id FROM {$this->tbl->ref_referensi} WHERE nama = 'kec'")['id'];
-    }
 
     function getKecamatan()
     {
@@ -1377,6 +1321,7 @@ class produsendata extends \Gov2lib\crudHandler
                     WHERE parent.jenis != 'Spasial' 
                         AND parent.type != 'formula'
                         AND satuan.rekap != 'formula'
+                        AND parent.tingkat_produsen <> 'kecamatan'
                         {$where}";
 
             $getData = \DB::query($qData);
@@ -1435,6 +1380,7 @@ class produsendata extends \Gov2lib\crudHandler
                     WHERE parent.jenis != 'Spasial' 
                         AND parent.type = 'formula'
                         AND satuan.rekap = 'formula'
+                        AND parent.tingkat_produsen <> 'kecamatan'
                         {$where}";
                         
             $getDataFormula = \DB::query($qDataFormula);
@@ -1762,6 +1708,13 @@ class produsendata extends \Gov2lib\crudHandler
             if($wilayah['level_label'] == 'kecamatan'){
                 $data = $this->getDaftarDataById($id);
                 $kecId = $wilayah['id'];
+                if (($data['tingkat_produsen'] ?? 'kabupaten') === 'kecamatan') {
+                    return [
+                        'class' => 'warning',
+                        'callback' => 'infoSnackbar',
+                        'notification' => 'Data tingkat kecamatan diisi langsung oleh kecamatan, tidak direkap dari desa.'
+                    ];
+                }
 
                 $getDataStatus = $this->getDaftarDataByStatus($id, $kecId, 'kecamatan');
                 if($getDataStatus['status'] != 'approved'){

@@ -78,7 +78,11 @@ class produsendata extends \Gov2lib\api {
         $wilayahId = $vars['id'];
 
         $wilayah = $self->getWilayah($wilayahId);
-        if($wilayah['level_label'] == 'kelurahan'){
+        $level = $wilayah['level_label'] ?? '';
+        // level kecamatan: hanya operator kecamatan di kecamatan penugasannya, untuk data tingkat kecamatan (#11183)
+        $kecId = ModelIndex::wilayahKunci();
+        $simpanKec = ($level == 'kecamatan' && $kecId && (int) $wilayah['id'] === $kecId);
+        if($level == 'kelurahan' || $simpanKec){
             $this->validate($data);
 
             $response = [];
@@ -88,7 +92,9 @@ class produsendata extends \Gov2lib\api {
         }else{
             $response['class'] = 'danger';
             $response['callback'] = 'infoSnackbar';
-            $response['notification'] = "Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman";
+            $response['notification'] = $level == 'kecamatan'
+                ? "Nilai kecamatan hanya diisi operator kecamatan untuk data tingkat kecamatan; data lain diisi per desa/kelurahan"
+                : "Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman";
         }
 
         return $doc->responseGet($response);

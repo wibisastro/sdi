@@ -383,6 +383,73 @@ class index extends \Gov2lib\crudHandler {
     }
 
     /**
+     * Kecamatan yang dikunci untuk sesi (#11183): instansi penugasan ber-wilayah_id = instansi kecamatan,
+     * operatornya hanya memproduksi nilai di kecamatan itu (dan desa di dalamnya). null = bukan operator kecamatan.
+     */
+    public static function wilayahKunci(): ?int
+    {
+        global $self;
+        $t = $self->ses->val['data_tagging_opd'] ?? null;
+        $w = is_array($t) ? (int) ($t['wilayah_id'] ?? 0) : 0;
+        return $w > 0 ? $w : null;
+    }
+
+    /**
+     * Saringan SQL daftar data untuk operator kecamatan (#11183, rencana/sdi-produsen-kecamatan.md §3.3): data
+     * tingkat_produsen='kecamatan' yang bersama (pengampu bukan instansi kecamatan) atau khas kecamatan sesi
+     * (opd_id = instansi sesi). null = sesi bukan operator kecamatan (pemanggil memakai saringan opd_id biasa).
+     * $a = alias tabel daftar_data, $tblInstansi = nama tabel instansi ($this->tbl->instansi).
+     * Dipakai produsendata (entri) dan halaman telaah (Walidata Pendukung kecamatan).
+     */
+    public static function kondisiOperatorKecamatan(string $a, string $tblInstansi): ?string
+    {
+        global $self;
+        if (!self::wilayahKunci()) { return null; }
+        $instansiId = (int) ($self->ses->val['data_tagging_opd']['id'] ?? 0);
+        return " AND {$a}.tingkat_produsen = 'kecamatan'"
+             . " AND ({$a}.opd_id = {$instansiId}"
+             . " OR {$a}.opd_id NOT IN (SELECT id FROM {$tblInstansi} WHERE wilayah_id IS NOT NULL))";
+    }
+
+    /** true bila baris wilayah (id, parent_id, level_label) = kecamatan $kecId atau desa/kelurahan di dalamnya. */
+    public static function dalamKecamatan(?array $wilayah, int $kecId): bool
+    {
+        if (!$wilayah || $kecId <= 0) { return false; }
+        $lvl = (string) ($wilayah['level_label'] ?? '');
+        if ($lvl === 'kecamatan') { return (int) ($wilayah['id'] ?? 0) === $kecId; }
+        if ($lvl === 'kelurahan') { return (int) ($wilayah['parent_id'] ?? 0) === $kecId; }
+        return false;
+    }
+
+    /**
+     * Pastikan wilayah sesi berada di dalam kecamatan kunci; bila tidak (kabupaten, kecamatan lain), pindahkan
+     * ke kecamatan kunci. Menulis kunci yang sama dengan panel Wilayah framework (gov2wilayah/sidepanel
+     * changeWilayah). Mengembalikan true bila sesi diubah (pemanggil yang menyimpan).
+     */
+    private static function kunciWilayahSesi(index $fn, int $kecId): bool
+    {
+        global $self;
+        $v = $self->ses->val;
+        $cur = [
+            'id'          => (int) ($v['wilayah_id'] ?? 0),
+            'parent_id'   => (int) ($v['wilayah_parent_id'] ?? 0),
+            'level_label' => (string) ($v['wilayah_level'] ?? ''),
+        ];
+        if ($cur['id'] && $cur['level_label'] === '') {
+            $cur = $fn->getWilayah($cur['id']) ?: $cur;   // sesi lama tanpa wilayah_level
+        }
+        if (self::dalamKecamatan($cur, $kecId)) { return false; }
+
+        $kec = $fn->getWilayah($kecId);
+        if (!$kec || empty($kec['id'])) { return false; }
+        $self->ses->val['wilayah_id'] = (int) $kec['id'];
+        $self->ses->val['wilayah_nama'] = $kec['nama'];
+        $self->ses->val['wilayah_level'] = $kec['level_label'];
+        $self->ses->val['wilayah_parent_id'] = (int) $kec['parent_id'];
+        return true;
+    }
+
+    /**
      * Isi kunci sesi penugasan OPD (opd_id, unit_*, data_tagging_opd, …) dari tagging_opdmember.
      * Tetap dipanggil di konstruktor controller karena pemanggil API langsung (gov3sdi, /table, /count) bergantung padanya.
      * #11194: dulu sesSave() dipanggil sampai 3× per request (tiap kali decode+encode JWT + header Set-Cookie);
@@ -420,6 +487,9 @@ class index extends \Gov2lib\crudHandler {
                 }
 
                 $self->ses->val['data_tagging_opd'] = $instansiTugas;
+                // operator kecamatan (#11183): wilayah konteks dikunci ke kecamatan instansinya
+                $kecId = (int) ($instansiTugas['wilayah_id'] ?? 0);
+                if ($kecId > 0) { self::kunciWilayahSesi($fn, $kecId); }
             }else{
                 foreach (['unit_id', 'unit_nama', 'unit_parent_id', 'opd_id', 'opd', 'portal_nama', 'is_tagging_opd', 'data_tagging_opd'] as $k) {
                     $self->ses->val[$k] = null;
@@ -452,6 +522,12 @@ class index extends \Gov2lib\crudHandler {
         if ($wilayahId) {
             $wilayah = $this->getWilayah($wilayahId);
             if ($wilayah) { $sumber = 'panel'; }
+        }
+        $kunci = null;
+        $kecId = self::wilayahKunci();
+        if ($kecId) {
+            $kunci = $this->getWilayah($kecId) ?: null;
+            if ($kunci && !self::dalamKecamatan($wilayah, $kecId)) { $wilayah = $kunci; $sumber = 'kunci'; }
         }
         if (!$wilayah) {
             $wilayah = $this->getKabupatenPortal();
@@ -495,6 +571,8 @@ class index extends \Gov2lib\crudHandler {
             'wilayah_path'    => $path,
             'wilayah_kab'     => $kab ?: null,
             'wilayah_sumber'  => $sumber,
+            // operator kecamatan: wilayah di atas kunci tidak boleh dipilih (sdi-konteks menonaktifkan crumb-nya)
+            'wilayah_kunci'   => $kunci,
             'instansi'        => $instansi,
             // sama dengan gerbang `locked` panel framework (gov2option getUnitKerjaConfig / gov2wilayah getWilayahConfig)
             'locked'          => ($role === '' || $role === 'member'),
