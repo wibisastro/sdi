@@ -38,7 +38,6 @@ class ewalidata extends \Gov2lib\crudHandler
         $this->tbl->dataset=$this->tbl->dataset;
         $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
-        $this->tbl->status_daftar_data=$this->tbl->status_daftar_data;
         $this->tbl->history_ewalidata=$this->tbl->history_ewalidata;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->options=$this->tbl->options;
@@ -112,7 +111,7 @@ class ewalidata extends \Gov2lib\crudHandler
             }
 
             $q = "SELECT parent.id, parent.kodeindikator, parent.nama, opd.nama as opd, dataset.nilai as data, satuan.nama as satuan,
-                    IF(status.nama, status.nama, 'pending') as status,
+                    COALESCE(status.nama, 'pending') as status,
                     (SELECT pushed_at FROM {$this->tbl->history_ewalidata}
                         WHERE daftar_data_id=parent.id AND periode_tahun={$activeYear} 
                         ORDER BY pushed_at DESC LIMIT 1) as pushed_at,
@@ -129,10 +128,15 @@ class ewalidata extends \Gov2lib\crudHandler
                         dataset.nilai IS NOT NULL AND
                         dataset.kab_id = {$kabId} AND
                         dataset.periode_tahun = {$activeYear}
-                    LEFT JOIN {$this->tbl->status_daftar_data} status ON 
-                        status.daftar_data_id = parent.id AND
-                        status.level_label = 'kabupaten' AND
-                        status.periode_tahun = {$activeYear}
+                    -- #11193: status gabungan kabupaten dari tabel telaah (Pendukung + Daerah), dulu status_daftar_data
+                    LEFT JOIN (SELECT t.daftar_data_id,
+                                      CASE WHEN SUM(t.review = 'rejected') > 0 THEN 'rejected'
+                                           WHEN SUM(t.review = 'approved') >= 2 THEN 'approved'
+                                           ELSE 'pending' END AS nama
+                                 FROM {$this->tbl->telaah} t
+                                WHERE t.periode_tahun = {$activeYear} AND t.level_label = 'kabupaten'
+                                  AND t.wilayah_id = {$kabId} AND t.jenjang IN ('pendukung', 'daerah')
+                                GROUP BY t.daftar_data_id) status ON status.daftar_data_id = parent.id
                     {$whereClause} LIMIT %l";
             $result = \DB::query($q, $limit);
         } catch (\MeekroDBException $e) {

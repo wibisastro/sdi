@@ -7,6 +7,8 @@ use App\sdi\model\index;
 
 class pembinadata extends \Gov2lib\crudHandler
 {
+    use \App\sdi\lib\TelaahTrait;
+
     function __construct ()
     {
         global $config, $doc;
@@ -27,8 +29,6 @@ class pembinadata extends \Gov2lib\crudHandler
         $this->tbl->standar_data=$this->tbl->standar_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
         $this->tbl->instansi=$this->tbl->instansi;
-        $this->tbl->status=$this->tbl->status_pembina_data;
-        $this->tbl->telaah=$this->tbl->telaah_pembina_data;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_referensi=$this->tbl->ref_referensi;
@@ -62,32 +62,35 @@ class pembinadata extends \Gov2lib\crudHandler
         }
 
         try {
+            $kab = (int) trim((string) $config->domain->attr['id']);
+            // #11193: keputusan Pembina = tabel telaah jenjang 'pembina' di tingkat kabupaten (dulu telaah_pembina_data)
             $_query ="SELECT parent.id, parent.opd_id, parent.nama, parent.jenis, kl.nama as opd, satuan.nama as satuan,
-                    IF(status.nama, status.nama, 'pending') as status,
-                    approval.review as approval, approval.notes as approval_note, 1 as pendukung
+                    COALESCE(tp.review, 'pending') as status,
+                    tp.review as approval, tp.catatan as approval_note, 1 as pendukung
                     FROM {$this->tbl->daftar_data} parent
                     JOIN {$this->tbl->standar_data} sd ON sd.daftar_data_id = parent.id
                     JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                     LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
-                    LEFT JOIN {$this->tbl->status} status
-                            ON status.daftar_data_id = parent.id
-                            AND status.opd_id = parent.opd_id
-                            AND status.periode_tahun = '{$activeYear}'
-                    LEFT JOIN {$this->tbl->telaah} approval
-                            ON approval.transaction_id = parent.id
-                                AND approval.opd_id = parent.opd_id
-                                AND approval.status = 'active'
-                                AND approval.periode_tahun = '{$activeYear}'
+                    LEFT JOIN {$this->tbl->telaah} tp
+                            ON tp.daftar_data_id = parent.id
+                            AND tp.periode_tahun = %i
+                            AND tp.level_label = 'kabupaten'
+                            AND tp.wilayah_id = %i
+                            AND tp.jenjang = 'pembina'
                     $where
                     LIMIT $scrolled";
 
-            $_response = DB::query($_query);
+            $_response = DB::query($_query, (int) $activeYear, $kab);
 
-            // $_response = [];
-            // foreach($result as $key => $value){
-            //     $_response[$key] = $value;
-            //     // $_response[$key]['detail_telaah'] = $this->getColumnTelaah($value);
-            // }
+            // badge kolom telaah (semua jenjang di kabupaten) + info tampilan modal approval
+            $wilayahKab = ['id' => $kab, 'parent_id' => 0, 'level_label' => 'kabupaten'];
+            $efektif = $this->telaahEfektif(array_column($_response, 'id'), (int) $activeYear, $wilayahKab);
+            foreach ($_response as &$row) {
+                $row['detail_telaah'] = $this->telaahBadge($efektif[(int) $row['id']] ?? [], (string) $row['jenis']);
+                $row['penelaah'] = 'Pembina Data';
+                $row['bebas_syarat'] = true; // Pembina menelaah standar data tanpa menunggu Walidata Pendukung
+            }
+            unset($row);
 
         } catch (\MeekroDBException $e) {
 			$this->exceptionHandler($e->getMessage().":".$uri);
@@ -95,28 +98,34 @@ class pembinadata extends \Gov2lib\crudHandler
 	    return $_response;
     }
 
+    /** Penelaah menu Pembina Data: instansi sesi (BPS untuk Statistik, Bappeda untuk Spasial) sebagai jenjang pembina. */
+    public function penelaahPembina(): array
+    {
+        global $self;
+        $tag = (array) ($self->ses->val['data_tagging_opd'] ?? []);
+        return [
+            'jenjang' => 'pembina',
+            'penelaah_id' => (int) ($tag['id'] ?? 0),
+            'label' => 'Pembina Data',
+            'saring_opd' => 0,
+            'kecamatan' => null,
+        ];
+    }
+
+    /** Jenis data yang ditelaah sesi ini di menu Pembina Data. */
+    public function jenisPembina(): string
+    {
+        global $self;
+        return (($self->ses->val['data_tagging_opd']['portal'] ?? '') == 'bps') ? 'Statistik' : 'Spasial';
+    }
+
     function getColumnTelaah ($id, $opdId)
     {
-        global $uri, $self;
-
-        $activeYear = $this->opt->getActiveYear();
-
-        $result = [];
-        $q = "SELECT kl.nama AS opd, telaah.penelaah_nama as walidata, telaah.review 
-                FROM {$this->tbl->telaah} telaah
-                LEFT JOIN {$this->tbl->instansi} kl ON kl.id = telaah.penelaah_id
-                WHERE telaah.status='active'
-                    AND telaah.transaction_id=%i
-                    AND telaah.opd_id=%i
-                    AND telaah.periode_tahun = '{$activeYear}'";
-
-        try {
-            $result = \DB::query($q, $id, $opdId);
-        } catch (\MeekroDBException $e) {
-            $this->exceptionHandler($e->getMessage().':'.$uri);
-        }
-
-        return $result;
+        global $config;
+        $kab = (int) trim((string) $config->domain->attr['id']);
+        $ef = $this->telaahEfektif([(int) $id], (int) $this->opt->getActiveYear(),
+            ['id' => $kab, 'parent_id' => 0, 'level_label' => 'kabupaten']);
+        return $this->telaahBadge($ef[(int) $id] ?? [], $this->jenisPembina());
     }
 
     /**
@@ -154,97 +163,6 @@ class pembinadata extends \Gov2lib\crudHandler
             $this->exceptionHandler($DBException->getMessage());
         }
         return $_response;
-    }
-
-    function save_approval ($data)
-    {
-        $insert_id = 0;
-        try {
-            \DB::insert($this->tbl->telaah, $data);
-            $insert_id = \DB::insertId();
-        } catch (\MeekroDBException $e) {
-            $insert_id['class'] = 'danger';
-            $insert_id['callback'] = 'infoSnackbar';
-            $insert_id['notification'] = $e->getMessage();
-        }
-        return $insert_id;
-    }
-
-    function archive_old_approval ($new_approval_id, $approval_item)
-    {
-        global $uri, $self;
-
-        $activeYear = $this->opt->getActiveYear();
-
-        $affected_rows = 0;
-        try {
-            \DB::update($this->tbl->telaah, array('status'=>'archived'),
-                "id!=%i AND transaction_id=%i AND opd_id=%i AND penelaah_id=%i AND status=%s AND periode_tahun='{$activeYear}'",
-                $new_approval_id,
-                $approval_item['transaction_id'],
-                $approval_item['opd_id'],
-                $approval_item['penelaah_id'],
-                'active');
-            $affected_rows = \DB::affectedRows();
-        } catch (\MeekroDBException $DBException) {
-            $this->exceptionHandler($DBException->getMessage() . " : ". $uri);
-        }
-        return $affected_rows;
-    }
-
-    function saveStatusPembinaData ($data)
-    {
-        global $uri;
-        
-        $activeYear = $this->opt->getActiveYear();
-
-        $affected_rows = 0;
-        try {
-            $exists = \DB::queryFirstRow("SELECT id FROM {$this->tbl->status}
-                                        WHERE daftar_data_id=%i AND opd_id=%i AND periode_tahun='{$activeYear}'",
-                                        $data['daftar_data_id'], $data['opd_id']);
-            if ($exists) {
-                \DB::update($this->tbl->status, $data, 'id=%i', $exists['id']);
-            } else {
-                \DB::insert($this->tbl->status, $data);
-            }
-
-            $affected_rows += \DB::affectedRows();
-        } catch (\MeekroDBException $e) {
-            $affected_rows['class'] = 'danger';
-            $affected_rows['callback'] = 'infoSnackbar';
-            $affected_rows['notification'] = $e->getMessage();
-        }
-        return $affected_rows;
-    }
-
-    function get_approval_history ($id) {
-        global $uri;
-
-        $activeYear = $this->opt->getActiveYear();
-
-        $results = array(
-            'fields' => ['timestamp', 'penelaah', 'member', 'review', 'note'],
-            'data' => []
-        );
-
-        $query = "SELECT telaah.created_at as timestamp, kl.nama as penelaah,
-                        telaah.created_name AS member, telaah.review, telaah.notes AS note
-                    FROM {$this->tbl->daftar_data} t1
-                    LEFT JOIN {$this->tbl->telaah} telaah
-                        ON telaah.transaction_id = t1.id
-                        AND telaah.periode_tahun='{$activeYear}'
-                    LEFT JOIN {$this->tbl->instansi} kl ON kl.id = telaah.penelaah_id
-                    WHERE t1.id=%i
-                    ORDER BY telaah.created_at DESC
-        ";
-
-        try {
-            $results['data'] = \DB::query($query, $id);
-        } catch (\MeekroDBException $e) {
-            $this->exceptionHandler($e->getMessage().":".$uri);
-        }
-        return $results;
     }
 
     public function getDetail($id){

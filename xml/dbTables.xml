@@ -34,6 +34,10 @@
     <table name="options">options</table>
     <table name="daftar_data_new">daftar_data_new</table>
 
+    <!-- telaah walidata (#11190/#11193, sql/telaah.sql): satu keputusan = satu baris + pewarisan wilayah; riwayat append-only -->
+    <table name="telaah">telaah</table>
+    <table name="telaah_log">telaah_log</table>
+    <!-- PENSIUN sejak #11193: tidak dibaca/ditulis kode; sumber backfill sql/telaah.sql saja. Dihapus di U1 #11195. -->
     <table name="telaah_daftar_data">telaah_daftar_data</table>
     <table name="telaah_pembina_data">telaah_pembina_data</table>
     <table name="status_daftar_data">status_daftar_data</table>

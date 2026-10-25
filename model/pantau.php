@@ -133,7 +133,10 @@ class pantau extends kueri
          r.status, r.lastupdate AS diperbarui
   FROM {$t->dssd_ref} r",
             'v_ewalidata' => "SELECT e.daftar_data_id, e.periode_tahun AS tahun, e.pushed_at AS dikirim, e.pushed_by AS oleh FROM {$t->history_ewalidata} e",
-            'v_pembina' => "SELECT p.daftar_data_id, p.opd_id, p.periode_tahun AS tahun, p.nama AS status, p.created_at FROM {$t->status_pembina_data} p",
+            // #11193: keputusan Pembina Data kini di tabel telaah (jenjang pembina, tingkat kabupaten); kolom keluaran sama
+            'v_pembina' => "SELECT t.daftar_data_id, d.opd_id, t.periode_tahun AS tahun, t.review AS status, t.diputuskan_at AS created_at
+  FROM {$t->telaah} t JOIN {$t->daftar_data} d ON d.id = t.daftar_data_id
+  WHERE t.jenjang = 'pembina' AND t.level_label = 'kabupaten'",
             'v_daftar_hapus' => "SELECT h.daftar_data_id, h.nama, h.opd_id, h.deleted_at AS dihapus, h.deleted_by AS dihapus_oleh
   FROM {$t->history_daftar_data} h WHERE h.deleted_at IS NOT NULL",
             'v_jumlah_tabel' => "SELECT 'standar_data' AS tabel, COUNT(*) AS jumlah, MAX(created_at) AS terakhir FROM {$t->standar_data}

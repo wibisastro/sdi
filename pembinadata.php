@@ -84,73 +84,49 @@ class pembinadata extends \Gov2lib\api {
 
     function history ($vars)
     {
-        global $self, $doc, $scriptID;
+        global $self, $doc, $config;
 
-        $data = $self->get_approval_history($vars['id']);
+        $kab = (int) trim((string) $config->domain->attr['id']);
+        $data = $self->riwayatTelaah((int) $vars['id'], (int) $self->opt->getActiveYear(),
+            ['id' => $kab, 'parent_id' => 0, 'level_label' => 'kabupaten']);
         return $doc->responseGet($data);
     }
 
+    // #11193: approval Pembina Data lewat lib/TelaahTrait (tabel telaah, jenjang pembina, tingkat kabupaten).
+    // vue/approval.vue memanggil getApproval lalu approvalKabupaten (dulu cmd getApproval tidak ada → modal tak terbuka).
+    function getApproval ()
+    {
+        global $self;
+        return $self->isiModalTelaah((array) ($_POST['data'] ?? []), $self->jenisPembina(), $self->penelaahPembina());
+    }
+
+    function approvalKabupaten ()
+    {
+        global $self;
+        return $self->simpanTelaah((array) ($_POST['data'] ?? []), $self->jenisPembina(), $self->penelaahPembina());
+    }
+
+    function approvalKecamatan ()
+    {
+        return $this->approvalKabupaten();
+    }
+
+    function approvalKelurahan ()
+    {
+        return $this->approvalKabupaten();
+    }
+
+    /** Bentuk payload lama {item, type, note} — dipertahankan untuk klien lama. */
     function approval ($vars)
     {
-        global $self, $config, $doc;
+        global $self, $doc;
 
-        $data = $vars['data'];
-        $item = $data['item'];
-
-        $type = $data['type'];
-        $note = $data['note'];
-
-        $dsn_id = (int)$self->dsn_id;
-        $dsn = (string)$self->dsn;
-        $activeYear = $self->opt->getActiveYear();
-
-        $response = array(
-            'class' => 'success',
-            'callback' => 'infoSnackbar',
-            'notification' => "{$item['nama']} berhasil di {$type}"
+        $data = (array) ($vars['data'] ?? []);
+        $hasil = $self->simpanTelaah(
+            ['item' => (array) ($data['item'] ?? []), 'review' => $data['type'] ?? '', 'notes' => $data['note'] ?? null],
+            $self->jenisPembina(), $self->penelaahPembina()
         );
-
-        $dataTagging = $self->ses->val['data_tagging_opd'];
-
-        $penelaahId = $dataTagging['id'];
-        $penelaahNama = $dataTagging['portal'];
-
-        $_data = array(
-            'transaction_id' => $item['id'],
-            'opd_id' => $item['opd_id'],
-            'penelaah_id' => $penelaahId,
-            'penelaah_nama' => $penelaahNama,
-            'status' => 'active',
-            'review' => $type,
-            'notes' => $note,
-            'periode_tahun' => $activeYear,
-            'created_name' => $self->ses->val['fullname'],
-            'created_by' => $self->ses->val['account_id']
-        );
-
-        if ($_data['notes'] === "") {
-            $response['class'] = 'warning';
-            $response['notification'] = "Tidak dapat melakukan telaah terhadap ({$item['nama']}) tanpa Alasan";
-            return $response;
-        }
-
-        $new_approval_id = $self->save_approval($_data);
-
-        if ($new_approval_id) {
-            $self->archive_old_approval($new_approval_id, $_data);
-
-            $dataStatus = [
-                'daftar_data_id' => $_data['transaction_id'],
-                'opd_id' => $_data['opd_id'],
-                'nama' => $_data['review'],
-                'periode_tahun' => $activeYear,
-            ];
-            $self->saveStatusPembinaData($dataStatus);
-        } else {
-            $response['class'] = 'danger';
-            $response['notification'] = "Gagal menyimpan approval ({$item['nama']}), silahkan coba lagi";
-        }
-        return $doc->responseGet($response);
+        return $doc->responseGet($hasil);
     }
 
     public function getColumnTelaah($vars){

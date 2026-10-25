@@ -21,7 +21,7 @@ Catatan tambahan:
 - Halaman telaah data spasial: wilayah dipilih di topbar; tampilkan tabel Kabupaten, Kecamatan, atau Kelurahan/Desa berisi daftar data berjenis Spasial dengan status dan badge penelaah; tiap baris punya tombol Map untuk melihat berkas KML-nya di peta.
 - Telaah dua tahap: admin Dinas Pertanahan dan Penataan Ruang (putr) menelaah dulu sebagai pendukung, lalu admin Diskominfo sebagai penelaah global; status approved setelah keduanya menyetujui, rejected bila ada yang menolak. Admin instansi lain hanya melihat data spasial instansinya.
 - Telaah di kabupaten berlaku ke semua kecamatan dan desa; telaah kecamatan ke desanya; bila semua wilayah anak selesai ditelaah penelaah yang sama, telaah naik otomatis ke induk. Catatan wajib bila Rejected; riwayat telaah bisa dilihat dari dialog Approval.
-- Bila dibangun ulang: periksa hak telaah spasial di server untuk setiap simpan, tentukan penelaah dan instansi dari sesi, isi nama penelaah dengan benar, parameterkan semua kueri, dan jangan biarkan fungsi pembantu bisa dipanggil sebagai perintah.
-- Menu Pemeriksaan > Spasial; memakai tabel telaah dan status yang sama dengan halaman Sektoral (Wali Data).
+- Hak telaah spasial dicek di server untuk setiap simpan; penelaah dan instansi dari sesi; satu keputusan satu baris dengan pewarisan wilayah (#11193).
+- Menu Pemeriksaan > Spasial; memakai tabel telaah yang sama dengan halaman Sektoral (Wali Data).
 
 Tunjukkan rancangannya dulu dan tunggu persetujuan saya sebelum menulis berkas.
