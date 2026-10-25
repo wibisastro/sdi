@@ -9,7 +9,7 @@ class pembinadata extends \Gov2lib\api {
         global $self;
         parent::__construct();
 		$self->takeAll("components");
-        $self->scrollInterval=300;
+        $self->scrollInterval=100; // #11194: 300 baris × (approval + badges + column-telaah) per muat; samakan dengan walidata
         $self->ses->authenticate('admin');
         ModelIndex::autoFillTagging();
     }

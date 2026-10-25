@@ -19,7 +19,7 @@ class index extends \Gov2lib\crudHandler {
         }
         parent::__construct(trim($config->domain->attr['dsn']));
         $this->tbl->table=$this->tbl->daftar_data;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->member=$this->tbl->member;
         $this->tbl->sifat_data=$this->tbl->sifat_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
@@ -108,7 +108,7 @@ class index extends \Gov2lib\crudHandler {
         return $_result;
     }
 
-    function get_kementerian ($filters = [], $clause = 'and', $fields = ['*'])
+    function get_instansi ($filters = [], $clause = 'and', $fields = ['*'])
     {
         global $uri;
         $where = new \WhereClause($clause);
@@ -120,7 +120,7 @@ class index extends \Gov2lib\crudHandler {
 
         $select = join(',', $fields);
 
-        $q = "SELECT {$select} FROM {$this->tbl->kementerian} WHERE %l";
+        $q = "SELECT {$select} FROM {$this->tbl->instansi} WHERE %l";
 
         try {
             $result = \DB::queryFirstRow($q, $where);
@@ -178,14 +178,14 @@ class index extends \Gov2lib\crudHandler {
     function getPortalList() {
         $fields = "id, parent_id, nama, kode, level_label, portal";
         $q = "SELECT {$fields}
-                FROM {$this->tbl->kementerian} WHERE level_label='eselon1'";
+                FROM {$this->tbl->instansi} WHERE level_label='eselon1'";
         $result = [];
 
         try {
             $result = \DB::query($q);
 
             $q_child = "SELECT {$fields}
-                FROM {$this->tbl->kementerian} WHERE parent_id=%i";
+                FROM {$this->tbl->instansi} WHERE parent_id=%i";
             foreach ($result as $i => $row) {
                 $result[$i]['children'] = \DB::query($q_child, $row['id']);
             }
@@ -198,7 +198,7 @@ class index extends \Gov2lib\crudHandler {
     function __getPortalList($id=62) {
         $fields = "id, parent_id, nama, kode, level_label, portal";
         $q = "SELECT {$fields}
-                FROM {$this->tbl->kementerian} WHERE parent_id=%i";
+                FROM {$this->tbl->instansi} WHERE parent_id=%i";
         $result = [];
 
         try {
@@ -220,7 +220,7 @@ class index extends \Gov2lib\crudHandler {
         try {
             $select = join(',', $fields);
 
-            $_query ="SELECT {$select} FROM {$this->tbl->kementerian} WHERE parent_id != 0";
+            $_query ="SELECT {$select} FROM {$this->tbl->instansi} WHERE parent_id != 0";
             $result = \DB::query($_query);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
@@ -241,7 +241,7 @@ class index extends \Gov2lib\crudHandler {
 
     //     $select = join(',', $fields);
 
-    //     $q = "SELECT {$select} FROM {$this->tbl->kementerian} WHERE parent_id != 0";
+    //     $q = "SELECT {$select} FROM {$this->tbl->instansi} WHERE parent_id != 0";
 
     //     try {
     //         $result = $conn->db->query($q);
@@ -382,8 +382,18 @@ class index extends \Gov2lib\crudHandler {
         return $done = ($role !== '' ? $role : (string) ($self->ses->val['userRole'] ?? ''));
     }
 
+    /**
+     * Isi kunci sesi penugasan OPD (opd_id, unit_*, data_tagging_opd, …) dari tagging_opdmember.
+     * Tetap dipanggil di konstruktor controller karena pemanggil API langsung (gov3sdi, /table, /count) bergantung padanya.
+     * #11194: dulu sesSave() dipanggil sampai 3× per request (tiap kali decode+encode JWT + header Set-Cookie);
+     * kini paling banyak sekali per request. Simpan tetap terjadi pada kondisi yang sama seperti dulu (bukan hanya bila
+     * berubah) karena itulah yang menggeser masa berlaku cookie 24 jam — framework tidak menyegarkannya sendiri.
+     */
     public static function autoFillTagging(){
         global $self;
+        static $done = false;
+        if ($done) { return; }
+        $done = true;
 
         self::syncRole();
         $fn = new index();
@@ -391,48 +401,34 @@ class index extends \Gov2lib\crudHandler {
         $opdMember = $fn->getTaggingOpd();
         if($opdMember){
             $self->ses->val['change_portal'] = 0;
-            $self->ses->sesSave($self->ses->val);
         }
 
-        if($self->ses->val['change_portal'] != 1){
+        $simpan = (bool) $opdMember;
+        if(($self->ses->val['change_portal'] ?? null) != 1){
+            $simpan = true;
             if ($opdMember) {
-                $kementerian = $fn->get_kementerian(['id' => $opdMember['opd_id']]);
-                if ($kementerian['portal'] != 'bps') {
-                    $opdId = $kementerian['id'];
-    
-                    $self->ses->val['opd_id'] = $kementerian['id'];
-                    $self->ses->val['portal_nama'] = $kementerian['nama'];
-                    $self->ses->val['opd'] = $kementerian['portal'];
+                $instansiTugas = $fn->get_instansi(['id' => $opdMember['opd_id']]);
+                if ($instansiTugas['portal'] != 'bps') {
+                    $self->ses->val['opd_id'] = $instansiTugas['id'];
+                    $self->ses->val['portal_nama'] = $instansiTugas['nama'];
+                    $self->ses->val['opd'] = $instansiTugas['portal'];
                     $self->ses->val['is_tagging_opd'] = true;
                     // kunci framework (topbar #topbarUnitKerja / panel Instansi membaca unit_nama, unit_id)
-                    $self->ses->val['unit_id'] = $kementerian['id'];
-                    $self->ses->val['unit_nama'] = $kementerian['nama'];
+                    $self->ses->val['unit_id'] = $instansiTugas['id'];
+                    $self->ses->val['unit_nama'] = $instansiTugas['nama'];
                     $self->ses->val['unit_parent_id'] = 0;
-                    $self->ses->sesSave($self->ses->val);
                 }
-    
+
                 $self->ses->val['data_tagging_opd'] = $kementerian;
-                $self->ses->sesSave($self->ses->val);
             }else{
-                unset($self->ses->val['unit_id']);
-                unset($self->ses->val['unit_nama']);
-                unset($self->ses->val['opd_id']);
-                unset($self->ses->val['opd']);
-                unset($self->ses->val['portal_nama']);
-                unset($self->ses->val['is_tagging_opd']);
-                unset($self->ses->val['data_tagging_opd']);
-    
-                $self->ses->val['unit_id'] = null;
-                $self->ses->val['unit_nama'] = null;
-                $self->ses->val['unit_parent_id'] = null;
-                $self->ses->val['opd_id'] = null;
-                $self->ses->val['opd'] = null;
-                $self->ses->val['portal_nama'] = null;
-                $self->ses->val['is_tagging_opd'] = null;
-                $self->ses->val['data_tagging_opd'] = null;
-    
-                $self->ses->sesSave($self->ses->val);
+                foreach (['unit_id', 'unit_nama', 'unit_parent_id', 'opd_id', 'opd', 'portal_nama', 'is_tagging_opd', 'data_tagging_opd'] as $k) {
+                    $self->ses->val[$k] = null;
+                }
             }
+        }
+
+        if ($simpan) {
+            $self->ses->sesSave($self->ses->val);
         }
     }
 
@@ -471,7 +467,7 @@ class index extends \Gov2lib\crudHandler {
             if ($nama === '') { $nama = trim((string) ($self->ses->val['portal_nama'] ?? '')); }
             $portal = (string) ($self->ses->val['opd'] ?? '');
             if ($nama === '' || $portal === '') {
-                $row = $this->get_kementerian(['id' => $opdId]);
+                $row = $this->get_instansi(['id' => $opdId]);
                 if ($row) {
                     $nama = $nama !== '' ? $nama : (string) $row['nama'];
                     $portal = $portal !== '' ? $portal : (string) $row['portal'];

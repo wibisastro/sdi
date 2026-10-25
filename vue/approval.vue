@@ -16,7 +16,10 @@
       </b-dropdown-item>
     </b-dropdown> -->
 
-    <b-modal id="modal-upload" :title="item.nama" v-model="isOpen" hide-footer>
+    <!-- #11194: modal dipasang hanya saat diklik. BModal framework (frontend/src/bv.js) selalu merender DOM penuh dan membuat
+         bootstrap.Modal saat mounted → dulu 1 modal per baris (300 di pembinadata, id kembar "modal-upload").
+         Tombol approval tetap per baris; yang ada di DOM paling banyak satu modal. -->
+    <b-modal v-if="modalSiap" id="modal-upload" :title="item.nama" v-model="isOpen" hide-footer @hidden="modalSiap = false">
       <div class="row" id="myForm">
         <div class="col-lg-12">
           <div class="main-box">
@@ -76,6 +79,7 @@ module.exports = {
   data() {
     return {
       isOpen: false,
+      modalSiap: false,
       loading: false,
       row: this.item,
       fields: [],
@@ -132,6 +136,7 @@ module.exports = {
         }
         
         this.loading = false;
+        this.modalSiap = true; // BModal.mounted() langsung show() karena modelValue sudah true
         this.isOpen = true;
       })
       .catch(err => {

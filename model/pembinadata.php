@@ -26,7 +26,7 @@ class pembinadata extends \Gov2lib\crudHandler
         $this->tbl->daftar_data=$this->tbl->daftar_data;
         $this->tbl->standar_data=$this->tbl->standar_data;
         $this->tbl->ref_satuan=$this->tbl->ref_satuan;
-        $this->tbl->kementerian=$this->tbl->kementerian;
+        $this->tbl->instansi=$this->tbl->instansi;
         $this->tbl->status=$this->tbl->status_pembina_data;
         $this->tbl->telaah=$this->tbl->telaah_pembina_data;
         $this->tbl->member=$this->tbl->member;
@@ -38,7 +38,7 @@ class pembinadata extends \Gov2lib\crudHandler
     {
         //---gov2pagination
         $GLOBALS['vueData']['itemPerPage'] = 50;
-        $GLOBALS['vueData']['interval'] = array(50, 100, 200, 300);
+        $GLOBALS['vueData']['interval'] = array(50, 100); // ≤ scrollInterval (100), lihat pembinadata.php
         $GLOBALS['vueData']['scrollInterval'] = $this->scrollInterval;
         //---gov2formfield
         $GLOBALS['vueData']['fieldurl'] = $this->className.'/fields'; //<-overwrite default
@@ -67,7 +67,7 @@ class pembinadata extends \Gov2lib\crudHandler
                     approval.review as approval, approval.notes as approval_note, 1 as pendukung
                     FROM {$this->tbl->daftar_data} parent
                     JOIN {$this->tbl->standar_data} sd ON sd.daftar_data_id = parent.id
-                    JOIN {$this->tbl->kementerian} kl ON kl.id = parent.opd_id
+                    JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                     LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
                     LEFT JOIN {$this->tbl->status} status
                             ON status.daftar_data_id = parent.id
@@ -104,7 +104,7 @@ class pembinadata extends \Gov2lib\crudHandler
         $result = [];
         $q = "SELECT kl.nama AS opd, telaah.penelaah_nama as walidata, telaah.review 
                 FROM {$this->tbl->telaah} telaah
-                LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = telaah.penelaah_id
+                LEFT JOIN {$this->tbl->instansi} kl ON kl.id = telaah.penelaah_id
                 WHERE telaah.status='active'
                     AND telaah.transaction_id=%i
                     AND telaah.opd_id=%i
@@ -119,29 +119,25 @@ class pembinadata extends \Gov2lib\crudHandler
         return $result;
     }
 
+    /**
+     * Total baris untuk paginasi — harus sama dengan himpunan browse() (JOIN standar_data + kementerian, filter jenis).
+     * #11194: dulu SELECT id FROM {$this->tbl->table} (tidak pernah di-set di model ini → SQL tanpa nama tabel → galat
+     * ditelan) lalu count() di PHP.
+     */
     function getCounts ()
     {
-        global $self, $scriptID;
+        global $self;
 
-        $qResult = [];
+        $result = ['totalRecord' => 0];
         try {
-            $dataTaggingOpd =  $self->ses->val['data_tagging_opd'];
+            $dataTaggingOpd = $self->ses->val['data_tagging_opd'];
+            $jenis = (($dataTaggingOpd['portal'] ?? '') == 'bps') ? 'Statistik' : 'Spasial';
 
-            $where = "";
-            if($dataTaggingOpd['portal'] == 'bps'){
-                $where = "WHERE jenis = 'Statistik'";
-            }else{
-                $where = "WHERE jenis = 'Spasial'";
-            }
-
-            $_query="SELECT id FROM {$this->tbl->table} {$where}";
-            $qResult = \DB::query($_query);
-
-            $arrTotal = [];
-            foreach($qResult as $key => $value){
-                $arrTotal[$key] = $value['id'];
-            }
-            $result['totalRecord'] = count($arrTotal);
+            $result['totalRecord'] = (int) \DB::queryFirstField(
+                "SELECT COUNT(*) FROM {$this->tbl->daftar_data} parent
+                    JOIN {$this->tbl->standar_data} sd ON sd.daftar_data_id = parent.id
+                    JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
+                  WHERE parent.jenis = %s", $jenis);
         } catch (\MeekroDBException $e) {
             $this->exceptionHandler($e->getMessage());
         }
@@ -152,7 +148,7 @@ class pembinadata extends \Gov2lib\crudHandler
         global $doc, $self;
 
         try {
-            $_query ="SELECT * FROM {$this->tbl->kementerian} WHERE id=%i";
+            $_query ="SELECT * FROM {$this->tbl->instansi} WHERE id=%i";
             $_response = \DB::queryFirstRow($_query, $id);
         } catch (\MeekroDBException $DBException) {
             $this->exceptionHandler($DBException->getMessage());
@@ -238,7 +234,7 @@ class pembinadata extends \Gov2lib\crudHandler
                     LEFT JOIN {$this->tbl->telaah} telaah
                         ON telaah.transaction_id = t1.id
                         AND telaah.periode_tahun='{$activeYear}'
-                    LEFT JOIN {$this->tbl->kementerian} kl ON kl.id = telaah.penelaah_id
+                    LEFT JOIN {$this->tbl->instansi} kl ON kl.id = telaah.penelaah_id
                     WHERE t1.id=%i
                     ORDER BY telaah.created_at DESC
         ";
