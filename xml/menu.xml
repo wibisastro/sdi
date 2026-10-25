@@ -44,7 +44,7 @@
 			<icon>fa fa-road</icon>
 		</menu>
 		<menu>
-			<caption>Lingkungan Hidup (IKLH)</caption>
+			<caption>Lingkungan Hidup</caption>
 			<url>/sdi/index/tema/iklh</url>
 			<icon>fa fa-leaf</icon>
 		</menu>
