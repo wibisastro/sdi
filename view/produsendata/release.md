@@ -2,6 +2,9 @@
 
 Kronologis versi MVC ini, terbaru di atas. Kontrak API: `/sdi/produsendata/artefak/manifes` · konteks: `/sdi/produsendata/artefak`.
 
+## v1.3.0 — 2026-10-25
+- `save` sah di level kecamatan untuk operator kecamatan (data tingkat kecamatan); saringan produsen `kondisiProdusen()` untuk table/count/save menggantikan bendera referensi `kec`; rekap kecamatan melewati data tingkat kecamatan (#11183, sdi-staging dd6a8bb)
+
 ## v1.2.0 — 2026-10-16
 - manifest: `save`: `baris.kelompok` = `wilayah_id` (= `data.id`) dan `baris.ubah_bila` = {type: angka} (hanya baris type angka yang boleh diubah) untuk pengemas generik gov3bulk (SDI #11020); tanpa perubahan kode
 

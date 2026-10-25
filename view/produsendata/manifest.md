@@ -1,4 +1,4 @@
-# Manifest API — sdi/produsendata v1.2.0
+# Manifest API — sdi/produsendata v1.3.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,7 +7,7 @@
   "app": "sdi",
   "mvc": "produsendata",
   "judul": "Input Data Realisasi (Per Wilayah)",
-  "versi": "1.2.0",
+  "versi": "1.3.0",
   "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
@@ -53,14 +53,14 @@ Dokumen MVC ini: `/sdi/produsendata/artefak` (konteks) · `/sdi/produsendata/art
 <!-- manifest:mvc:produsendata start -->
 ### produsendata — Input Data Realisasi (Per Wilayah)
 
-Konteks: Pengumpulan nilai (tabel `dataset`) per daftar data × wilayah × tahun aktif: rekap kabupaten/kecamatan/kelurahan lewat alias `instance_produsendata_kab|kec|kel` (id = wilayah), webgrid entri nilai di level kelurahan, unggah berkas/KML dan peta, hitung rekap & formula, riwayat nilai, unduh XLS. Gerbang login member + penugasan hanya di `index()` (J09) — cmd JSON tidak memeriksa login maupun penugasan; jangan dijadikan acuan izin. (narasi: `…/produsendata/artefak`). Pola P4 + P7 + P12 + M1 + M2 + M3 + M4 + M8; tabel `dataset`; auth `member` (hanya halaman index() — cmd JSON anonim (J09)).
+Konteks: Pengumpulan nilai (tabel `dataset`) per daftar data × wilayah × tahun aktif: rekap kabupaten/kecamatan/kelurahan lewat alias `instance_produsendata_kab|kec|kel` (id = wilayah), webgrid entri nilai di level kelurahan (atau kecamatan untuk operator kecamatan, #11183), unggah berkas/KML dan peta, hitung rekap & formula, riwayat nilai, unduh XLS. Gerbang login member + penugasan hanya di `index()` (J09) — cmd JSON tidak memeriksa login maupun penugasan; jangan dijadikan acuan izin. (narasi: `…/produsendata/artefak`). Pola P4 + P7 + P12 + M1 + M2 + M3 + M4 + M8; tabel `dataset`; auth `member` (hanya halaman index() — cmd JSON anonim (J09)).
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | accessPage | GET | /sdi/produsendata/accessPage | — | null / galat 'AccessDenied:Akses Halaman ditolak.' | BUKAN endpoint data: gerbang halaman yang dipanggil index() — member tanpa penugasan instansi → AccessDenied; role lain lolos |
 | count | GET | /sdi/produsendata/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks (disaring referensi 'kec' bila akun berpenugasan wilayah); id diabaikan |
 | table | GET | /sdi/produsendata/table/{scroll}/{id} | wajib: scroll, id | array baris / {data:'empty'} | satu halaman daftar data instansi konteks + nilai tahun aktif di wilayah {id} (kabupaten/kecamatan/kelurahan) {id, nama, jenis, opd, satuan, rekap, nilai / 'Kosong' / 'Spasial', formula, type, cara_hitung, wilayah_*, referensi}; dipanggil lewat alias instance_produsendata_kab / kec / kel; dibatasi penugasan data & wilayah; id wilayah disimpan di sesi |
-| save | POST | `{cmd:'save', data}` → /sdi/produsendata | wajib: data.id, data.data | {class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} / galat 'ERROR:Angka baris ke=N Numerik' | simpan nilai webgrid satu kelurahan pada tahun aktif: hanya level kelurahan, nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server, nilai lama dicatat ke history_dataset; TIDAK memeriksa login maupun penugasan instansi/wilayah/data |
+| save | POST | `{cmd:'save', data}` → /sdi/produsendata | wajib: data.id, data.data | {class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan…' / 'Nilai kecamatan hanya diisi operator kecamatan…'} / galat 'ERROR:Angka baris ke=N Numerik' | simpan nilai webgrid satu wilayah pada tahun aktif: level kelurahan (data tingkat_produsen kabupaten) atau level kecamatan (hanya operator kecamatan di kecamatan penugasannya, data tingkat_produsen kecamatan; #11183); baris di luar saringan produsen (instansi/penugasan data/wilayah) atau tingkat yang tidak cocok dilewati dan dihitung di notifikasi; nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server (angka disimpan dulu), nilai lama dicatat ke history_dataset; tidak memeriksa login |
 | validate | GET | /sdi/produsendata/validate | — | tidak bermakna | BUKAN endpoint: helper validasi angka milik save yang ikut terbuka karena public; jangan dipanggil langsung |
 | getDaftarData | GET | /sdi/produsendata/getDaftarData | — | [nama, …] | nama seluruh daftar data instansi konteks (tanpa saringan penugasan) |
 | webgridData | GET | /sdi/produsendata/webgridData/{id} | wajib: id | [[id, nama, nilai, formula, type, cara_hitung], …] | isi webgrid entri untuk wilayah {id}: daftar data non-Spasial instansi konteks (dibatasi penugasan) dengan nilai tahun aktif |
@@ -106,7 +106,7 @@ Alur: **rincian** table → detail.
     "scope": "index",
     "catatan": "J09: cmd JSON tidak memeriksa login — hanya halaman index()"
   },
-  "konteks": "Pengumpulan nilai (tabel `dataset`) per daftar data × wilayah × tahun aktif: rekap kabupaten/kecamatan/kelurahan lewat alias `instance_produsendata_kab|kec|kel` (id = wilayah), webgrid entri nilai di level kelurahan, unggah berkas/KML dan peta, hitung rekap & formula, riwayat nilai, unduh XLS. Gerbang login member + penugasan hanya di `index()` (J09) — cmd JSON tidak memeriksa login maupun penugasan; jangan dijadikan acuan izin.",
+  "konteks": "Pengumpulan nilai (tabel `dataset`) per daftar data × wilayah × tahun aktif: rekap kabupaten/kecamatan/kelurahan lewat alias `instance_produsendata_kab|kec|kel` (id = wilayah), webgrid entri nilai di level kelurahan (atau kecamatan untuk operator kecamatan, #11183), unggah berkas/KML dan peta, hitung rekap & formula, riwayat nilai, unduh XLS. Gerbang login member + penugasan hanya di `index()` (J09) — cmd JSON tidak memeriksa login maupun penugasan; jangan dijadikan acuan izin.",
   "menu": "Pengumpulan > Per Wilayah (menu_all.xml — member/admin/webmaster); juga Kelembagaan SDI > Produsen di menu_guest.xml, tetapi halaman menolak guest",
   "cmd": {
     "accessPage": {
@@ -141,7 +141,7 @@ Alur: **rincian** table → detail.
       "body": {
         "cmd": "save",
         "data": {
-          "id": "<wilayah.id level kelurahan>",
+          "id": "<wilayah.id level kelurahan, atau kecamatan untuk operator kecamatan>",
           "data": "[[daftar_data_id, nama, nilai, formula, type, cara_hitung], …]"
         }
       },
@@ -149,8 +149,8 @@ Alur: **rincian** table → detail.
         "data.id",
         "data.data"
       ],
-      "ringkas": "simpan nilai webgrid satu kelurahan pada tahun aktif: hanya level kelurahan, nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server, nilai lama dicatat ke history_dataset; TIDAK memeriksa login maupun penugasan instansi/wilayah/data",
-      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan, silahkan lakukan refresh halaman'} / galat 'ERROR:Angka baris ke=N Numerik'",
+      "ringkas": "simpan nilai webgrid satu wilayah pada tahun aktif: level kelurahan (data tingkat_produsen kabupaten) atau level kecamatan (hanya operator kecamatan di kecamatan penugasannya, data tingkat_produsen kecamatan; #11183); baris di luar saringan produsen (instansi/penugasan data/wilayah) atau tingkat yang tidak cocok dilewati dan dihitung di notifikasi; nilai harus numerik (dibulatkan 2 desimal), baris berstatus approved dilewati, type formula/pertumbuhan dihitung server (angka disimpan dulu), nilai lama dicatat ke history_dataset; tidak memeriksa login",
+      "balasan": "{class:'success', notification:'Data Berhasil disimpan'} / {class:'danger', notification:'Invalid Wilayah Kelurahan…' / 'Nilai kecamatan hanya diisi operator kecamatan…'} / galat 'ERROR:Angka baris ke=N Numerik'",
       "baris": {
         "kolom": [
           "daftar_data_id",
