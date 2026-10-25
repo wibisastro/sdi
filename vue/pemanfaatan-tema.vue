@@ -81,10 +81,6 @@
                                 — {{ s.opd }} · id {{ s.id }}<span v-if="s.satuan"> · {{ s.satuan }}</span> · {{ s.sifat }}<span v-if="tahunTerakhir(w, s.id)"> · s.d. {{ tahunTerakhir(w, s.id) }}</span>
                             </div>
                             <div v-if="!w.galat && !(w.sumber && w.sumber.length)">Sumber: skema virtual v_* SDI {{ data.kabupaten }}</div>
-                            <details class="mt-1">
-                                <summary class="text-muted">Cara hitung (SQL atas skema virtual v_*)</summary>
-                                <pre class="small mb-0 mt-1" style="white-space: pre-wrap;">{{ w.sql }}</pre>
-                            </details>
                         </div>
                     </div>
                 </div>
@@ -98,7 +94,8 @@
  * kolom/baris hasil kueri tetap atas v_* + metadata sumber), lalu merender tiap widget sesuai `chart` registry:
  *   kpi | line | area | column | stacked | stacked100 | mixed | heatmap | radar | radialbar | donut | tabel
  * Baris format panjang (id, nama, satuan, opd, tahun, nilai) dipivot menjadi seri Apex; tahun tanpa nilai = null
- * (celah di grafik, bukan 0 — sengaja, supaya data yang belum lengkap terlihat).
+ * (celah di grafik, bukan 0 — sengaja, supaya data yang belum lengkap terlihat). SQL widget tidak ditampilkan ke publik
+ * (keputusan Wibi 2026-10-25); cara hitung ada di registry xml/pemanfaatan.*.xml dan balasan JSON data/{tema}.
  * Kunci kolom bisa ditimpa lewat opsi widget: x (tahun), seri (nama), y (nilai), kunci (id).
  */
 module.exports = {

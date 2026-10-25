@@ -2,6 +2,9 @@
 
 Kronologis versi MVC ini, terbaru di atas. Konteks: `/sdi/pemanfaatan/artefak`.
 
+## v1.1.1 — 2026-10-25
+- Blok "Cara hitung (SQL atas skema virtual v_*)" di kaki widget dihapus dari tampilan (publik tidak membutuhkannya); SQL tetap di registry dan JSON.
+
 ## v1.1.0 — 2026-10-25
 - Halaman pindah ke landing `/sdi` + `/sdi/index/tema/{tema}` (`index.php::landing()`, `view/index.html`); menu Pemanfaatan → `/sdi/index/tema/{slug}`; komponen `pemanfaatan-tema.vue` dapat prop `page-url` dan `diam`; `/sdi/pemanfaatan` jadi alias tanpa menu. Rencana §10.
 
