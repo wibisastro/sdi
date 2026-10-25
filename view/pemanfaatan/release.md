@@ -3,6 +3,7 @@
 Kronologis versi MVC ini, terbaru di atas. Konteks: `/sdi/pemanfaatan/artefak`.
 
 ## v1.1.1 — 2026-10-25
+- MVC `analisis` (iframe Looker Studio: controller, model, view, dokumen, 4 rute, item menu *Analisis (Looker Studio)*) **dihapus** — keputusan Wibi 2026-10-25; Pemanfaatan sepenuhnya dari data SDI.
 - Blok "Cara hitung (SQL atas skema virtual v_*)" di kaki widget dihapus dari tampilan (publik tidak membutuhkannya); SQL tetap di registry dan JSON.
 
 ## v1.1.0 — 2026-10-25

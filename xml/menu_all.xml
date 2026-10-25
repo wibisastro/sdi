@@ -235,11 +235,6 @@
 			<url>/sdi/index/tema/iklh</url>
 			<icon>fa fa-leaf</icon>
 		</menu>
-		<menu>
-			<caption>Analisis (Looker Studio)</caption>
-			<url>/sdi/analisis</url>
-			<icon>fa fa-table</icon>
-		</menu>
 		<!-- <menu>
 			<caption>Dataset</caption>
 			<url>/sdi/dataset</url>

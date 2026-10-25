@@ -1377,26 +1377,6 @@
 	</route> -->
 	<!-- END EWALIDATA -->
 
-	<route>
-		<method>GET</method>
-		<uri>/sdi/analisis</uri>
-		<handler>sdi\model\analisis</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/analisis/{cmd}[/{id}]</uri>
-		<handler>sdi\model\analisis</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/analisis/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\analisis</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/analisis</uri>
-		<handler>sdi\model\analisis</handler>
-	</route>
 
 	<route>
 		<method>GET</method>

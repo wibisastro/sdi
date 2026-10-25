@@ -185,10 +185,5 @@
 			<url>/sdi</url>
 			<icon>fa fa-dashboard</icon>
 		</menu>
-		<menu>
-			<caption>Analisis (Looker Studio)</caption>
-			<url>/sdi/analisis</url>
-			<icon>fa fa-table</icon>
-		</menu>
 	</menu>
 </mainmenu>
