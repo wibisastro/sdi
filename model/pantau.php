@@ -231,6 +231,9 @@ class pantau extends kueri
                     'sql' => trim((string) $w->sql),
                     'sql_rinci' => trim((string) $w->rinci),
                     'bagian' => count($reg['bagian']),
+                    // apakah kartu ini mengikuti konteks topbar (dibaca dari placeholder SQL, jadi selalu jujur)
+                    'saring_opd' => str_contains((string) $w->sql, '{opd'),
+                    'saring_wilayah' => (bool) preg_match('/\{(lokasi|dalam|level|wilayah|induk|lingkup)\b/', (string) $w->sql),
                 ];
                 $bag['widget'][] = $slug;
                 $reg['widget'][$slug] = $item;
@@ -299,8 +302,9 @@ class pantau extends kueri
     }
 
     /**
-     * Konteks OPD + tahun. Member ber-penugasan OPD terkunci ke OPD-nya; selain itu boleh memilih (0 = semua OPD),
-     * bawaan = OPD penugasan (admin Walidata Pendukung) atau semua.
+     * Konteks dashboard = konteks topbar framework (sesi): Instansi → opd_id (panel cube-instansi; member ber-penugasan
+     * terkunci ke OPD-nya lewat autoFillTagging), Wilayah → wilayah_id (panel gov2wilayah / breadcrumb sdi-konteks).
+     * Keduanya digabung AND. Tidak ada pemilih OPD/wilayah di halaman dashboard; hanya tahun lewat ?tahun=.
      */
     public function konteks(array $q = []): array
     {
@@ -310,21 +314,56 @@ class pantau extends kueri
         $tag = $val['data_tagging_opd'] ?? null;
         $tagId = is_array($tag) ? (int) ($tag['id'] ?? 0) : 0;
         $terkunci = ($role === 'member' && $tagId > 0);
-        if ($terkunci) {
-            $opd = $tagId;
-        } elseif (isset($q['opd']) && $q['opd'] !== '' && is_numeric($q['opd'])) {
-            $opd = max(0, (int) $q['opd']);
-        } else {
-            $opd = $tagId;
-        }
+        $opd = $terkunci ? $tagId : max(0, (int) ($val['opd_id'] ?? 0));
         $th = $this->daftarTahun();
         $tahun = (isset($q['tahun']) && in_array((int) $q['tahun'], $th['list'], true)) ? (int) $q['tahun'] : $th['aktif'];
         $nama = '';
         if ($opd > 0) {
             foreach ($this->daftarOpd() as $o) { if ($o['id'] === $opd) { $nama = $o['nama']; break; } }
-            if ($nama === '') { $opd = $terkunci ? $opd : 0; }
+            if ($nama === '' && !$terkunci) { $opd = 0; }
         }
-        return ['opd' => $opd, 'opd_nama' => $nama, 'opd_terkunci' => $terkunci, 'tahun' => $tahun, 'tahun_aktif' => $th['aktif'], 'role' => $role];
+        $w = $this->wilayahKonteks((int) ($val['wilayah_id'] ?? 0));
+        return ['opd' => $opd, 'opd_nama' => $nama, 'opd_terkunci' => $terkunci,
+                'wilayah' => $w['id'], 'wilayah_nama' => $w['nama'], 'wilayah_level' => $w['level'], 'wilayah_induk' => $w['induk'],
+                'wilayah_jalur' => $w['jalur'], 'wilayah_diabaikan' => $w['diabaikan'],
+                'tahun' => $tahun, 'tahun_aktif' => $th['aktif'], 'role' => $role];
+    }
+
+    /**
+     * Wilayah konteks tervalidasi terhadap kabupaten portal. {id, nama, level kabupaten|kecamatan|kelurahan, induk, jalur[], diabaikan}
+     * induk = wilayah yang anak-anaknya didaftar (kabupaten → kabupaten, kecamatan → dirinya, desa → kecamatannya).
+     * Wilayah di luar kabupaten portal (mis. provinsi dari panel) → kembali ke kabupaten, diabaikan=true.
+     */
+    private function wilayahKonteks(int $id): array
+    {
+        global $config;
+        $attr = trim((string) ($config->domain->attr['id'] ?? ''));
+        $t = $this->tbl;
+        $hasil = ['id' => (int) $attr, 'nama' => '', 'level' => 'kabupaten', 'induk' => (int) $attr, 'jalur' => [], 'diabaikan' => false];
+        try {
+            $kab = \DB::queryFirstRow("SELECT id, nama FROM {$t->wilayah} WHERE level_label = 'kabupaten' AND (id = %i OR kode_kab = %s) LIMIT 1", (int) $attr, $attr);
+            if (!$kab) { return $hasil; }
+            $kabId = (int) $kab['id'];
+            $hasil = ['id' => $kabId, 'nama' => (string) $kab['nama'], 'level' => 'kabupaten', 'induk' => $kabId, 'jalur' => [(string) $kab['nama']], 'diabaikan' => false];
+            if ($id <= 0 || $id === $kabId) { return $hasil; }
+            $baca = fn(int $i) => \DB::queryFirstRow("SELECT id, parent_id, level_label, nama FROM {$t->wilayah} WHERE id = %i", $i);
+            $w = $baca($id);
+            if ($w && $w['level_label'] === 'kecamatan' && (int) $w['parent_id'] === $kabId) {
+                return ['id' => (int) $w['id'], 'nama' => (string) $w['nama'], 'level' => 'kecamatan', 'induk' => (int) $w['id'],
+                        'jalur' => [(string) $kab['nama'], (string) $w['nama']], 'diabaikan' => false];
+            }
+            if ($w && $w['level_label'] === 'kelurahan') {
+                $k = $baca((int) $w['parent_id']);
+                if ($k && $k['level_label'] === 'kecamatan' && (int) $k['parent_id'] === $kabId) {
+                    return ['id' => (int) $w['id'], 'nama' => (string) $w['nama'], 'level' => 'kelurahan', 'induk' => (int) $k['id'],
+                            'jalur' => [(string) $kab['nama'], (string) $k['nama'], (string) $w['nama']], 'diabaikan' => false];
+                }
+            }
+            $hasil['diabaikan'] = true;
+        } catch (\Throwable $e) {
+            $hasil['diabaikan'] = $id > 0;
+        }
+        return $hasil;
     }
 
     // ------------------------------------------------------------------ SQL
@@ -337,7 +376,29 @@ class pantau extends kueri
             $alias = (isset($m[1]) && $m[1] !== '') ? $m[1] : 'd';
             return $opd > 0 ? "({$alias}.opd_id = {$opd})" : '(1=1)';
         }, $sql);
-        $sql = str_replace(['{tahun}', '{hari}'], [(string) (int) $kt['tahun'], "(NOW() - INTERVAL {$hari} DAY)"], (string) $sql);
+        // Wilayah konteks: {lokasi}/{lokasi:a} = baris PADA wilayah terpilih (level + wilayah_id; kabupaten cukup level),
+        // {dalam:kolom} = baris yang wilayahnya DI DALAM wilayah terpilih (kecamatan → dirinya + desanya), {level} {wilayah} {induk}.
+        $lv = in_array($kt['wilayah_level'] ?? '', ['kecamatan', 'kelurahan'], true) ? $kt['wilayah_level'] : 'kabupaten';
+        $wid = (int) ($kt['wilayah'] ?? 0);
+        $sql = preg_replace_callback('/\{lokasi(?::([a-z_][a-z0-9_]*))?\}/i', function ($m) use ($lv, $wid) {
+            $a = (isset($m[1]) && $m[1] !== '') ? $m[1] . '.' : '';
+            return $lv === 'kabupaten' ? "({$a}level = 'kabupaten')" : "({$a}level = '{$lv}' AND {$a}wilayah_id = {$wid})";
+        }, (string) $sql);
+        $sql = preg_replace_callback('/\{dalam:([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\}/i', function ($m) use ($lv, $wid) {
+            $k = $m[1];
+            if ($lv === 'kabupaten') { return '(1=1)'; }
+            if ($lv === 'kelurahan') { return "({$k} = {$wid})"; }
+            return "({$k} = {$wid} OR {$k} IN (SELECT id FROM v_wilayah WHERE parent_id = {$wid}))";
+        }, (string) $sql);
+        // {lingkup}/{lingkup:a}: di kecamatan/desa, semesta = daftar data yang memang dikumpulkan di tingkat itu (punya baris
+        // level itu pada tahun konteks di wilayah mana pun) — data yang hanya diisi di kabupaten tidak dihitung "belum terisi".
+        $th = (int) $kt['tahun'];
+        $sql = preg_replace_callback('/\{lingkup(?::([a-z_][a-z0-9_]*))?\}/i', function ($m) use ($lv, $th) {
+            $a = (isset($m[1]) && $m[1] !== '') ? $m[1] : 'd';
+            return $lv === 'kabupaten' ? '(1=1)' : "({$a}.id IN (SELECT daftar_data_id FROM v_isi WHERE level = '{$lv}' AND tahun = {$th}))";
+        }, (string) $sql);
+        $sql = str_replace(['{tahun}', '{hari}', '{level}', '{wilayah}', '{induk}'],
+            [(string) (int) $kt['tahun'], "(NOW() - INTERVAL {$hari} DAY)", "'{$lv}'", (string) $wid, (string) (int) ($kt['wilayah_induk'] ?? $wid)], (string) $sql);
         if (str_contains($sql, '{kunci}')) {
             if ($kunci === null || !preg_match('/^[\p{L}\p{N} _.\-\/]{1,80}$/u', $kunci)) {
                 $sebab = 'kunci rincian tidak valid';
@@ -345,7 +406,7 @@ class pantau extends kueri
             }
             $sql = str_replace('{kunci}', "'" . addslashes($kunci) . "'", $sql);
         }
-        if (preg_match('/\{[a-z_:]+\}/i', $sql, $m)) {
+        if (preg_match('/\{[a-z_:.]+\}/i', $sql, $m)) {
             $sebab = "placeholder {$m[0]} tidak dikenal";
             return null;
         }
@@ -454,7 +515,7 @@ class pantau extends kueri
     private function cacheBerkas(string $grup, array $kt): string
     {
         $dir = $this->cacheDir();
-        return $dir === '' ? '' : "{$dir}/{$grup}.{$kt['opd']}.{$kt['tahun']}.json";
+        return $dir === '' ? '' : "{$dir}/{$grup}.{$kt['opd']}.{$kt['wilayah']}.{$kt['tahun']}.json";
     }
 
     private function cacheBaca(string $f): array
@@ -672,7 +733,6 @@ class pantau extends kueri
         $GLOBALS['vueData']['grup'] = $grup;
         $GLOBALS['vueData']['grupList'] = $list;
         $GLOBALS['vueData']['konteks'] = $kt;
-        $GLOBALS['vueData']['opdList'] = $kt['opd_terkunci'] ? [] : $this->daftarOpd();
         $GLOBALS['vueData']['tahunList'] = $th['list'];
         $GLOBALS['vueData']['pesanAwal'] = $GLOBALS['vueData']['pesanAwal'] ?? '';
         return ['slug' => $grup, 'judul' => $reg['judul'] ?? 'Dashboard', 'ringkas' => $reg['ringkas'] ?? ''];

@@ -5,18 +5,19 @@
   · {kunci} hanya di <rinci>. Kolom nilai TIDAK boleh disebut (pakai v_isi.terisi / v_isi.nol). Jangan menamai kolom hasil
   daftar_data_id (memicu pencarian metadata sumber); pakai id.
   Tier: A = live tiap muat, B = cache 60 dtk, C = cache 10 mnt dimuat belakangan.
-  "Terisi" = baris nilai tingkat kabupaten tahun konteks tidak kosong (hasil rekap). Desa terisi tetapi kabupaten belum = antrian rekap.
+  "Terisi" = baris nilai PADA wilayah konteks ({lokasi}: kabupaten, atau kecamatan/desa terpilih di topbar) tahun konteks tidak kosong.
+  Desa terisi tetapi wilayah konteks belum = antrian rekap. Instansi (topbar) = {opd}; keduanya AND.
 -->
 <grup slug="pengumpulan" judul="Dashboard Pengumpulan" ringkas="Pemantauan pengisian nilai oleh produsen data" ikon="fa fa-download" peran="member" versi="1.0.0">
 
-  <bagian judul="Ringkasan pengisian" ket="Nilai tingkat kabupaten untuk tahun terpilih. Klik angka untuk melihat daftarnya.">
+  <bagian judul="Ringkasan pengisian" ket="Nilai pada wilayah konteks (topbar; kabupaten bila belum dipilih) untuk tahun terpilih. Klik angka untuk melihat daftarnya.">
     <widget slug="ringkas" judul="Pengisian tahun terpilih" chart="angka" lebar="12" tier="A" tautan="/sdi/produsendata">
       <opsi>{"kolom_kartu": 4}</opsi>
       <sql><![CDATA[
 SELECT CASE u.n WHEN 1 THEN 'Daftar data terisi' WHEN 2 THEN 'Belum terisi' WHEN 3 THEN 'OPD sudah mengisi' ELSE 'Diisi angka nol' END AS label,
        CASE u.n WHEN 1 THEN a.terisi WHEN 2 THEN a.daftar - a.terisi WHEN 3 THEN a.opd_isi ELSE a.nol END AS jumlah,
        CASE u.n WHEN 3 THEN a.opd WHEN 4 THEN NULL ELSE a.daftar END AS total,
-       CASE u.n WHEN 1 THEN 'nilai kabupaten sudah ada' WHEN 2 THEN 'tagih ke produsen data' WHEN 3 THEN 'punya minimal satu nilai' ELSE 'periksa kewajaran nilai nol' END AS ket,
+       CASE u.n WHEN 1 THEN 'nilai di wilayah konteks sudah ada' WHEN 2 THEN 'tagih ke produsen data' WHEN 3 THEN 'punya minimal satu nilai' ELSE 'periksa kewajaran nilai nol' END AS ket,
        CASE u.n WHEN 2 THEN 'belum' WHEN 4 THEN 'nol' WHEN 3 THEN 'opd' ELSE NULL END AS kunci,
        CASE u.n WHEN 1 THEN 'baik' WHEN 2 THEN 'buruk' WHEN 4 THEN 'waspada' ELSE '' END AS nada
 FROM (SELECT COUNT(*) AS daftar, COALESCE(SUM(k.terisi = 1), 0) AS terisi,
@@ -24,8 +25,8 @@ FROM (SELECT COUNT(*) AS daftar, COALESCE(SUM(k.terisi = 1), 0) AS terisi,
              COALESCE(SUM(k.nol = 1), 0) AS nol
       FROM v_daftar d
       LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi, MAX(nol) AS nol FROM v_isi
-                 WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
-      WHERE d.jenis <> 'Spasial' AND {opd}) a
+                 WHERE {lokasi} AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+      WHERE d.jenis <> 'Spasial' AND {lingkup} AND {opd}) a
 CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) u
 ORDER BY u.n
       ]]></sql>
@@ -34,16 +35,16 @@ SELECT d.id, d.nama, d.opd, d.satuan,
        CASE WHEN k.id IS NULL THEN 'belum ada baris' WHEN k.terisi = 0 THEN 'kosong' WHEN k.nol = 1 THEN 'nol' ELSE 'terisi' END AS keadaan
 FROM v_daftar d
 LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi, MAX(nol) AS nol FROM v_isi
-           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
-WHERE d.jenis <> 'Spasial' AND {opd}
+           WHERE {lokasi} AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.jenis <> 'Spasial' AND {lingkup} AND {opd}
   AND ((({kunci} = 'belum') AND (k.id IS NULL OR k.terisi = 0)) OR (({kunci} = 'nol') AND k.nol = 1))
 UNION ALL
 SELECT NULL, x.opd, '', '', CONCAT('0 dari ', x.daftar, ' daftar data terisi')
 FROM (SELECT d.opd, COUNT(*) AS daftar, COALESCE(SUM(k.terisi = 1), 0) AS terisi
       FROM v_daftar d
       LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
-                 WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
-      WHERE d.jenis <> 'Spasial' AND {opd} AND {kunci} = 'opd'
+                 WHERE {lokasi} AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+      WHERE d.jenis <> 'Spasial' AND {lingkup} AND {opd} AND {kunci} = 'opd'
       GROUP BY d.opd_id, d.opd) x
 WHERE x.terisi = 0
 ORDER BY opd, nama
@@ -59,8 +60,8 @@ ORDER BY opd, nama
 SELECT COALESCE(d.opd, '(tanpa OPD)') AS label, COALESCE(SUM(k.terisi = 1), 0) AS jumlah, COUNT(*) AS total, d.opd_id AS kunci
 FROM v_daftar d
 LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
-           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
-WHERE d.jenis <> 'Spasial' AND {opd}
+           WHERE {lokasi} AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.jenis <> 'Spasial' AND {lingkup} AND {opd}
 GROUP BY d.opd_id, d.opd
 ORDER BY COALESCE(SUM(k.terisi = 1), 0) / COUNT(*) ASC, COUNT(*) DESC
       ]]></sql>
@@ -69,8 +70,8 @@ SELECT d.id, d.nama, d.satuan, d.type,
        CASE WHEN k.id IS NULL THEN 'belum ada baris' ELSE 'kosong' END AS keadaan
 FROM v_daftar d
 LEFT JOIN (SELECT daftar_data_id AS id, MAX(terisi) AS terisi FROM v_isi
-           WHERE level = 'kabupaten' AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
-WHERE d.jenis <> 'Spasial' AND d.opd_id = {kunci} AND (k.id IS NULL OR k.terisi = 0)
+           WHERE {lokasi} AND tahun = {tahun} GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.jenis <> 'Spasial' AND {lingkup} AND d.opd_id = {kunci} AND (k.id IS NULL OR k.terisi = 0)
 ORDER BY d.nama
       ]]></rinci>
     </widget>
@@ -80,7 +81,7 @@ ORDER BY d.nama
 SELECT COALESCE(d.opd, '(tanpa OPD)') AS opd, MAX(h.dibuat) AS simpan_terakhir,
        DATEDIFF(NOW(), MAX(h.dibuat)) AS hari_lalu, COALESCE(SUM(h.dibuat >= {hari}), 0) AS simpan_30_hari
 FROM v_daftar d
-LEFT JOIN v_riwayat_nilai h ON h.daftar_data_id = d.id
+LEFT JOIN v_riwayat_nilai h ON h.daftar_data_id = d.id AND {dalam:h.wilayah_id}
 WHERE d.jenis <> 'Spasial' AND {opd}
 GROUP BY d.opd_id, d.opd
 ORDER BY (MAX(h.dibuat) IS NULL) DESC, MAX(h.dibuat) ASC
@@ -95,7 +96,7 @@ ORDER BY (MAX(h.dibuat) IS NULL) DESC, MAX(h.dibuat) ASC
       <sql><![CDATA[
 SELECT DATE(h.dibuat) AS hari, COUNT(*) AS jumlah
 FROM v_riwayat_nilai h JOIN v_daftar d ON d.id = h.daftar_data_id
-WHERE h.dibuat >= {hari} AND {opd}
+WHERE h.dibuat >= {hari} AND {opd} AND {dalam:h.wilayah_id}
 GROUP BY DATE(h.dibuat)
 ORDER BY hari
       ]]></sql>
@@ -105,7 +106,7 @@ ORDER BY hari
       <sql><![CDATA[
 SELECT DATE_FORMAT(h.dibuat, '%Y-%m') AS hari, COUNT(*) AS jumlah
 FROM v_riwayat_nilai h JOIN v_daftar d ON d.id = h.daftar_data_id
-WHERE h.dibuat >= {hari} AND {opd}
+WHERE h.dibuat >= {hari} AND {opd} AND {dalam:h.wilayah_id}
 GROUP BY DATE_FORMAT(h.dibuat, '%Y-%m')
 ORDER BY hari
       ]]></sql>
@@ -113,13 +114,13 @@ ORDER BY hari
   </bagian>
 
   <bagian judul="Pekerjaan tertunda" ket="Langkah setelah pengisian yang belum dijalankan.">
-    <widget slug="antrian_rekap" judul="Desa terisi, kabupaten belum (perlu Rekap Per Data)" chart="daftar" lebar="4" tier="B" tautan="/sdi/produsendata">
+    <widget slug="antrian_rekap" judul="Desa terisi, wilayah konteks belum direkap" chart="daftar" lebar="4" tier="B" tautan="/sdi/produsendata">
       <opsi>{"n": 8, "kosong": "Tidak ada — semua data desa sudah direkap."}</opsi>
       <sql><![CDATA[
 SELECT d.id, d.nama AS judul, CONCAT(COALESCE(d.opd, '(tanpa OPD)'), ' · ', COALESCE(d.rekap, '-')) AS ket
 FROM v_daftar d
-JOIN (SELECT daftar_data_id AS id FROM v_isi WHERE level = 'kelurahan' AND tahun = {tahun} AND terisi = 1 GROUP BY daftar_data_id) kel ON kel.id = d.id
-LEFT JOIN (SELECT daftar_data_id AS id FROM v_isi WHERE level = 'kabupaten' AND tahun = {tahun} AND terisi = 1 GROUP BY daftar_data_id) kab ON kab.id = d.id
+JOIN (SELECT daftar_data_id AS id FROM v_isi WHERE level = 'kelurahan' AND {dalam:wilayah_id} AND tahun = {tahun} AND terisi = 1 GROUP BY daftar_data_id) kel ON kel.id = d.id
+LEFT JOIN (SELECT daftar_data_id AS id FROM v_isi WHERE {lokasi} AND tahun = {tahun} AND terisi = 1 GROUP BY daftar_data_id) kab ON kab.id = d.id
 WHERE kab.id IS NULL AND d.jenis <> 'Spasial' AND {opd}
 ORDER BY d.opd, d.nama
       ]]></sql>
@@ -129,8 +130,8 @@ ORDER BY d.opd, d.nama
       <sql><![CDATA[
 SELECT d.id, d.nama AS judul, CONCAT(COALESCE(d.opd, '(tanpa OPD)'), ' · ', d.type) AS ket
 FROM v_daftar d
-LEFT JOIN (SELECT daftar_data_id AS id FROM v_isi WHERE level = 'kabupaten' AND tahun = {tahun} AND terisi = 1 GROUP BY daftar_data_id) k ON k.id = d.id
-WHERE d.type IN ('formula', 'pertumbuhan') AND d.jenis <> 'Spasial' AND k.id IS NULL AND {opd}
+LEFT JOIN (SELECT daftar_data_id AS id FROM v_isi WHERE {lokasi} AND tahun = {tahun} AND terisi = 1 GROUP BY daftar_data_id) k ON k.id = d.id
+WHERE d.type IN ('formula', 'pertumbuhan') AND d.jenis <> 'Spasial' AND {lingkup} AND k.id IS NULL AND {opd}
 ORDER BY d.opd, d.nama
       ]]></sql>
       <catatan>Jalankan "Hitung Formula Desa/Kelurahan" lalu rekap di halaman Per Wilayah.</catatan>
@@ -141,7 +142,7 @@ ORDER BY d.opd, d.nama
 SELECT d.id, d.nama AS judul, CONCAT(COALESCE(d.opd, '(tanpa OPD)'), ' · ditolak ', DATE_FORMAT(s.waktu, '%d-%m-%Y')) AS ket
 FROM v_daftar d
 JOIN (SELECT daftar_data_id AS id, MAX(created_at) AS waktu FROM v_status
-      WHERE level = 'kabupaten' AND tahun = {tahun} AND status = 'rejected' GROUP BY daftar_data_id) s ON s.id = d.id
+      WHERE {lokasi} AND tahun = {tahun} AND status = 'rejected' GROUP BY daftar_data_id) s ON s.id = d.id
 WHERE {opd}
 ORDER BY s.waktu DESC
       ]]></sql>
@@ -150,20 +151,22 @@ ORDER BY s.waktu DESC
   </bagian>
 
   <bagian judul="Cakupan wilayah" ket="Sel desa × data tingkat desa yang sudah terisi, per kecamatan.">
-    <widget slug="cakupan_kec" judul="Cakupan isian desa per kecamatan" chart="progress" lebar="6" tier="B">
+    <widget slug="cakupan_kec" judul="Cakupan isian desa per wilayah" chart="progress" lebar="6" tier="B">
       <opsi>{"n": 10, "ambang": [50, 80]}</opsi>
       <sql><![CDATA[
-SELECT w.nama AS label, COALESCE(x.isi, 0) AS jumlah, dd.n * dz.n_desa AS total
+SELECT w.nama AS label, COALESCE(x.isi, 0) AS jumlah, dd.n * COALESCE(dz.n_desa, 1) AS total
 FROM v_wilayah w
-JOIN (SELECT parent_id AS kec, COUNT(*) AS n_desa FROM v_wilayah WHERE level = 'kelurahan' GROUP BY parent_id) dz ON dz.kec = w.id
+LEFT JOIN (SELECT parent_id AS induk, COUNT(*) AS n_desa FROM v_wilayah WHERE level = 'kelurahan' GROUP BY parent_id) dz ON dz.induk = w.id
 CROSS JOIN (SELECT COUNT(DISTINCT i.daftar_data_id) AS n FROM v_isi i JOIN v_daftar d ON d.id = i.daftar_data_id
-            WHERE i.level = 'kelurahan' AND i.tahun = {tahun} AND {opd}) dd
-LEFT JOIN (SELECT i.kec_id AS kec, SUM(i.terisi) AS isi FROM v_isi i JOIN v_daftar d ON d.id = i.daftar_data_id
-           WHERE i.level = 'kelurahan' AND i.tahun = {tahun} AND {opd} GROUP BY i.kec_id) x ON x.kec = w.id
-WHERE w.level = 'kecamatan'
-ORDER BY COALESCE(x.isi, 0) / NULLIF(dd.n * dz.n_desa, 0) ASC, w.nama
+            WHERE i.level = 'kelurahan' AND i.tahun = {tahun} AND {dalam:i.wilayah_id} AND {opd}) dd
+LEFT JOIN (SELECT CASE WHEN {level} = 'kabupaten' THEN i.kec_id ELSE i.kel_id END AS wid, SUM(i.terisi) AS isi
+           FROM v_isi i JOIN v_daftar d ON d.id = i.daftar_data_id
+           WHERE i.level = 'kelurahan' AND i.tahun = {tahun} AND {dalam:i.wilayah_id} AND {opd}
+           GROUP BY CASE WHEN {level} = 'kabupaten' THEN i.kec_id ELSE i.kel_id END) x ON x.wid = w.id
+WHERE w.parent_id = {induk} AND {dalam:w.id}
+ORDER BY COALESCE(x.isi, 0) / NULLIF(dd.n * COALESCE(dz.n_desa, 1), 0) ASC, w.nama
       ]]></sql>
-      <catatan>Penyebut = jumlah daftar data yang punya isian tingkat desa (tahun terpilih) × jumlah desa/kelurahan di kecamatan.</catatan>
+      <catatan>Tanpa wilayah: per kecamatan. Kecamatan dipilih di topbar: per desa di kecamatan itu. Penyebut = daftar data yang punya isian tingkat desa (tahun terpilih, di wilayah itu) × jumlah desa.</catatan>
     </widget>
     <widget slug="wilayah" judul="Nilai per wilayah" chart="wilayah" lebar="6" tier="A" tautan="/sdi/produsendata">
       <catatan>Pilih daftar data → nilai per kecamatan → klik kecamatan untuk nilai per desa/kelurahan. Hanya data yang boleh dilihat akun Anda.</catatan>

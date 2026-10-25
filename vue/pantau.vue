@@ -8,14 +8,21 @@
                 </a>
             </nav>
             <div class="sp-kendali">
-                <label class="sp-pilih">
-                    <span>OPD</span>
-                    <select v-if="!konteks.opd_terkunci" v-model.number="opd" class="form-select form-select-sm" @change="gantiKonteks">
-                        <option :value="0">Semua OPD</option>
-                        <option v-for="o in opdList" :key="o.id" :value="o.id">{{ o.nama }}</option>
-                    </select>
-                    <span v-else class="sp-terkunci" title="Akun Anda ditugaskan ke OPD ini"><i class="fa fa-lock me-1" aria-hidden="true"></i>{{ konteks.opd_nama }}</span>
-                </label>
+                <div class="sp-konteks" aria-label="Filter dari topbar">
+                    <button type="button" class="sp-chip" :class="{ 'sp-chip-aktif': kt.opd }" :disabled="kt.opd_terkunci" @click="bukaPanel('instansi')"
+                            :title="kt.opd_terkunci ? 'Akun Anda ditugaskan ke instansi ini' : 'Ubah lewat Instansi di topbar'">
+                        <i :class="kt.opd_terkunci ? 'fa fa-lock' : 'fa fa-building-o'" aria-hidden="true"></i>
+                        <span class="sp-chip-lbl">Instansi</span>
+                        <span class="sp-chip-isi">{{ kt.opd ? (kt.opd_nama || ('OPD ' + kt.opd)) : 'Semua instansi' }}</span>
+                    </button>
+                    <span class="sp-dan" aria-hidden="true">dan</span>
+                    <button type="button" class="sp-chip" :class="{ 'sp-chip-aktif': kt.wilayah_level && kt.wilayah_level !== 'kabupaten' }" @click="bukaPanel('wilayah')"
+                            title="Ubah lewat Wilayah di topbar (atau breadcrumb wilayah di atas)">
+                        <i class="fa fa-map-marker" aria-hidden="true"></i>
+                        <span class="sp-chip-lbl">Wilayah</span>
+                        <span class="sp-chip-isi">{{ jalurWilayah }}</span>
+                    </button>
+                </div>
                 <label class="sp-pilih">
                     <span>Tahun</span>
                     <select v-model.number="tahun" class="form-select form-select-sm" @change="gantiKonteks">
@@ -40,12 +47,14 @@
         </div>
 
         <div v-if="pesanAwal" class="alert alert-info small">{{ pesanAwal }}</div>
+        <div v-if="kt.wilayah_diabaikan" class="alert alert-warning small"><i class="fa fa-info-circle me-1" aria-hidden="true"></i>Wilayah di topbar berada di luar kabupaten portal, jadi dashboard memakai seluruh kabupaten.</div>
+        <div v-if="data && catatanFilter" class="sp-catatan-filter"><i class="fa fa-filter me-1" aria-hidden="true"></i>{{ catatanFilter }}</div>
         <div v-if="galat" class="alert alert-danger"><i class="fa fa-times-circle me-1" aria-hidden="true"></i>{{ galat }}</div>
         <div v-if="!data && memuat" class="text-muted py-5 text-center"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Menghitung dashboard…</div>
 
         <template v-if="data">
             <div class="sp-ringkas">
-                <span><b>{{ data.grup.judul }}</b> · {{ data.konteks.opd ? (data.konteks.opd_nama || ('OPD ' + data.konteks.opd)) : 'semua OPD' }} · tahun {{ data.konteks.tahun }}</span>
+                <span><b>{{ data.grup.judul }}</b> · {{ kt.opd ? (kt.opd_nama || ('OPD ' + kt.opd)) : 'semua instansi' }} · {{ jalurWilayah }} · tahun {{ kt.tahun }}</span>
                 <span v-if="data.meta.widget_galat" class="sp-galat-kecil"><i class="fa fa-exclamation-triangle me-1" aria-hidden="true"></i>{{ data.meta.widget_galat }} kartu gagal dihitung</span>
             </div>
             <section v-for="(b, bi) in data.bagian" :key="bi" class="sp-bagian">
@@ -56,12 +65,13 @@
                 <div class="sp-baris">
                     <div v-for="w in b.widget" :key="w.slug" :class="'sp-sel sp-l' + (w.lebar || 12)">
                         <pantau-wilayah v-if="w.chart === 'wilayah'" :w="w" :konteks="data.konteks" :get-url="getUrl"></pantau-wilayah>
-                        <sdi-widget v-else :w="w" :sedang="!!segarSlug[w.slug]" @rinci="bukaRinci" @segar="segarSatu"></sdi-widget>
+                        <sdi-widget v-else :w="w" :konteks="kt" :sedang="!!segarSlug[w.slug]" @rinci="bukaRinci" @segar="segarSatu"></sdi-widget>
                     </div>
                 </div>
             </section>
             <footer class="sp-kaki">
                 Dibaca langsung dari basis data: kartu bertanda <i class="fa fa-circle sp-hidup" aria-hidden="true"></i> live dihitung setiap muat; kartu lain disimpan sementara 60 detik.
+                Filter Instansi dan Wilayah diambil dari topbar dan digabung (keduanya berlaku sekaligus); kartu yang tidak terpengaruh diberi tanda.
                 Dashboard menghitung jumlah dan status untuk semua sifat data, tanpa menampilkan isi nilai. Waktu dalam WIB.
             </footer>
         </template>
@@ -104,7 +114,8 @@
  * pantau — dashboard per grup menu, dibaca LIVE untuk pemantauan proses (#11162; rencana/sdi-dashboard-grup-menu.md).
  * Satu permintaan GET {getUrl}/data/{grup}?opd&tahun (server: tier A live, B cache 60 dtk, C lazy → GET widget/{grup}/{slug}).
  * Pembaruan otomatis tiap 60 detik hanya saat tab terlihat; server mengirim ETag sehingga balasan tak berubah = 304.
- * Rincian angka: GET {getUrl}/rinci/{grup}/{slug}?kunci → modal. Konteks OPD/tahun disimpan di URL (?opd=&tahun=).
+ * Rincian angka: GET {getUrl}/rinci/{grup}/{slug}?kunci → modal. Instansi & Wilayah = konteks topbar (sesi), digabung AND;
+ * berubah → sdi-konteks memancarkan sdiKonteks → muat ulang. Tahun disimpan di URL (?tahun=).
  */
 module.exports = {
     name: 'pantau',
@@ -116,7 +127,6 @@ module.exports = {
         grup: { type: String, default: '' },
         grupList: { type: Array, default: function () { return []; } },
         konteks: { type: Object, default: function () { return {}; } },
-        opdList: { type: Array, default: function () { return []; } },
         tahunList: { type: Array, default: function () { return []; } },
         pesanAwal: { type: String, default: '' },
         getUrl: { type: String, default: '/sdi/pantau' },
@@ -126,18 +136,32 @@ module.exports = {
         try { auto = window.localStorage.getItem('sdi_pantau_auto') !== '0'; } catch (e) { auto = true; }
         return {
             data: null, memuat: false, galat: '', auto: auto, timer: null, terakhirMuat: 0, kini: Date.now(),
-            opd: Number(this.konteks.opd || 0), tahun: Number(this.konteks.tahun || 0),
+            tahun: Number(this.konteks.tahun || 0),
             segarSlug: {},
             rinci: { buka: false, judul: '', label: '', memuat: false, galat: '', kolom: [], baris: [], jumlah: 0, terpotong: false, label_kolom: {}, tautan: '', catatan: '' },
         };
     },
     computed: {
         kueri() {
-            // tab grup lain membawa konteks yang sedang dipilih
-            var q = [];
-            if (!this.konteks.opd_terkunci) q.push('opd=' + this.opd);
-            if (this.tahun) q.push('tahun=' + this.tahun);
-            return '?' + q.join('&');
+            // Instansi & Wilayah hidup di sesi (topbar); antar-tab cukup membawa tahun
+            return this.tahun ? '?tahun=' + this.tahun : '';
+        },
+        // konteks terbaru: dari balasan data bila ada, selain itu dari vueData halaman
+        kt() { return (this.data && this.data.konteks) || this.konteks || {}; },
+        jalurWilayah() {
+            var j = this.kt.wilayah_jalur || [];
+            if (!j.length) return this.kt.wilayah_nama || 'kabupaten';
+            var awalan = ['Kab. ', 'Kec. ', 'Desa/Kel. '];
+            return j.map(function (n, i) { return (awalan[i] || '') + n; }).join(' › ');
+        },
+        catatanFilter() {
+            var semua = [];
+            (this.data.bagian || []).forEach(function (b) { semua = semua.concat(b.widget || []); });
+            var wil = this.kt.wilayah_level && this.kt.wilayah_level !== 'kabupaten';
+            var bagian = [];
+            if (this.kt.opd && !semua.some(function (w) { return w.saring_opd; })) bagian.push('Instansi');
+            if (wil && !semua.some(function (w) { return w.saring_wilayah; })) bagian.push('Wilayah');
+            return bagian.length ? 'Dashboard ini tidak bergantung pada filter ' + bagian.join(' dan ') + ' di topbar; angkanya untuk seluruh portal.' : '';
         },
         basi() { return this.data && (this.kini - this.terakhirMuat) > 150000; },
         rinciKolom() { return (this.rinci.kolom || []).filter(function (k) { return k !== 'id'; }); },
@@ -153,18 +177,26 @@ module.exports = {
         document.addEventListener('visibilitychange', vm._lihat);
         vm._esc = function (e) { if (e.key === 'Escape' && vm.rinci.buka) vm.tutupRinci(); };
         document.addEventListener('keydown', vm._esc);
+        // sdi-konteks (breadcrumb wilayah di halaman ini) memancarkan sdiKonteks saat Instansi/Wilayah topbar berubah
+        vm._konteks = function () { vm.muat(false); };
+        if (window.eventBus && typeof window.eventBus.$on === 'function') window.eventBus.$on('sdiKonteks', vm._konteks);
     },
     beforeUnmount() {
         clearInterval(this.timer);
         document.removeEventListener('visibilitychange', this._lihat);
         document.removeEventListener('keydown', this._esc);
+        if (window.eventBus && typeof window.eventBus.$off === 'function') window.eventBus.$off('sdiKonteks', this._konteks);
     },
     methods: {
         pesan(e, bawaan) {
             var r = e && e.response && e.response.data ? e.response.data : null;
             return (r && (r.notification || r.sebab)) || (e && e.message) || bawaan;
         },
-        params() { return { opd: this.opd, tahun: this.tahun }; },
+        params() { return { tahun: this.tahun }; },
+        bukaPanel(jenis) {
+            if (jenis === 'instansi' && this.kt.opd_terkunci) return;
+            if (typeof window.openSidePanel === 'function') window.openSidePanel(jenis);
+        },
         muat(diam) {
             var vm = this;
             if (!vm.grup) return;
@@ -210,7 +242,7 @@ module.exports = {
         gantiKonteks() {
             try {
                 var u = new URL(window.location.href);
-                if (!this.konteks.opd_terkunci) { u.searchParams.set('opd', String(this.opd)); }
+                u.searchParams.delete('opd');
                 u.searchParams.set('tahun', String(this.tahun));
                 window.history.replaceState(null, '', u.toString());
             } catch (e) { /* URL API tidak tersedia: abaikan */ }
@@ -274,6 +306,16 @@ module.exports = {
 .sdi-pantau .sp-kendali { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .sdi-pantau .sp-pilih { display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 600; color: var(--bs-secondary-color, #5b6070); margin: 0; min-width: 0; }
 .sdi-pantau .sp-pilih select { min-width: 140px; max-width: 360px; }
+.sdi-pantau .sp-konteks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.sdi-pantau .sp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 420px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--bs-border-color, #c9cde0); background: transparent; color: inherit; font-size: 12.5px; }
+.sdi-pantau .sp-chip:hover:not(:disabled) { background: var(--bs-tertiary-bg, #f2f3f8); }
+.sdi-pantau .sp-chip:disabled { cursor: default; opacity: 1; }
+.sdi-pantau .sp-chip-aktif { border-style: solid; border-color: #5b4fb9; background: #efedf9; color: #352c78; }
+.sdi-pantau .sp-chip-lbl { font-weight: 700; color: var(--bs-secondary-color, #5b6070); }
+.sdi-pantau .sp-chip-aktif .sp-chip-lbl { color: #5b4fb9; }
+.sdi-pantau .sp-chip-isi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-weight: 600; }
+.sdi-pantau .sp-dan { font-size: 11.5px; color: var(--bs-secondary-color, #5b6070); }
+.sdi-pantau .sp-catatan-filter { font-size: 12.5px; color: var(--bs-secondary-color, #5b6070); background: var(--bs-tertiary-bg, #f6f7fb); border-radius: 8px; padding: 8px 12px; }
 .sdi-pantau .sp-terkunci { font-size: 13px; color: inherit; font-weight: 600; min-height: 31px; display: inline-flex; align-items: center; }
 .sdi-pantau .sp-segar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
 .sdi-pantau .sp-cap { font-size: 12.5px; color: var(--bs-secondary-color, #5b6070); }

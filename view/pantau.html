@@ -1,12 +1,14 @@
 {# Dashboard per grup menu — pemantauan proses, dibaca LIVE (#11162; rencana/sdi-dashboard-grup-menu.md repo sdi).
-   vue/pantau.vue memanggil GET /sdi/pantau/data/{grup}; kartu dirender vue/sdi-widget.vue (+ vue/apex-chart.vue,
-   ApexCharts dari vendor Cube lewat view/pemanfaatanAssets.html) dan panel Wilayah vue/pantau-wilayah.vue.
-   get-url absolut supaya tetap benar di /sdi/pantau/index/{grup}. #}
+   Filter = konteks topbar: Instansi (opd_id) dan Wilayah (wilayah_id), digabung AND di server (model/pantau.php::konteks()).
+   sdi-konteks = breadcrumb wilayah (+ pemilih kecamatan/desa untuk role terkunci) dan pendeteksi perubahan topbar →
+   event sdiKonteks → vue/pantau.vue memuat ulang. auto-emit=false: tidak memicu switchTable halaman tabel.
+   Kartu dirender vue/sdi-widget.vue (+ vue/apex-chart.vue, ApexCharts vendor Cube lewat view/pemanfaatanAssets.html),
+   panel Wilayah vue/pantau-wilayah.vue. get-url absolut supaya tetap benar di /sdi/pantau/index/{grup}. #}
+<sdi-konteks :auto-emit="false"></sdi-konteks>
 <pantau
     :grup="grup"
     :grup-list="grupList"
     :konteks="konteks"
-    :opd-list="opdList"
     :tahun-list="tahunList"
     :pesan-awal="pesanAwal"
     get-url="/sdi/pantau">

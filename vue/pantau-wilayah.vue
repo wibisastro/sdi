@@ -31,7 +31,7 @@
                 <div class="small fw-semibold mb-1">Desa/kelurahan</div>
                 <div v-if="!kec" class="sw-redup">Klik kecamatan.</div>
                 <div v-else-if="memuatKel" class="sw-memuat"><span class="spinner-border spinner-border-sm me-2"></span>Memuat…</div>
-                <div v-for="r in kelurahan" :key="r.id" class="pw-baris">
+                <div v-for="r in kelurahan" :key="r.id" class="pw-baris" :class="{ 'pw-aktif': konteks.wilayah_level === 'kelurahan' && Number(konteks.wilayah) === r.id }">
                     <span>{{ r.nama }}</span><b :class="{ 'pw-kosong': kosong(r.nilai) }">{{ tampil(r.nilai) }}</b>
                 </div>
             </div>
@@ -72,6 +72,7 @@ module.exports = {
         id() { this.kec = null; this.kelurahan = []; this.muatKec(); },
         'konteks.opd'() { this.reset(); },
         'konteks.tahun'() { this.reset(); },
+        'konteks.wilayah'() { if (this.id) this.muatKec(); },
     },
     mounted() { this.muatDaftar(); },
     methods: {
@@ -93,7 +94,12 @@ module.exports = {
             if (!vm.id) return;
             vm.memuatKec = true; vm.galat = '';
             axios.get(vm.getUrl + '/wilayah/' + vm.id, { params: Object.assign({ kec: 0 }, vm.params), headers: { Accept: 'application/json' } })
-                .then(function (res) { vm.kecamatan = res.data.wilayah || []; vm.kabupaten = res.data.kabupaten; })
+                .then(function (res) {
+                    vm.kecamatan = res.data.wilayah || []; vm.kabupaten = res.data.kabupaten;
+                    // Wilayah topbar = kecamatan/desa → langsung buka kecamatan itu
+                    var k = vm.konteks || {};
+                    if ((k.wilayah_level === 'kecamatan' || k.wilayah_level === 'kelurahan') && k.wilayah_induk) vm.pilihKec(Number(k.wilayah_induk));
+                })
                 .catch(function (e) { vm.galat = vm.pesan(e, 'Gagal memuat nilai kecamatan.'); })
                 .finally(function () { vm.memuatKec = false; });
         },

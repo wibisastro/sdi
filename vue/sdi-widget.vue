@@ -3,6 +3,7 @@
         <div class="sw-kepala">
             <div class="sw-judul">{{ w.judul }}</div>
             <div class="sw-aksi">
+                <span v-for="t in abaikan" :key="t" class="sw-abaikan" :title="'Kartu ini tidak disaring ' + t.replace('tanpa filter ', '') + ' dari topbar'">{{ t }}</span>
                 <span class="sw-meta" :title="metaJudul">
                     <i :class="w.tier === 'A' ? 'fa fa-circle sw-live' : 'fa fa-clock-o'" aria-hidden="true"></i>
                     {{ metaTeks }}
@@ -123,6 +124,7 @@
  *   daftar   : judul, [ket], [id], [nada]              → daftar butir (opsi.n, opsi.kosong, opsi.tautan_item "…{id}")
  *   tabel    : kolom bebas                             → tabel (opsi.label, opsi.sembunyi, opsi.tanggal, opsi.nada_kolom {kolom: [waspada, buruk]})
  * Kartu dengan w.rinci + baris ber-kunci → emit('rinci', {slug, kunci, label}); tombol segar (tier B/C) → emit('segar', slug).
+ * Prop konteks (Instansi/Wilayah topbar): kartu ber-saring_opd/saring_wilayah false diberi label "tanpa filter …".
  */
 module.exports = {
     name: 'sdi-widget',
@@ -132,6 +134,7 @@ module.exports = {
     props: {
         w: { type: Object, required: true },
         sedang: { type: Boolean, default: false },
+        konteks: { type: Object, default: function () { return {}; } },
     },
     emits: ['rinci', 'segar'],
     data() {
@@ -139,6 +142,13 @@ module.exports = {
     },
     computed: {
         op() { return this.w.opsi || {}; },
+        // filter topbar yang aktif tetapi tidak berlaku untuk kartu ini (dibaca dari placeholder SQL di server)
+        abaikan() {
+            var k = this.konteks || {}, out = [];
+            if (k.opd && this.w.saring_opd === false) out.push('tanpa filter instansi');
+            if (k.wilayah_level && k.wilayah_level !== 'kabupaten' && this.w.saring_wilayah === false && this.w.chart !== 'wilayah') out.push('tanpa filter wilayah');
+            return out;
+        },
         baris() {
             var kolom = this.w.kolom || [];
             return (this.w.baris || []).map(function (r) {
@@ -328,6 +338,7 @@ module.exports = {
 .sdi-widget .sw-judul { font-size: 15px; font-weight: 700; line-height: 1.3; }
 .sdi-widget .sw-aksi { display: flex; align-items: center; gap: 4px; flex: none; }
 .sdi-widget .sw-meta { font-size: 11.5px; color: var(--bs-secondary-color, #5b6070); white-space: nowrap; margin-right: 4px; }
+.sdi-widget .sw-abaikan { font-size: 11px; font-weight: 600; color: #8a6d3b; background: #fbf3e4; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .sdi-widget .sw-live { color: #2e8b57; font-size: 8px; vertical-align: middle; }
 .sdi-widget .sw-ikon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--bs-secondary-color, #5b6070); text-decoration: none; }
 .sdi-widget .sw-ikon:hover { background: var(--bs-tertiary-bg, #eef0f5); color: inherit; }
