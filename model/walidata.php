@@ -502,7 +502,7 @@ class walidata extends \Gov2lib\crudHandler
         try {
             $where = "";
             if($wilayahId){
-                $where = " AND wilayah_id='{$wilayahId}' OR wilayah_parent_id='{$wilayahId}'";
+                $where = " AND (wilayah_id='{$wilayahId}' OR wilayah_parent_id='{$wilayahId}')"; // kurung wajib: tanpa itu OR lepas dari semua syarat lain → full scan + sentuh dataset lain (#11191)
             }
 
             \DB::delete($this->tbl->status_daftar_data, "daftar_data_id='{$id}' AND periode_tahun='{$activeYear}' {$where}");
@@ -552,7 +552,7 @@ class walidata extends \Gov2lib\crudHandler
         try {
             $where = "";
             if($wilayahId){
-                $where = " AND wilayah_id='{$wilayahId}' OR wilayah_parent_id='{$wilayahId}'";
+                $where = " AND (wilayah_id='{$wilayahId}' OR wilayah_parent_id='{$wilayahId}')"; // kurung wajib: tanpa itu OR lepas dari semua syarat lain → full scan + sentuh dataset lain (#11191)
             }
 
             \DB::update($this->tbl->telaah, array('status'=>'archived'),
