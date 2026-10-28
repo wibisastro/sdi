@@ -334,7 +334,7 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
 
         $raw = [];
         $posOpd = [];
-        $item = [];   // [judul, opd, FORMAT, dilihat, diunduh, "i-k", diperbarui, id] — baris sektoral beranda (id: hitungan live app publik)
+        $item = [];   // [judul, opd, [FORMAT…], dilihat, diunduh, "i-k", diperbarui, id] — baris sektoral beranda (tema v5.1.17; id: hitungan live app publik)
         foreach ($ds['baris'] as $r) {
             $kunci = (string) ($r[2] ?? 0);
             if (!isset($posOpd[$kunci])) {
@@ -350,7 +350,7 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
             $raw[$i][3][] = [$r[1], 'csv', (int) $r[5], (string) $r[6], ucfirst((string) ($r[4] ?: 'tahunan')), $mb, (int) $r[8], (int) $r[9],
                 [['format' => 'csv', 'url' => "/sdi/dcat/csv/{$r[0]}"], ['format' => 'xlsx', 'url' => "/sdi/dcat/xlsx/{$r[0]}"]],
                 (object) $md, (int) $r[0]];
-            $item[] = [$r[1], $r[3], 'CSV', (int) $r[8], (int) $r[9], "{$i}-{$k}", (string) $r[6], (int) $r[0]];
+            $item[] = [$r[1], $r[3], ['CSV', 'XLSX'], (int) $r[8], (int) $r[9], "{$i}-{$k}", (string) $r[6], (int) $r[0]];
         }
         $terbaru = $item;
         usort($terbaru, fn($a, $b) => strcmp($b[6], $a[6]));

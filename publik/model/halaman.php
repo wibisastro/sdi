@@ -89,7 +89,7 @@ class halaman extends \Gov2lib\document {
         $ds = json_decode((string) file_get_contents($f), true);
         $akses = [];
         $ids = [];
-        $item = [];   // baris sektoral [judul, opd, FORMAT, dilihat, diunduh, "i-k", diperbarui, id]
+        $item = [];   // baris sektoral [judul, opd, [FORMAT…], dilihat, diunduh, "i-k", diperbarui, id]
         $lihat = 0;
         $unduh = 0;
         foreach ($ds['raw'] ?? [] as $i => $o) {
@@ -102,7 +102,9 @@ class halaman extends \Gov2lib\document {
                 $akses[$id] = [$l, $u];
                 $lihat += $l;
                 $unduh += $u;
-                $item[] = [$r[0], $o[0], strtoupper((string) $r[1]), $l, $u, "{$i}-{$k}", (string) $r[3], $id];
+                // format = semua distribusi [8] (CSV + XLSX), [1] bila [8] masih string (snapshot lama)
+                $fmt = is_array($r[8] ?? null) ? array_map(fn($z) => strtoupper((string) ($z['format'] ?? '')), $r[8]) : [strtoupper((string) $r[1])];
+                $item[] = [$r[0], $o[0], $fmt, $l, $u, "{$i}-{$k}", (string) $r[3], $id];
             }
         }
         usort($item, fn($x, $y) => ($y[3] + $y[4]) <=> ($x[3] + $x[4]) ?: strcmp($y[6], $x[6]));
