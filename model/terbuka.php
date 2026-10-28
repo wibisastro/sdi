@@ -240,12 +240,16 @@ class terbuka extends \Gov2lib\crudHandler
     {
         global $uri, $self;
 
-        $referensiId = explode(",", $vars['referensi_id']);
+        // referensi_id boleh NULL/kosong: explode(null) di PHP 8 mencetak notice Deprecated
+        // ke body sehingga respons /table bukan JSON valid (#11235).
+        $referensiId = array_filter(array_map('trim', explode(",", (string) ($vars['referensi_id'] ?? ''))), 'strlen');
 
         $arrList = [];
         foreach($referensiId as $key => $value){
             $getReferensiById = $this->getReferensiById($value);
-            $arrList[] = $getReferensiById['nama'];
+            if (!empty($getReferensiById['nama'])) {
+                $arrList[] = $getReferensiById['nama'];
+            }
         }
 
         $referensi = implode(",", $arrList);
