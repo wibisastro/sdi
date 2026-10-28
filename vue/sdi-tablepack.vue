@@ -424,23 +424,25 @@
 
             <div class="row"></div>
 
-            <b-row>
-                <b-col cols="2">
+            <!-- Footer flex (#11233): per page di kiri, slider scroll mengisi sisa ruang, pagination di kanan. -->
+            <div class="table-footer d-flex align-items-center gap-3 flex-wrap">
+                <div class="flex-shrink-0">
                     <ren-itemperpage :interval="interval" :instance="instance" v-if="isItemPerPage"></ren-itemperpage>
-                </b-col>
-                <b-col cols="2">
-                    <ren-scroll :instance="instance" :is-active="isActive"></ren-scroll>
-                </b-col>
-                <b-col cols="4"></b-col>
-                <b-col cols="4"><ren-pagination
+                </div>
+                <div class="d-flex flex-grow-1">
+                    <ren-scroll :instance="instance" :is-active="isActive" :scroll-interval="scrollInterval"></ren-scroll>
+                </div>
+                <div class="flex-shrink-0 ms-auto">
+                    <ren-pagination
                         :is-active="isActive"
                         :records="records"
                         :scroll-interval="scrollInterval"
                         :item-per-page="itemPerPage"
                         :instance="instance"
                         v-if="isPagination">
-                </ren-pagination></b-col>
-            </b-row>
+                    </ren-pagination>
+                </div>
+            </div>
             <detail-pop-up :get-url="getUrl"></detail-pop-up>
             <!-- <b-row>&nbsp;</b-row> -->
         </div>
