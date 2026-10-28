@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Menu sidepanel role public (pengunjung belum login): turunan menu_all.xml, hanya tautan yang
+     authenticate()-nya terbuka untuk role ini. Dipilih otomatis oleh phpVB v5.1.14 (#11230). -->
+<mainmenu>
+	<menu>
+		<caption>Penyebarluasan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Terbuka</caption>
+			<url>/sdi/terbuka</url>
+			<icon>fa fa-book</icon>
+		</menu>
+		<menu>
+			<caption>DCAT</caption>
+			<url>/sdi/dcat</url>
+			<icon>fa fa-share-alt</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pemanfaatan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>IKU</caption>
+			<url>/sdi/pemanfaatan/index/iku</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>IPM</caption>
+			<url>/sdi/pemanfaatan/index/ipm</url>
+			<icon>fa fa-users</icon>
+		</menu>
+		<menu>
+			<caption>Pertumbuhan Ekonomi</caption>
+			<url>/sdi/pemanfaatan/index/pe</url>
+			<icon>fa fa-line-chart</icon>
+		</menu>
+		<menu>
+			<caption>Kemiskinan</caption>
+			<url>/sdi/pemanfaatan/index/kemiskinan</url>
+			<icon>fa fa-home</icon>
+		</menu>
+		<menu>
+			<caption>Pengangguran (TPT)</caption>
+			<url>/sdi/pemanfaatan/index/tpt</url>
+			<icon>fa fa-briefcase</icon>
+		</menu>
+		<menu>
+			<caption>Kesalihan Sosial</caption>
+			<url>/sdi/pemanfaatan/index/iks</url>
+			<icon>fa fa-handshake-o</icon>
+		</menu>
+		<menu>
+			<caption>Layanan Infrastruktur</caption>
+			<url>/sdi/pemanfaatan/index/ikli</url>
+			<icon>fa fa-road</icon>
+		</menu>
+		<menu>
+			<caption>Lingkungan Hidup</caption>
+			<url>/sdi/pemanfaatan/index/iklh</url>
+			<icon>fa fa-leaf</icon>
+		</menu>
+		<menu>
+			<caption>Gender</caption>
+			<url>/sdi/pemanfaatan/index/gender</url>
+			<icon>fa fa-venus-mars</icon>
+		</menu>
+		<menu>
+			<caption>Data Kecamatan</caption>
+			<url>/sdi/pemanfaatan/kecamatan</url>
+			<icon>fa fa-map-signs</icon>
+		</menu>
+	</menu>
+</mainmenu>

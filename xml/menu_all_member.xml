@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Menu sidepanel role member (member = produsen data (staf OPD)): turunan menu_all.xml, hanya tautan yang
+     authenticate()-nya terbuka untuk role ini. Dipilih otomatis oleh phpVB v5.1.14 (#11230). -->
+<mainmenu>
+	<menu>
+		<caption>Sekretariat</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>OPD</caption>
+			<url>/sdi/opdmember</url>
+			<icon>fa fa-tags</icon>
+		</menu>
+		<menu>
+			<caption>Forum</caption>
+			<url>/sdi/forumdata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Pelatihan</caption>
+			<url>/sdi/pelatihan</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Perencanaan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/pantau/index/perencanaan</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pengumpulan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/pantau/index/pengumpulan</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Per Wilayah</caption>
+			<url>/sdi/produsendata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+		<menu>
+			<caption>Per Dataset</caption>
+			<url>/sdi/perdataset</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pemeriksaan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/pantau/index/pemeriksaan</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Sektoral</caption>
+			<url>/sdi/walidata</url>
+			<icon>fa fa-table</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Penyebarluasan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>Dashboard</caption>
+			<url>/sdi/pantau/index/penyebarluasan</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>Terbuka</caption>
+			<url>/sdi/terbuka</url>
+			<icon>fa fa-book</icon>
+		</menu>
+		<menu>
+			<caption>DCAT</caption>
+			<url>/sdi/dcat</url>
+			<icon>fa fa-share-alt</icon>
+		</menu>
+		<menu>
+			<caption>Terbatas</caption>
+			<url>/sdi/terbatas</url>
+			<icon>fa fa-book</icon>
+		</menu>
+		<menu>
+			<caption>Tertutup</caption>
+			<url>/sdi/tertutup</url>
+			<icon>fa fa-book</icon>
+		</menu>
+	</menu>
+	<menu>
+		<caption>Pemanfaatan</caption>
+		<icon>fa fa-list-ul</icon>
+		<menu>
+			<caption>IKU</caption>
+			<url>/sdi/pemanfaatan/index/iku</url>
+			<icon>fa fa-dashboard</icon>
+		</menu>
+		<menu>
+			<caption>IPM</caption>
+			<url>/sdi/pemanfaatan/index/ipm</url>
+			<icon>fa fa-users</icon>
+		</menu>
+		<menu>
+			<caption>Pertumbuhan Ekonomi</caption>
+			<url>/sdi/pemanfaatan/index/pe</url>
+			<icon>fa fa-line-chart</icon>
+		</menu>
+		<menu>
+			<caption>Kemiskinan</caption>
+			<url>/sdi/pemanfaatan/index/kemiskinan</url>
+			<icon>fa fa-home</icon>
+		</menu>
+		<menu>
+			<caption>Pengangguran (TPT)</caption>
+			<url>/sdi/pemanfaatan/index/tpt</url>
+			<icon>fa fa-briefcase</icon>
+		</menu>
+		<menu>
+			<caption>Kesalihan Sosial</caption>
+			<url>/sdi/pemanfaatan/index/iks</url>
+			<icon>fa fa-handshake-o</icon>
+		</menu>
+		<menu>
+			<caption>Layanan Infrastruktur</caption>
+			<url>/sdi/pemanfaatan/index/ikli</url>
+			<icon>fa fa-road</icon>
+		</menu>
+		<menu>
+			<caption>Lingkungan Hidup</caption>
+			<url>/sdi/pemanfaatan/index/iklh</url>
+			<icon>fa fa-leaf</icon>
+		</menu>
+		<menu>
+			<caption>Gender</caption>
+			<url>/sdi/pemanfaatan/index/gender</url>
+			<icon>fa fa-venus-mars</icon>
+		</menu>
+		<menu>
+			<caption>Data Kecamatan</caption>
+			<url>/sdi/pemanfaatan/kecamatan</url>
+			<icon>fa fa-map-signs</icon>
+		</menu>
+	</menu>
+</mainmenu>
