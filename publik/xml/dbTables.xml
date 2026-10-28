@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- App publik memakai tabel app sdi (statistik_akses, statistik_portal) untuk hitungan live (#11221).
+     Koneksi: xml/dsnSource.{STAGE}.xml di server (salin dari _dsnSource.dev.xml; JANGAN di-commit). -->
+<list>
+    <share>sdi</share>
+</list>

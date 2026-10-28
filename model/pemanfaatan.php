@@ -304,11 +304,13 @@ class pemanfaatan extends kueri
             1, [], 'pemanfaatan:publik/ringkasan');
         if (empty($ringkas['ok'])) { return $gagal('ringkasan: ' . ($ringkas['sebab'] ?? 'kueri gagal')); }
 
-        // kolom: 0 id, 1 nama, 2 opd_id, 3 opd, 4 periode, 5 tahun, 6 diperbarui, 7 nilai, 8 dilihat, 9 diunduh
+        // kolom: 0 id, 1 nama, 2 opd_id, 3 opd, 4 periode, 5 tahun, 6 diperbarui, 7 nilai, 8 dilihat, 9 diunduh,
+        //        10 satuan, 11 urusan, 12 kode indikator, 13 deskripsi (metadata detail dataset)
         $ds = $this->jalankan(<<<'SQL'
 SELECT d.id, d.nama, d.opd_id, COALESCE(NULLIF(TRIM(d.opd), ''), 'Tanpa perangkat daerah') AS opd, d.periode,
        x.tahun, DATE_FORMAT(x.diperbarui, '%Y-%m-%d') AS diperbarui, x.nilai,
-       COALESCE(a.dilihat, 0) AS dilihat, COALESCE(a.diunduh, 0) AS diunduh
+       COALESCE(a.dilihat, 0) AS dilihat, COALESCE(a.diunduh, 0) AS diunduh,
+       d.satuan, d.urusan, d.kodeindikator, SUBSTRING(d.deskripsi, 1, 400) AS deskripsi
 FROM v_daftar d
 JOIN (
   SELECT n.daftar_data_id, MAX(n.tahun) AS tahun, MAX(n.modify_at) AS diperbarui, COUNT(*) AS nilai
@@ -330,7 +332,7 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
 
         $raw = [];
         $posOpd = [];
-        $item = [];   // [judul, opd, FORMAT, dilihat, diunduh, "i-k", diperbarui] — baris sektoral beranda
+        $item = [];   // [judul, opd, FORMAT, dilihat, diunduh, "i-k", diperbarui, id] — baris sektoral beranda (id: hitungan live app publik)
         foreach ($ds['baris'] as $r) {
             $kunci = (string) ($r[2] ?? 0);
             if (!isset($posOpd[$kunci])) {
@@ -340,8 +342,12 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
             $i = $posOpd[$kunci];
             $k = count($raw[$i][3]);
             $mb = max(0.1, round(((int) $r[7]) * 60 / 1048576, 1));
-            $raw[$i][3][] = [$r[1], 'csv', (int) $r[5], (string) $r[6], ucfirst((string) ($r[4] ?: 'tahunan')), $mb, (int) $r[8], (int) $r[9]];
-            $item[] = [$r[1], $r[3], 'CSV', (int) $r[8], (int) $r[9], "{$i}-{$k}", (string) $r[6]];
+            // [8] url unduh = distribusi CSV DCAT (mencatat diunduh), [9] metadata (kunci tema v5.1.13), [10] id daftar data
+            $md = array_filter(['satuan' => (string) $r[10], 'klasifikasi' => (string) $r[11], 'kode_ref' => (string) $r[12],
+                'definisi' => trim(preg_replace('/\s+/', ' ', strip_tags((string) $r[13])))], fn($v) => $v !== '');
+            $raw[$i][3][] = [$r[1], 'csv', (int) $r[5], (string) $r[6], ucfirst((string) ($r[4] ?: 'tahunan')), $mb, (int) $r[8], (int) $r[9],
+                "/sdi/dcat/csv/{$r[0]}", (object) $md, (int) $r[0]];
+            $item[] = [$r[1], $r[3], 'CSV', (int) $r[8], (int) $r[9], "{$i}-{$k}", (string) $r[6], (int) $r[0]];
         }
         $terbaru = $item;
         usort($terbaru, fn($a, $b) => strcmp($b[6], $a[6]));
@@ -397,7 +403,7 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
                 'snapshot' => $meta,
             ],
             'dataset' => ['raw' => $raw, 'snapshot' => $meta],
-            'insight' => ['ins' => $tema['insight'], 'snapshot' => $meta],
+            'insight' => ['ins' => $tema['insight'], 'contoh' => false, 'catatan' => '', 'snapshot' => $meta],
             'publikasi' => ['opd' => $opdNama, 'jenis' => ['Katalog Daftar Data', 'Tabel Indikator'], 'dok' => $dok, 'snapshot' => $meta],
         ];
 

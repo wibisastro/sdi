@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEMPLATE (prefix "_" agar tidak kena gitignore dsn*.xml). Di server: salin menjadi dsnSource.{STAGE}.xml.
+     Tanpa kredensial: app publik meminjam DSN app sdi (entri <name> = atribut dsn domain, fallback master).
+     Tanpa berkas ini app publik tetap jalan dari snapshot, hanya tanpa pencatatan & hitungan live. -->
+<list>
+    <share>sdi</share>
+</list>

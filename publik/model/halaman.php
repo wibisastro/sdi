@@ -49,6 +49,78 @@ class halaman extends \Gov2lib\document {
         return ($f !== '' && is_file($f)) ? $f : '';
     }
 
+    private $akses = false;
+
+    /** Model DB (statistik akses) — null bila xml/dsnSource.{STAGE}.xml belum dipasang atau koneksi gagal: halaman tetap
+     *  jalan dari snapshot. Galat koneksi tidak boleh menjadi halaman galat → $doc->error dikembalikan seperti semula. */
+    function akses (): ?akses {
+        global $doc;
+        if ($this->akses === false) {
+            $this->akses = null;
+            if (defined('STAGE') && is_file(__DIR__ . '/../xml/dsnSource.' . STAGE . '.xml') && class_exists('\App\sdi\lib\StatistikAkses')) {
+                $err = $doc->error;
+                try { $a = new akses(); } catch (\Throwable $e) { $a = null; }
+                if ($doc->error !== $err) { $doc->error = $err; $a = null; }
+                $this->akses = $a;
+            }
+        }
+        return $this->akses;
+    }
+
+    /**
+     * Hitungan live (≤ 60 detik, env SDI_PUBLIK_LIVE_DETIK) untuk menimpa angka snapshot: total statistik_akses per daftar
+     * data Terbuka di snapshot dataset, terpopuler, unduhan publikasi, dan statistik kaki halaman. Satu kueri agregat per
+     * jendela waktu, hasilnya berkas <snapshot>/publik/live.json; null bila tanpa DB/snapshot (pemanggil memakai snapshot).
+     * @return array{waktu:int, akses:array, ids:int[], populer:array, unduh:array, statistik:array}|null
+     */
+    function live (): ?array {
+        $f = $this->snapshotBerkas('dataset.json');
+        if ($f === '') { return null; }
+        $cache = dirname($f) . '/live.json';
+        $detik = (int) getenv('SDI_PUBLIK_LIVE_DETIK') ?: 60;
+        if (is_file($cache) && time() - filemtime($cache) < $detik && filemtime($cache) >= filemtime($f)) {
+            $isi = json_decode((string) file_get_contents($cache), true);
+            if (is_array($isi)) { return $isi; }
+        }
+        $a = $this->akses();
+        $tot = $a ? $a->total() : null;
+        if ($tot === null) { return null; }
+
+        $ds = json_decode((string) file_get_contents($f), true);
+        $akses = [];
+        $ids = [];
+        $item = [];   // baris sektoral [judul, opd, FORMAT, dilihat, diunduh, "i-k", diperbarui, id]
+        $lihat = 0;
+        $unduh = 0;
+        foreach ($ds['raw'] ?? [] as $i => $o) {
+            foreach ($o[3] as $k => $r) {
+                $id = (int) ($r[10] ?? 0);
+                if ($id <= 0) { continue; }
+                $ids[] = $id;
+                [$l, $u] = $tot['akses'][$id] ?? [0, 0];
+                if ($l + $u === 0) { continue; }
+                $akses[$id] = [$l, $u];
+                $lihat += $l;
+                $unduh += $u;
+                $item[] = [$r[0], $o[0], strtoupper((string) $r[1]), $l, $u, "{$i}-{$k}", (string) $r[3], $id];
+            }
+        }
+        usort($item, fn($x, $y) => ($y[3] + $y[4]) <=> ($x[3] + $x[4]) ?: strcmp($y[6], $x[6]));
+        $kunjungan = array_sum($tot['portal']['kunjungan']);
+        $unduhPub = array_sum($tot['portal']['unduh']);
+        $isi = [
+            'waktu' => time(), 'akses' => $akses, 'ids' => $ids, 'populer' => array_slice($item, 0, 6), 'unduh' => $tot['portal']['unduh'],
+            'statistik' => array_values(array_filter([
+                ['ikon' => 'hm', 'angka' => $kunjungan, 'label' => 'kali halaman dikunjungi'],
+                ['ikon' => 'eye', 'angka' => $lihat, 'label' => 'kali data dilihat'],
+                ['ikon' => 'dl', 'angka' => $unduh + $unduhPub, 'label' => 'kali data diunduh'],
+            ], fn($x) => $x['angka'] > 0)),
+        ];
+        $tmp = $cache . '.' . getmypid() . '.tmp';
+        if (@file_put_contents($tmp, json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false) { @rename($tmp, $cache); }
+        return $isi;
+    }
+
 	function dependencies () {
 	}
 }

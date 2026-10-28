@@ -61,4 +61,6 @@
     <table name="view_dataset_status">view_dataset_status</table>
     <table name="chatgpt">chatgpt</table>
     <table name="statistik_akses">statistik_akses</table>
+    <!-- kunjungan halaman & unduhan publikasi app publik (#11221, sql/statistik_portal.sql); dibagi ke app publik lewat <share> -->
+    <table name="statistik_portal">statistik_portal</table>
 </list>
