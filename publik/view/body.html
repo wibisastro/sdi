@@ -5,6 +5,9 @@
    dataset, penanda contoh insight, dan perbaikan geser mendatar ada di tema. #}
 {% extends "@publik-sdi-sumenep/layout.html" %}
 
+{# Beranda berkelas "home" (tema v5.1.16): jarak antarbagian template asli, .sx {padding:72px 0} #}
+{% block bodyClass %}{% if menuAktif == 'beranda' %}home{% endif %}{% endblock %}
+
 {% block content %}
     {% for item in contents %}
        {% include [item, 'cubeMissingFile.html'] %}

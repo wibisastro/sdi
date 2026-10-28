@@ -33,6 +33,8 @@ class halaman {
     function insight ($payload=[])  { $this->render('insight.html', 'insight', 'insight'); }
     function publikasi ($payload=[]) { $this->render('publikasi.html', 'publikasi', 'publikasi'); }
     function tentang ($payload=[])  { $this->render('tentang.html', 'tentang', null); }
+    /** Satu Peta: peta wilayah Sumenep (peta dasar OSM); lapisan spasial resmi menyusul #11172. */
+    function peta ($payload=[])     { $this->render('peta.html', 'peta', null); }
 
     /** GET /publik/unduh/{nama}.csv — berkas publikasi dari snapshot (katalog per OPD, tabel indikator per tema). */
     function unduh ($payload=[]) {

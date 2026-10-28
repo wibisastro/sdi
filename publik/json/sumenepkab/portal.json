@@ -4,20 +4,15 @@
   "tagline": "Portal data resmi Pemerintah Kabupaten Sumenep: cari, lihat, dan unduh data.",
   "wilayah": "Kabupaten Sumenep",
   "pemerintah": "Pemerintah Kabupaten Sumenep",
-  "urlOpenData": "/sdi/terbuka",
+  "urlOpenData": "/publik/dataset",
   "urlOpenDataEksternal": false,
   "urlMasuk": "/sdi/login?type=gov2",
   "urlMasukEksternal": false,
   "urlTerbatas": "/sdi/terbatas",
   "urlDataNasional": "https://data.go.id",
   "urlStatistikNasional": "https://www.bps.go.id",
-  "urlSemuaKategori": "/sdi/terbuka",
+  "urlSemuaKategori": "/publik/dataset",
   "urlSemuaInfografis": "/publik/insight",
-  "govBaris1": "Situs resmi Pemerintah Kabupaten Sumenep",
-  "govBaris2": "Penyelenggara Satu Data Indonesia (UU SDI, disahkan 6 Oktober 2026)",
-  "govTautan": [
-    {"label": "Statistik nasional: bps.go.id", "url": "https://www.bps.go.id"}
-  ],
   "menu": [
     {"k": "beranda",   "ikon": "hm",  "label": "Beranda",   "url": "/publik"},
     {"k": "dataset",   "ikon": "od",  "label": "Dataset",   "url": "/publik/dataset"},
@@ -27,9 +22,9 @@
   ],
   "footerTentang": "Portal data resmi Pemerintah Kabupaten Sumenep.",
   "footerMenu": [
-    {"ikon": "db", "label": "Satu Data", "url": "/sdi"},
-    {"ikon": "od", "label": "Open Data", "url": "/sdi/terbuka"},
-    {"ikon": "pt", "label": "Satu Peta", "url": "https://tanahair.indonesia.go.id"},
+    {"ikon": "db", "label": "Satu Data", "url": "/sdi/login?type=gov2"},
+    {"ikon": "od", "label": "Open Data", "url": "/publik/dataset"},
+    {"ikon": "pt", "label": "Satu Peta", "url": "/publik/peta"},
     {"ikon": "ipm", "label": "BPS (statistik nasional)", "url": "https://www.bps.go.id"}
   ],
   "kontak": {
@@ -47,12 +42,13 @@
   "heroLead": "Cari data resmi daerah dengan mudah, cepat, dan akurat.",
   "heroLabelCari": "Cari data resmi daerah",
   "heroPlaceholder": "Cari dataset, mis. jumlah penduduk",
-  "heroHint": "Hasil pencarian ditampilkan di portal Open Data Sumenep.",
+  "heroHint": "Hasil pencarian menampilkan indikator dan dataset terbuka yang memuat kata kunci tersebut.",
   "heroLabelTopik": "Topik populer",
   "topik": [
-    {"ikon": "mis", "label": "Kemiskinan", "url": "/sdi/terbuka"},
-    {"ikon": "ipm", "label": "Pendidikan dan kesehatan", "url": "/sdi/terbuka"},
-    {"ikon": "iks", "label": "Sosial", "url": "/sdi/terbuka"}
+    {"ikon": "mis", "label": "Kemiskinan", "url": "/publik/dataset?q=miskin"},
+    {"ikon": "ipm", "label": "Pendidikan", "url": "/publik/dataset?q=pendidikan"},
+    {"ikon": "iks", "label": "Kesehatan", "url": "/publik/dataset?q=kesehatan"},
+    {"ikon": "org", "label": "Kependudukan", "url": "/publik/dataset?q=penduduk"}
   ],
   "layananJudul": "Ekosistem Data",
   "layananGradien": "Sumenep",
@@ -60,8 +56,6 @@
   "kategoriJudul": "Daftar Kategori Bidang/Urusan Data",
   "kategoriLead": "Pilih bidang untuk melihat data, indikator, dan informasinya.",
   "kategoriSemua": "Lihat semua kategori",
-  "prinsipJudul": "Data yang dapat dipercaya",
-  "prinsipLead": "Empat prinsip Satu Data Indonesia yang kini diatur dalam UU Satu Data Indonesia, disahkan DPR pada 6 Oktober 2026.",
   "sektoralJudul": "Data Statistik",
   "sektoralGradien": "Sektoral",
   "sektoralLead": "Dataset terbaru dari instansi pemerintah dan yang paling sering dilihat publik.",
@@ -81,5 +75,13 @@
   "tentangJudul": "Tentang",
   "tentangGradien": "Satu Data Sumenep",
   "tentangLead": "Panduan singkat memahami, mencari, mengunduh, dan mengutip data resmi Pemerintah Kabupaten Sumenep.",
+  "petaJudul": "Satu Peta",
+  "petaGradien": "Kabupaten Sumenep",
+  "petaLead": "Peta wilayah Kabupaten Sumenep, daratan dan kepulauan, sebagai dasar penyajian data spasial.",
+  "petaCatatan": "Lapisan data spasial resmi (batas kecamatan dan desa, peta tematik) sedang disiapkan bersama perangkat daerah pengampu. Sementara itu, data per kecamatan dapat dilihat di halaman Data Kecamatan.",
+  "petaTautan": [
+    {"label": "Data Kecamatan", "url": "/sdi/pemanfaatan/kecamatan"},
+    {"label": "Dataset terbuka", "url": "/publik/dataset"}
+  ],
   "galatTeks": "Alamat yang Anda buka tidak tersedia atau sudah dipindahkan. Coba cari data lewat Beranda atau telusuri daftar dataset."
 }

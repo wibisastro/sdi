@@ -1,0 +1,30 @@
+{# Satu Peta (masukan Sumenep 28 Okt 2026): peta wilayah Sumenep di portal sendiri, bukan tautan ke BIG.
+   Peta dasar OpenStreetMap (Leaflet, tanpa API key); lapisan spasial resmi (batas kecamatan/desa, tematik) menyusul
+   #11172 begitu berkas batas wilayah dari perangkat daerah tersedia. Teks dari portal.peta*. #}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+#peta{height:min(70vh,560px);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.leaflet-container{font:inherit}
+.ptk{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+</style>
+<section aria-labelledby="jp">
+  <div class="ph"><div class="wrap">
+    <nav class="crumb" aria-label="Jejak halaman"><ol><li><a href="{{ webroot }}/{{ pageID }}">Beranda</a></li><li aria-current="page">{{ portal.petaJudul }}</li></ol></nav>
+    <h1 id="jp" tabindex="-1">{{ portal.petaJudul }} <span class="gr">{{ portal.petaGradien }}</span></h1>
+    <p class="lead">{{ portal.petaLead }}</p>
+  </div></div>
+  <div class="sx s0"><div class="wrap">
+    <div id="peta" role="region" aria-label="Peta Kabupaten Sumenep"></div>
+    {% if portal.petaCatatan %}<div class="nt" role="note" style="margin-top:18px">{{ portal.petaCatatan }}</div>{% endif %}
+    {% if portal.petaTautan %}<div class="ptk">{% for t in portal.petaTautan %}<a class="btn b-line" href="{{ t.url }}">{{ t.label }}</a>{% endfor %}</div>{% endif %}
+  </div></div>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>(function(){
+  if(!window.L)return;
+  /* Daratan Sumenep + kepulauan (Masalembu di utara, Kangean-Sapeken di timur) */
+  var batas=L.latLngBounds([-7.35,113.5],[-5.45,116.05]);
+  var m=L.map("peta",{scrollWheelZoom:false,maxBounds:batas.pad(.6)}).fitBounds(batas);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,minZoom:7,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">kontributor OpenStreetMap</a>'}).addTo(m);
+})();</script>

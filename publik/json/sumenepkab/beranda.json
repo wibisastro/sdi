@@ -11,9 +11,9 @@
       "label": "Data Prioritas"
     },
     {
-      "ikon": "od",
+      "ikon": "bk",
       "angka": 3,
-      "label": "Data Non Prioritas"
+      "label": "Urusan Diampu"
     },
     {
       "ikon": "org",
@@ -25,9 +25,9 @@
     {
       "ikon": "db",
       "judul": "Satu Data",
-      "teks": "Kelola dan bagikan data antarperangkat daerah secara terstandar.",
-      "tombol": "Buka Satu Data",
-      "url": "/sdi",
+      "teks": "Kelola dan bagikan data antarperangkat daerah secara terstandar. Khusus pengguna internal Pemerintah Kabupaten yang memiliki akun.",
+      "tombol": "Masuk Satu Data",
+      "url": "/sdi/login?type=gov2",
       "kelas": "b-green",
       "warna": "var(--green)"
     },
@@ -36,16 +36,16 @@
       "judul": "Open Data",
       "teks": "Lihat dan unduh dataset publik tanpa perlu akun.",
       "tombol": "Buka Open Data",
-      "url": "/sdi/terbuka",
+      "url": "/publik/dataset",
       "kelas": "b-blue",
       "warna": "var(--blue)"
     },
     {
       "ikon": "pt",
       "judul": "Satu Peta",
-      "teks": "Data geospasial terintegrasi dalam satu akses peta nasional.",
+      "teks": "Peta wilayah dan data spasial Kabupaten Sumenep dalam satu akses.",
       "tombol": "Buka Satu Peta",
-      "url": "https://tanahair.indonesia.go.id",
+      "url": "/publik/peta",
       "kelas": "b-amber",
       "warna": "#b98300"
     }

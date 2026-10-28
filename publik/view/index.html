@@ -1,3 +1,8 @@
-{# Susunan bawaan beranda (hero, ringkasan, layanan, kategori, prinsip, sektoral,
-   infografis). Ingin urutan lain: ganti dengan daftar include sendiri. #}
-{% include "@publik-sdi-sumenep/susunan.html" %}
+{# Susunan beranda = susunan.html tema tanpa beranda-prinsip ("Data yang dapat dipercaya" tidak ditampilkan,
+   masukan Sumenep 28 Okt 2026). Kategori dan sektoral berlatar alt berurutan → tema v5.1.16 menyatukannya. #}
+{% include "@publik-sdi-sumenep/beranda-hero.html" %}
+{% include "@publik-sdi-sumenep/beranda-ringkasan.html" %}
+{% include "@publik-sdi-sumenep/beranda-layanan.html" %}
+{% include "@publik-sdi-sumenep/beranda-kategori.html" %}
+{% include "@publik-sdi-sumenep/beranda-sektoral.html" %}
+{% include "@publik-sdi-sumenep/beranda-infografis.html" %}

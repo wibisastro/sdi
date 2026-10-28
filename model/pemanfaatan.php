@@ -290,7 +290,8 @@ class pemanfaatan extends kueri
      * Kebijakan publik seperti tema lain. Dipanggil SESUDAH snapshot tema ditulis (publikTema() membacanya).
      * Dataset = daftar data Terbuka dengan minimal satu nilai: tahun = tahun terakhir bernilai, diperbarui = modify_at nilai
      * terakhir, dilihat/diunduh = total v_akses sejak #11171. SDI tidak menyimpan berkas (unduhan dibuat saat diminta,
-     * csv/xlsx/json) → format 'csv' dan ukuran = perkiraan dari jumlah nilai (±60 byte per baris CSV).
+     * csv/xlsx/json) → format utama 'csv' + distribusi XLSX (tema v5.1.16: [8] = daftar {format,url}), ukuran = perkiraan
+     * CSV dari jumlah nilai (±60 byte per baris).
      * @return array baris hasil bangkitkan(): {tema:'publik', ok, widget_ok, widget_galat, durasi_ms, sebab?}
      */
     private function bangkitkanPublik(string $dir): array
@@ -300,7 +301,8 @@ class pemanfaatan extends kueri
             'durasi_ms' => (int) round((microtime(true) - $t0) * 1000), 'sebab' => $sebab];
 
         $ringkas = $this->jalankan(
-            "SELECT COUNT(*) AS daftar, SUM(d.prioritas = 'ya') AS prioritas, COUNT(DISTINCT d.opd_id) AS opd FROM v_daftar d WHERE d.sifat = 'Terbuka'",
+            "SELECT COUNT(*) AS daftar, SUM(d.prioritas = 'ya') AS prioritas, COUNT(DISTINCT NULLIF(d.urusan_id, 0)) AS urusan, "
+            . "COUNT(DISTINCT d.opd_id) AS opd FROM v_daftar d WHERE d.sifat = 'Terbuka'",
             1, [], 'pemanfaatan:publik/ringkasan');
         if (empty($ringkas['ok'])) { return $gagal('ringkasan: ' . ($ringkas['sebab'] ?? 'kueri gagal')); }
 
@@ -342,11 +344,12 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
             $i = $posOpd[$kunci];
             $k = count($raw[$i][3]);
             $mb = max(0.1, round(((int) $r[7]) * 60 / 1048576, 1));
-            // [8] url unduh = distribusi CSV DCAT (mencatat diunduh), [9] metadata (kunci tema v5.1.13), [10] id daftar data
+            // [8] distribusi DCAT CSV + XLSX (mencatat diunduh), [9] metadata (kunci tema v5.1.13), [10] id daftar data
             $md = array_filter(['satuan' => (string) $r[10], 'klasifikasi' => (string) $r[11], 'kode_ref' => (string) $r[12],
                 'definisi' => trim(preg_replace('/\s+/', ' ', strip_tags((string) $r[13])))], fn($v) => $v !== '');
             $raw[$i][3][] = [$r[1], 'csv', (int) $r[5], (string) $r[6], ucfirst((string) ($r[4] ?: 'tahunan')), $mb, (int) $r[8], (int) $r[9],
-                "/sdi/dcat/csv/{$r[0]}", (object) $md, (int) $r[0]];
+                [['format' => 'csv', 'url' => "/sdi/dcat/csv/{$r[0]}"], ['format' => 'xlsx', 'url' => "/sdi/dcat/xlsx/{$r[0]}"]],
+                (object) $md, (int) $r[0]];
             $item[] = [$r[1], $r[3], 'CSV', (int) $r[8], (int) $r[9], "{$i}-{$k}", (string) $r[6], (int) $r[0]];
         }
         $terbaru = $item;
@@ -359,7 +362,7 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
             . "SUM(CASE WHEN a.jenis = 'unduh' THEN a.jumlah ELSE 0 END) AS diunduh FROM v_akses a", 1, [], 'pemanfaatan:publik/akses');
         [$dilihat, $diunduh] = !empty($akses['ok']) ? array_map('intval', $akses['baris'][0] ?? [0, 0]) : [0, 0];
 
-        [$daftar, $prioritas, $opd] = array_map('intval', $ringkas['baris'][0] ?? [0, 0, 0]);
+        [$daftar, $prioritas, $urusan, $opd] = array_map('intval', $ringkas['baris'][0] ?? [0, 0, 0, 0]);
         $tanggal = date('Y-m-d');
         $meta = ['dibuat_pada' => date('c'), 'dataset' => count($item), 'terpotong' => (bool) $ds['terpotong']];
         $tema = $this->publikTema($dir, $tanggal);
@@ -390,7 +393,7 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
                 'ringkasan' => [
                     ['ikon' => 'fl', 'angka' => $daftar, 'label' => 'Total Daftar Data'],
                     ['ikon' => 'st', 'angka' => $prioritas, 'label' => 'Data Prioritas'],
-                    ['ikon' => 'od', 'angka' => $daftar - $prioritas, 'label' => 'Data Non Prioritas'],
+                    ['ikon' => 'bk', 'angka' => $urusan, 'label' => 'Urusan Diampu'],
                     ['ikon' => 'org', 'angka' => $opd, 'label' => 'Produsen Data'],
                 ],
                 'sektoral' => ['a' => array_slice($terbaru, 0, 6), 'b' => array_slice($populer ?: $terbaru, 0, 6)],
