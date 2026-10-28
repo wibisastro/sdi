@@ -58,7 +58,10 @@ class halaman {
             return;
         }
         if (!empty($self->ses->val['account_id'])) {
-            $portal['urlMasuk'] = '/sdi';  /* sudah login: tombol Masuk langsung ke app pengelola */
+            /* sudah login: tombol Masuk → nama akun (JWT Gov2Session) yang membuka app pengelola */
+            $portal['urlMasuk'] = '/sdi';
+            $nama = trim((string) ($self->ses->val['fullname'] ?? '')) ?: trim((string) ($self->ses->val['email'] ?? ''));
+            $portal['akun'] = ['nama' => $nama !== '' ? $nama : 'Akun saya', 'url' => '/sdi'];
         }
         $live = $self->snapshot('beranda');
         if ($live && !empty($portal['catatanLive'])) {

@@ -4,7 +4,22 @@
    halamanJS dipilih controller per halaman. #}
 {% extends "@publik-sdi-sumenep/layout.html" %}
 
+{% block head %}
+{# Penambal tema (#11221; sebaiknya diperbaiki di tema phpVB, lalu blok ini dihapus) — tanpa ini halaman bergeser mendatar:
+   - .sr "(membuka tab baru)" di kartu infografis position:absolute → lolos dari potongan carousel .igc (9 kartu)
+   - item grid/flex min-width:auto melebar mengikuti isi: hero (.hg), daftar OPD publikasi (.pg), filter sektoral (.tbar) #}
+<style>
+.igc li{position:relative}
+.hg>*,.pg>*,.tbar>*{min-width:0}
+header .act a.btn.akun{max-width:min(16em,38vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+</style>
+{% endblock %}
+
 {% block content %}
+{% if portal.akun %}
+{# Tombol "Masuk" di layout tema tertulis tetap → sudah login: ganti dengan nama akun (sebelum isi dirender, tanpa kedip) #}
+<script>(function(){var a=document.querySelector("header .act a.btn");if(!a)return;a.textContent={{ portal.akun.nama|json_encode|raw }};a.href={{ portal.akun.url|json_encode|raw }};a.classList.add("akun");a.title="Masuk sebagai "+a.textContent+" — buka app pengelola SDI"})();</script>
+{% endif %}
     {% for item in contents %}
        {% include [item, 'cubeMissingFile.html'] %}
     {% endfor %}
