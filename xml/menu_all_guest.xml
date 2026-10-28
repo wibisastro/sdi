@@ -10,6 +10,11 @@
 			<url>/sdi/forumdata</url>
 			<icon>fa fa-table</icon>
 		</menu>
+		<menu>
+			<caption>Minta Akses</caption>
+			<url>/sdi/akses</url>
+			<icon>fa fa-key</icon>
+		</menu>
 	</menu>
 	<menu>
 		<caption>Penyebarluasan</caption>

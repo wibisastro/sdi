@@ -154,6 +154,17 @@
 
 	<route>
 		<method>GET</method>
+		<uri>/sdi/akses</uri>
+		<handler>sdi\model\akses</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/akses/{cmd}[/{id}]</uri>
+		<handler>sdi\model\akses</handler>
+	</route>
+
+	<route>
+		<method>GET</method>
 		<uri>/sdi/pembinadata</uri>
 		<handler>sdi\model\pembinadata</handler>
 	</route>

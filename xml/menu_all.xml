@@ -42,6 +42,11 @@
 			<icon>fa fa-table</icon>
 		</menu>
 		<menu>
+			<caption>Minta Akses</caption>
+			<url>/sdi/akses</url>
+			<icon>fa fa-key</icon>
+		</menu>
+		<menu>
 			<caption>Wilayah</caption>
 			<url>/sdi/ref_wilayah</url>
 			<icon>fa fa-table</icon>
