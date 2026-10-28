@@ -11,12 +11,14 @@
                    :title="`Scroll ${scroll} dari ${scrolls}`"
                    @change="setScroll()"
                    :data-test="`scroll${'-' + instance}`">
-            <!-- Tanda step dibagi rata sepanjang track. px-2 = setengah lebar thumb (1rem),
-                 jadi tiap tanda sejajar titik henti thumb. Lewat maxTicks tanda disembunyikan. -->
-            <div class="d-flex justify-content-between px-2" aria-hidden="true" v-if="scrolls <= maxTicks">
-                <span v-for="n in scrolls" :key="n" class="rounded-pill"
-                      :class="n === scroll ? 'bg-primary' : 'bg-secondary-subtle'"
-                      style="width: 2px; height: 6px"></span>
+            <!-- Angka step di bawah track, tiap angka berpusat di titik henti thumb:
+                 left = (n-1)/(scrolls-1), mx-2 = setengah lebar thumb (1rem).
+                 Lewat maxTicks angka disembunyikan supaya tidak bertumpuk. -->
+            <div class="position-relative mx-2 small lh-1 text-body-secondary" style="height: 1em"
+                 aria-hidden="true" v-if="scrolls <= maxTicks">
+                <span v-for="n in scrolls" :key="n" class="position-absolute translate-middle-x"
+                      :class="{ 'text-primary fw-bold': n === scroll }"
+                      :style="{ left: ((n - 1) / (scrolls - 1) * 100) + '%' }">{{ n }}</span>
             </div>
         </div>
         <output :for="inputId" class="badge bg-primary-subtle text-primary text-nowrap">{{ label }}</output>
@@ -38,7 +40,7 @@ module.exports = {
         },
         maxTicks: {
           type: Number,
-          default: 50
+          default: 20
         }
     },
     data: function () {
