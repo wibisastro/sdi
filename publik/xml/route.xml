@@ -2,7 +2,7 @@
 <list>
 	<!-- Halaman publik portal Satu Data (tema publik-sdi-sumenep, #11221). Tanpa authenticate():
 	     terbuka tanpa login; tanpa DB. Teks + data = JSON per tenant di json/{tenant}/, disajikan
-	     lewat /publik/data/{name}. "/" dipakai bila domain default portal = publik. -->
+	     lewat /publik/data/{name}; data live dari snapshot app sdi. "/" dipakai bila domain default portal = publik. -->
 	<route>
 		<method>GET</method>
 		<uri>/</uri>
@@ -16,6 +16,12 @@
 	<route>
 		<method>GET</method>
 		<uri>/publik/data/{name}</uri>
+		<handler>publik\model\halaman</handler>
+	</route>
+	<route>
+		<!-- berkas publikasi CSV dari snapshot (#11221): /publik/unduh/{nama}.csv -->
+		<method>GET</method>
+		<uri>/publik/{cmd}/{name}</uri>
 		<handler>publik\model\halaman</handler>
 	</route>
 	<route>

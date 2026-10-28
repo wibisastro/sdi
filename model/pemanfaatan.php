@@ -18,8 +18,9 @@ namespace App\sdi\model;
  * Kebijakan dipaksa publik karena berkas snapshot dibaca pengunjung anonim: data Terbatas/Tertutup yang terlihat oleh admin
  * yang menekan tombol tidak boleh ikut tersimpan. SQL widget tidak ikut ke snapshot (publik tidak membutuhkannya).
  * Lokasi snapshot: env SDI_PEMANFAATAN_SNAPSHOT_DIR → <app>/json/pemanfaatan (di-ignore git) → <temp>/sdi_pemanfaatan.
- * Halaman publik (#11221): bangkitkan('semua'|'publik') juga menulis <dir>/<id domain>/publik/{beranda,dataset}.json dalam
- * bentuk JSON tema publik-sdi-sumenep, dibaca app publik lewat snapshotDir() statis.
+ * Halaman publik (#11221): bangkitkan('semua'|'publik') juga menulis <dir>/<id domain>/publik/{beranda,dataset,insight,publikasi}.json
+ * (+ publik/unduh/*.csv) dalam bentuk JSON tema publik-sdi-sumenep — insight/infografis/publikasi dipilih dari snapshot tema yang sama
+ * dengan dashboard /sdi — dibaca app publik lewat snapshotDir() statis.
  */
 class pemanfaatan extends kueri
 {
@@ -283,9 +284,10 @@ class pemanfaatan extends kueri
     }
 
     /**
-     * Snapshot app publik (#11221, tema phpVB publik-sdi-sumenep): <dir>/publik/beranda.json (ringkasan + sektoral) dan
-     * <dir>/publik/dataset.json (raw per OPD), langsung dalam bentuk kontrak JSON tema (header public/publik-sdi-sumenep/js/
-     * index.js & dataset.js di phpVB) — app publik hanya menyajikan berkas ini, tanpa kueri. Kebijakan publik seperti tema lain.
+     * Snapshot app publik (#11221, tema phpVB publik-sdi-sumenep): <dir>/publik/beranda.json (ringkasan, sektoral, indikator
+     * infografis, statistik akses), dataset.json (raw per OPD), insight.json, publikasi.json + unduh/*.csv, langsung dalam bentuk
+     * kontrak JSON tema (header public/publik-sdi-sumenep/js/*.js di phpVB) — app publik hanya menyajikan berkas ini, tanpa kueri.
+     * Kebijakan publik seperti tema lain. Dipanggil SESUDAH snapshot tema ditulis (publikTema() membacanya).
      * Dataset = daftar data Terbuka dengan minimal satu nilai: tahun = tahun terakhir bernilai, diperbarui = modify_at nilai
      * terakhir, dilihat/diunduh = total v_akses sejak #11171. SDI tidak menyimpan berkas (unduhan dibuat saat diminta,
      * csv/xlsx/json) → format 'csv' dan ukuran = perkiraan dari jumlah nilai (±60 byte per baris CSV).
@@ -346,8 +348,37 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
         $populer = array_values(array_filter($item, fn($x) => $x[3] + $x[4] > 0));
         usort($populer, fn($a, $b) => ($b[3] + $b[4]) <=> ($a[3] + $a[4]) ?: strcmp($b[6], $a[6]));
 
+        // statistik_akses opsional (#11171): tabel belum ada → kueri gagal → tanpa statistik, bukan galat
+        $akses = $this->jalankan("SELECT SUM(CASE WHEN a.jenis = 'lihat' THEN a.jumlah ELSE 0 END) AS dilihat, "
+            . "SUM(CASE WHEN a.jenis = 'unduh' THEN a.jumlah ELSE 0 END) AS diunduh FROM v_akses a", 1, [], 'pemanfaatan:publik/akses');
+        [$dilihat, $diunduh] = !empty($akses['ok']) ? array_map('intval', $akses['baris'][0] ?? [0, 0]) : [0, 0];
+
         [$daftar, $prioritas, $opd] = array_map('intval', $ringkas['baris'][0] ?? [0, 0, 0]);
+        $tanggal = date('Y-m-d');
         $meta = ['dibuat_pada' => date('c'), 'dataset' => count($item), 'terpotong' => (bool) $ds['terpotong']];
+        $tema = $this->publikTema($dir, $tanggal);
+
+        // Publikasi: SDI tidak menyimpan dokumen laporan → berkas CSV yang dibangkitkan dari snapshot ini sendiri:
+        // katalog daftar data Terbuka per OPD + tabel indikator per tema. Kolom url = nama berkas (app publik menambah /{app}/unduh/).
+        $unduh = [];
+        $dok = [];
+        $opdNama = [];
+        foreach ($raw as $o => [$nama, , , $baris]) {
+            $opdNama[] = $nama;
+            $isi = [['Judul', 'Tahun terakhir', 'Diperbarui', 'Frekuensi', 'Dilihat', 'Diunduh']];
+            foreach ($baris as $b) { $isi[] = [$b[0], $b[2], $b[3], $b[4], $b[6], $b[7]]; }
+            $file = 'katalog-' . array_search($o, $posOpd, true) . '.csv';
+            $unduh[$file] = self::csv($isi);
+            $dok[] = [$o, "Katalog Daftar Data Terbuka {$nama}", 0, max(array_column($baris, 2)), 'csv', self::mb($unduh[$file]), 0, $tanggal, $file];
+        }
+        $lintas = count($opdNama);
+        if ($tema['tabel']) { $opdNama[] = 'Lintas perangkat daerah'; }
+        foreach ($tema['tabel'] as $slugTema => [$judul, $isi, $tahun]) {
+            $file = "indikator-{$slugTema}.csv";
+            $unduh[$file] = self::csv($isi);
+            $dok[] = [$lintas, "Tabel Indikator {$judul}", 1, $tahun, 'csv', self::mb($unduh[$file]), 0, $tanggal, $file];
+        }
+
         $berkas = [
             'beranda' => [
                 'ringkasan' => [
@@ -357,22 +388,130 @@ SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
                     ['ikon' => 'org', 'angka' => $opd, 'label' => 'Produsen Data'],
                 ],
                 'sektoral' => ['a' => array_slice($terbaru, 0, 6), 'b' => array_slice($populer ?: $terbaru, 0, 6)],
+                // bahan kartu infografis (gaya kartu = JSON statik app publik) + statistik kaki halaman
+                'indikator' => $tema['indikator'],
+                'statistik' => $dilihat + $diunduh > 0 ? [
+                    ['ikon' => 'eye', 'angka' => $dilihat, 'label' => 'kali data dilihat'],
+                    ['ikon' => 'dl', 'angka' => $diunduh, 'label' => 'kali data diunduh'],
+                ] : [],
                 'snapshot' => $meta,
             ],
             'dataset' => ['raw' => $raw, 'snapshot' => $meta],
+            'insight' => ['ins' => $tema['insight'], 'snapshot' => $meta],
+            'publikasi' => ['opd' => $opdNama, 'jenis' => ['Katalog Daftar Data', 'Tabel Indikator'], 'dok' => $dok, 'snapshot' => $meta],
         ];
 
         $sub = "{$dir}/" . self::PUBLIK;
-        if (!is_dir($sub) && !@mkdir($sub, 0775, true)) { return $gagal('gagal membuat folder snapshot publik'); }
-        foreach ($berkas as $nama => $isi) {
-            $f = "{$sub}/{$nama}.json";
+        if (!is_dir("{$sub}/unduh") && !@mkdir("{$sub}/unduh", 0775, true)) { return $gagal('gagal membuat folder snapshot publik'); }
+        $tulis = [];
+        foreach ($berkas as $nama => $isi) { $tulis["{$nama}.json"] = json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
+        foreach ($unduh as $file => $isi) { $tulis["unduh/{$file}"] = $isi; }
+        foreach ($tulis as $nama => $isi) {
+            $f = "{$sub}/{$nama}";
             $tmp = $f . '.' . getmypid() . '.tmp';
-            if (@file_put_contents($tmp, json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $f)) {
-                return $gagal("gagal menulis {$nama}.json");
+            if (@file_put_contents($tmp, $isi) === false || !@rename($tmp, $f)) {
+                return $gagal("gagal menulis {$nama}");
             }
         }
-        return ['tema' => self::PUBLIK, 'ok' => true, 'widget_ok' => 2, 'widget_galat' => 0, 'durasi_ms' => (int) round((microtime(true) - $t0) * 1000)]
+        foreach (glob("{$sub}/unduh/*.csv") ?: [] as $f) {
+            if (!isset($unduh[basename($f)])) { @unlink($f); }   // OPD/tema yang hilang dari snapshot ini
+        }
+        return ['tema' => self::PUBLIK, 'ok' => true, 'widget_ok' => count($berkas), 'widget_galat' => 0, 'durasi_ms' => (int) round((microtime(true) - $t0) * 1000)]
             + ($ds['terpotong'] ? ['sebab' => 'dataset terpotong pada ' . self::BATAS_PUBLIK . ' baris'] : []);
+    }
+
+    /**
+     * Bahan halaman publik dari snapshot tema menu (berkas <dir>/<tema>.json yang baru ditulis bangkitkan(), atau yang ada bila
+     * bangkitkan('publik') saja) — data yang SAMA dengan dashboard /sdi, dipilih ulang untuk tema publik-sdi-sumenep:
+     *  - insight   : satu kartu per seri (id daftar data) widget garis/area/mixed/kolom berkolom id,nama,satuan,opd,tahun,nilai,
+ *                judul = nama daftar data di widget kpi tema bila ada;
+     *                hanya yang bisa digambar insight.js (≥ 2 tahun bernilai, nilai ≥ 0, maks > 0). Satu id = satu kartu.
+     *  - indikator : capaian terakhir (widget kpi) pertama per tema yang belum dipakai tema lain → kartu infografis beranda.
+     *  - tabel     : per tema [judul, baris CSV, tahun terakhir] — kpi + seri, unik per (id, tahun).
+     */
+    private function publikTema(string $dir, string $tanggal): array
+    {
+        $out = ['insight' => [], 'indikator' => [], 'tabel' => []];
+        $kunciId = [];
+        $kpiPakai = [];
+        foreach ($this->daftarTema() as $t) {
+            $snap = is_file("{$dir}/{$t['slug']}.json") ? json_decode((string) file_get_contents("{$dir}/{$t['slug']}.json"), true) : null;
+            if (!is_array($snap) || empty($snap['ok'])) { continue; }
+            $namaId = [];
+            $sel = [];   // "id|tahun" => [indikator, satuan, produsen, tahun, nilai]
+            $kpi = [];
+            foreach ($snap['widget'] ?? [] as $w) {
+                $kol = $w['kolom'] ?? [];
+                if (array_slice($kol, 0, 6) !== ['id', 'nama', 'satuan', 'opd', 'tahun', 'nilai']) { continue; }
+                $seri = [];
+                foreach ($w['baris'] ?? [] as $r) {
+                    if ($w['chart'] === 'kpi') {
+                        $namaId[$r[0]] = $r[1];
+                        if ($r[5] !== null && $r[4] !== null) { $kpi[] = $r + ['polaritas' => $w['polaritas'] ?? '']; }
+                    } else {
+                        $seri[$r[0]][] = $r;
+                    }
+                    if ($r[5] !== null && $r[4] !== null) { $sel["{$r[0]}|{$r[4]}"] ??= [$r[0], $r[1], $r[2], $r[3], (int) $r[4], $r[5]]; }
+                }
+                if (!in_array($w['chart'], ['line', 'area', 'mixed', 'column'], true)) { continue; }
+                foreach ($seri as $id => $baris) {
+                    $d = [];
+                    foreach ($baris as $r) {
+                        if ($r[5] !== null && $r[4] !== null) { $d[] = [(string) $r[4], (float) $r[5]]; }
+                    }
+                    $nilai = array_column($d, 1);
+                    if (isset($kunciId[$id]) || count($d) < 2 || min($nilai) < 0 || max($nilai) <= 0) { continue; }
+                    $nama = (string) $baris[0][1];
+                    $kunciId[$id] = "{$t['slug']}-{$id}";
+                    $out['insight'][] = [
+                        'k' => $kunciId[$id],
+                        // nama daftar data dari widget kpi tema (nama seri widget sering label sumber, mis. "BPS")
+                        't' => trim((string) ($namaId[$id] ?? (count($seri) === 1 ? $w['judul'] : (mb_strlen($nama) > 15 ? $nama : "{$w['judul']}: {$nama}")))),
+                        'u' => mb_strtolower((string) ($baris[0][2] ?: 'nilai')), 's' => (string) $baris[0][3],
+                        'type' => $w['chart'] === 'column' ? 'bar' : 'line', 'h' => 'Tahun', 'date' => $tanggal, 'd' => $d,
+                        'tema' => $t['slug'],
+                    ];
+                }
+            }
+            foreach ($kpi as $r) {
+                if (isset($kpiPakai[$r[0]])) { continue; }
+                $kpiPakai[$r[0]] = true;
+                $out['indikator'][] = ['tema' => $t['slug'], 'topik' => $t['judul'], 'nama' => trim((string) $r[1]), 'satuan' => (string) $r[2],
+                    'opd' => (string) $r[3], 'tahun' => (int) $r[4], 'nilai' => (float) $r[5], 'delta' => $r[6] === null ? null : (float) $r[6],
+                    'tahun_sebelum' => $r[7] === null ? null : (int) $r[7], 'polaritas' => $r['polaritas'], 'k' => $r[0]];
+                break;
+            }
+            if ($sel) {
+                $isi = array_values($sel);
+                foreach ($isi as &$b) { $b[1] = trim((string) ($namaId[$b[0]] ?? $b[1])); unset($b[0]); $b = array_values($b); }
+                unset($b);
+                usort($isi, fn($a, $b) => strcmp($a[0], $b[0]) ?: $a[3] <=> $b[3]);
+                $out['tabel'][$t['slug']] = [$t['judul'], array_merge([['Indikator', 'Satuan', 'Produsen data', 'Tahun', 'Nilai']], $isi), max(array_column($isi, 3))];
+            }
+        }
+        foreach ($out['indikator'] as &$x) { $x['k'] = $kunciId[$x['k']] ?? ''; }   // kartu → detail insight seri yang sama, bila ada
+        unset($x);
+        return $out;
+    }
+
+    private static function csv(array $baris): string
+    {
+        $h = fopen('php://temp', 'r+');
+        fwrite($h, "\xEF\xBB\xBF");   // BOM: Excel membaca UTF-8
+        foreach ($baris as $b) {
+            // teks dari produsen data yang diawali = + - @ dibaca rumus oleh spreadsheet → awali kutip
+            $b = array_map(fn($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'{$v}" : $v, $b);
+            fputcsv($h, $b, ',', '"', '');
+        }
+        rewind($h);
+        $s = (string) stream_get_contents($h);
+        fclose($h);
+        return $s;
+    }
+
+    private static function mb(string $isi): float
+    {
+        return max(0.01, round(strlen($isi) / 1048576, 2));
     }
 
     /**

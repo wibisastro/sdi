@@ -197,5 +197,17 @@
       "sub": "Contoh tampilan",
       "url": "/publik/insight"
     }
-  ]
+  ],
+  "infografisGaya": {
+    "default": {"grad": ["#23405f", "#4f7cac"]},
+    "iku": {"grad": ["#23405f", "#4f7cac"], "topik": "Kinerja Utama"},
+    "ipm": {"grad": ["#352c78", "#6a5fc1"], "topik": "Pembangunan Manusia"},
+    "pe": {"grad": ["#6b4208", "#946000"], "topik": "Ekonomi"},
+    "kemiskinan": {"grad": ["#7a2e1a", "#b4471f"], "topik": "Kemiskinan"},
+    "tpt": {"grad": ["#1d4e6b", "#2f7fa8"], "topik": "Ketenagakerjaan"},
+    "iks": {"grad": ["#5b2a5e", "#8f4a93"], "topik": "Sosial"},
+    "ikli": {"grad": ["#3d4a57", "#66798c"], "topik": "Infrastruktur"},
+    "iklh": {"grad": ["#0c6b50", "#1f9a74"], "topik": "Lingkungan"},
+    "gender": {"grad": ["#7a1f4b", "#b13a73"], "topik": "Gender"}
+  }
 }
