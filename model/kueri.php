@@ -232,29 +232,39 @@ v_wilayah AS (
 -- (desa ← kecamatan ← kabupaten; keputusan paling spesifik per jenjang menang). Baris hanya ada bila ada telaah
 -- yang terhitung (pendukung, daerah; + pembina untuk Spasial) → tanpa baris = belum ditelaah, seperti dulu.
 -- Filter level/wilayah_id/tahun di luar CTE turun (derived condition pushdown) ke JOIN v_wilayah & telaah.
+-- #11220: keputusan keturunan juga naik ke induknya (c.naik): satu rejected → induk rejected; dasar approved dengan
+-- keturunan advise/pending → bukan approved. Sama dengan lib/TelaahTrait::pilihEfektif().
 v_status AS (
   SELECT e.daftar_data_id, e.opd_id, e.level, e.wilayah_id, e.wilayah_parent_id, e.tahun,
-         CASE WHEN SUM(e.dihitung AND e.review = 'rejected') > 0 THEN 'rejected'
-              WHEN SUM(e.dihitung AND e.review = 'approved') >= 2 THEN 'approved'
+         CASE WHEN SUM(e.dihitung AND (e.naik_tolak OR e.dasar = 'rejected')) > 0 THEN 'rejected'
+              WHEN SUM(e.dihitung AND e.dasar = 'approved' AND NOT e.naik_belum) >= 2 THEN 'approved'
               ELSE 'pending' END AS status,
-         MAX(CASE WHEN e.dihitung THEN e.waktu END) AS created_at, NULL AS dibuat_oleh
+         MAX(CASE WHEN e.dihitung THEN GREATEST(COALESCE(e.waktu, e.waktu_naik), COALESCE(e.waktu_naik, e.waktu)) END) AS created_at,
+         NULL AS dibuat_oleh
   FROM (
     SELECT c.daftar_data_id, c.opd_id, c.tahun, c.level, c.wilayah_id, c.wilayah_parent_id, c.jenjang,
-           SUBSTRING_INDEX(SUBSTRING_INDEX(MAX(CONCAT(c.spesifik, '|', c.review, '|', c.diputuskan_at)), '|', 2), '|', -1) AS review,
-           CAST(SUBSTRING_INDEX(MAX(CONCAT(c.spesifik, '|', c.review, '|', c.diputuskan_at)), '|', -1) AS DATETIME) AS waktu,
+           SUBSTRING_INDEX(SUBSTRING_INDEX(MAX(IF(c.naik, NULL, CONCAT(c.spesifik, '|', c.review, '|', c.diputuskan_at))), '|', 2), '|', -1) AS dasar,
+           CAST(SUBSTRING_INDEX(MAX(IF(c.naik, NULL, CONCAT(c.spesifik, '|', c.review, '|', c.diputuskan_at))), '|', -1) AS DATETIME) AS waktu,
+           MAX(c.naik AND c.review = 'rejected') AS naik_tolak,
+           MAX(c.naik AND c.review <> 'approved') AS naik_belum,
+           MAX(IF(c.naik AND c.review <> 'approved', c.diputuskan_at, NULL)) AS waktu_naik,
            MAX(c.dihitung) AS dihitung
     FROM (
       SELECT t.daftar_data_id, d.opd_id, t.periode_tahun AS tahun, w.level, w.id AS wilayah_id,
              w.parent_id AS wilayah_parent_id, t.jenjang, t.review, t.diputuskan_at,
              FIELD(t.level_label, 'kabupaten', 'kecamatan', 'kelurahan') AS spesifik,
+             FIELD(w.level, 'kabupaten', 'kecamatan', 'kelurahan') < FIELD(t.level_label, 'kabupaten', 'kecamatan', 'kelurahan') AS naik,
              (t.jenjang IN ('pendukung', 'daerah') OR (t.jenjang = 'pembina' AND d.jenis = 'Spasial')) AS dihitung
       FROM {$t->telaah} t
       JOIN v_daftar d ON d.id = t.daftar_data_id
       JOIN v_wilayah w ON (w.id = t.wilayah_id
                         OR (t.level_label = 'kabupaten' AND w.level IN ('kecamatan', 'kelurahan'))
-                        OR (t.level_label = 'kecamatan' AND w.level = 'kelurahan' AND w.parent_id = t.wilayah_id))
+                        OR (t.level_label = 'kecamatan' AND w.level = 'kelurahan' AND w.parent_id = t.wilayah_id)
+                        OR (t.level_label IN ('kecamatan', 'kelurahan') AND w.level = 'kabupaten')
+                        OR (t.level_label = 'kelurahan' AND w.level = 'kecamatan' AND w.id = t.wilayah_parent_id))
     ) c
     GROUP BY c.daftar_data_id, c.opd_id, c.tahun, c.level, c.wilayah_id, c.wilayah_parent_id, c.jenjang
+    HAVING dasar IS NOT NULL OR naik_tolak
   ) e
   GROUP BY e.daftar_data_id, e.opd_id, e.tahun, e.level, e.wilayah_id, e.wilayah_parent_id
   HAVING SUM(e.dihitung) > 0
@@ -314,7 +324,7 @@ v_akses AS (
                     'kolom' => ['id', 'nama', 'kodeindikator', 'jenis (Statistik|Spasial|Keuangan)', 'type (angka|formula|pertumbuhan)', 'periode', 'prioritas', 'sifat (Terbuka|Terbatas|Tertutup)', 'opd_id', 'opd', 'opd_portal', 'urusan_id', 'urusan', 'satuan_id', 'satuan', 'rekap (akumulasi|rata-rata|formula|ss)', 'referensi_id', 'deskripsi', 'kata_kunci', 'tanggal_terbit', 'status_metadata (NULL bila tabel tidak punya kolom status — pakai v_status/v_telaah untuk status pemeriksaan)', 'tingkat_produsen (kabupaten|kecamatan — siapa memproduksi nilai; NULL bila portal belum punya kolomnya)', 'created_at', 'modify_at']],
                 'v_nilai' => ['keterangan' => 'Nilai per wilayah per tahun (tabel dataset) untuk daftar data yang terlihat.',
                     'kolom' => ['daftar_data_id', 'level (kabupaten|kecamatan|kelurahan)', 'wilayah_id', 'kab_id', 'kec_id', 'kel_id', 'wilayah (nama)', 'tahun', 'nilai (teks)', 'nilai_angka (DECIMAL atau NULL)', 'modify_at']],
-                'v_status' => ['keterangan' => 'Status pemeriksaan walidata yang BERLAKU per daftar data, level, wilayah, tahun — satu baris per kombinasi (dihitung dari telaah: keputusan kabupaten berlaku ke kecamatan & desa kecuali ditimpa keputusan di bawahnya). Tanpa baris = belum ditelaah. Selalu saring level (dan wilayah_id bila bukan kabupaten) serta tahun agar cepat.',
+                'v_status' => ['keterangan' => 'Status pemeriksaan walidata yang BERLAKU per daftar data, level, wilayah, tahun — satu baris per kombinasi (dihitung dari telaah: keputusan kabupaten berlaku ke kecamatan & desa kecuali ditimpa keputusan di bawahnya; sebaliknya satu desa/kecamatan rejected membuat kecamatan & kabupaten induknya rejected, dan induk tidak approved selama ada wilayah di bawahnya yang belum approved). Tanpa baris = belum ditelaah. Selalu saring level (dan wilayah_id bila bukan kabupaten) serta tahun agar cepat.',
                     'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'wilayah_parent_id', 'tahun', 'status (pending|approved|rejected)', 'created_at (waktu keputusan terakhir yang berlaku)', 'dibuat_oleh (selalu NULL)']],
                 'v_telaah' => ['keterangan' => 'Riwayat keputusan telaah (satu baris per keputusan; dicatat di wilayah tempat keputusan dibuat): walidata daerah/pendukung/pembina.',
                     'kolom' => ['daftar_data_id', 'opd_id', 'level', 'wilayah_id', 'tahun', 'walidata (Walidata Pendukung|Walidata Daerah|Pembina Data|Pembina Spasial)', 'jenjang (pendukung|daerah|pembina)', 'review (approved|advise|rejected|pending)', 'status_telaah (active = keputusan yang sedang berlaku | archived)', 'catatan', 'penelaah (portal instansi)', 'aksi (putus|ganti|cabut|impor)', 'created_at']],

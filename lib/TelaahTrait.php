@@ -20,6 +20,10 @@ use App\sdi\model\index as ModelIndex;
  * - Telaah kabupaten menimpa seluruh wilayah di bawahnya (dulu: arsip semua + 363 baris baru; kini: cabut override).
  * - Semua kecamatan sudah ditelaah satu jenjang → keputusan kabupaten otomatis; semua desa dalam satu kecamatan →
  *   keputusan kecamatan otomatis (promosi, tanpa mencabut override di bawahnya).
+ *
+ * Sinkronisasi berjenjang (#11220): status induk juga membaca keputusan keturunannya — satu keturunan rejected →
+ * induk-induknya rejected (cabang lain tidak ikut); induk approved hanya bila tidak ada keturunan advise/pending.
+ * Promosi berantai (desa → kecamatan → kabupaten) dengan review anak terberat.
  */
 trait TelaahTrait
 {
@@ -141,7 +145,73 @@ trait TelaahTrait
     }
 
     /**
-     * Telaah efektif per daftar data per jenjang di satu wilayah.
+     * Saringan SQL keputusan eksplisit di wilayah BAWAH wilayah rantai $r (kabupaten: semua kecamatan & desa;
+     * kecamatan: desanya; desa: tidak ada) — bahan sinkronisasi status ke induk (#11220).
+     */
+    private function syaratBawah(array $r, string $a = 't'): string
+    {
+        if ($r['kelurahan']) {
+            return '0';
+        }
+        if ($r['kecamatan']) {
+            return "({$a}.level_label = 'kelurahan' AND {$a}.wilayah_parent_id = " . (int) $r['kecamatan'] . ')';
+        }
+        return "{$a}.level_label IN ('kecamatan','kelurahan')";
+    }
+
+    /**
+     * Pilih telaah efektif per kelompok ($kunci: daftar_data_id atau periode_tahun) per jenjang dari baris rantai
+     * (wilayah itu + induknya) dan baris bawah (keturunannya):
+     * - dasar = baris rantai paling spesifik (pewarisan ke bawah, #11193);
+     * - #11220 ada keturunan rejected → rejected: penolakan naik ke semua induk, tidak menyebar ke cabang lain
+     *   (cabang lain tetap membaca rantainya sendiri);
+     * - #11220 dasar approved tetapi ada keturunan advise/pending → ikut keturunan itu: induk approved hanya bila
+     *   semua anak memenuhi syarat (anak tanpa keputusan sendiri mewarisi dasar, jadi ikut terpenuhi).
+     * Tanpa dasar dan tanpa keturunan rejected = tetap belum ditelaah.
+     */
+    private function pilihEfektif(array $rows, array $r, string $kunci): array
+    {
+        $dasar = $tolak = $belum = [];
+        $terbaru = fn(?array $lama, array $row) => !$lama || $row['diputuskan_at'] > $lama['diputuskan_at'];
+        foreach ($rows as $row) {
+            $k = (int) $row[$kunci];
+            $j = $row['jenjang'];
+            $diRantai = ($r[$row['level_label']] ?? 0) === (int) $row['wilayah_id'];
+            if ($diRantai) {
+                $lama = $dasar[$k][$j] ?? null;
+                if (!$lama || self::$telaahSpesifik[$row['level_label']] > self::$telaahSpesifik[$lama['level_label']]) {
+                    $dasar[$k][$j] = $row;
+                }
+            } elseif ($row['review'] === 'rejected') {
+                if ($terbaru($tolak[$k][$j] ?? null, $row)) {
+                    $tolak[$k][$j] = $row;
+                }
+            } elseif ($row['review'] !== 'approved') {
+                if ($terbaru($belum[$k][$j] ?? null, $row)) {
+                    $belum[$k][$j] = $row;
+                }
+            }
+        }
+
+        $hasil = $dasar;
+        foreach ($belum as $k => $perJenjang) {
+            foreach ($perJenjang as $j => $row) {
+                if (($hasil[$k][$j]['review'] ?? null) === 'approved') {
+                    $hasil[$k][$j] = $row;
+                }
+            }
+        }
+        foreach ($tolak as $k => $perJenjang) {
+            foreach ($perJenjang as $j => $row) {
+                $hasil[$k][$j] = $row;
+            }
+        }
+        return $hasil;
+    }
+
+    /**
+     * Telaah efektif per daftar data per jenjang di satu wilayah (pewarisan dari induk + sinkronisasi dari
+     * keturunan, lihat pilihEfektif()).
      * @param int[] $ids
      * @return array<int, array<string, array>>  [daftar_data_id => [jenjang => baris telaah + penelaah_instansi]]
      */
@@ -160,20 +230,12 @@ trait TelaahTrait
               WHERE t.daftar_data_id IN %li AND t.periode_tahun = %i
                 AND ((t.level_label = 'kabupaten' AND t.wilayah_id = %i)
                   OR (t.level_label = 'kecamatan' AND t.wilayah_id = %i)
-                  OR (t.level_label = 'kelurahan' AND t.wilayah_id = %i))",
+                  OR (t.level_label = 'kelurahan' AND t.wilayah_id = %i)
+                  OR {$this->syaratBawah($r)})",
             $ids, $tahun, $r['kabupaten'], $r['kecamatan'], $r['kelurahan']
         );
 
-        $hasil = [];
-        foreach ($rows as $row) {
-            $d = (int) $row['daftar_data_id'];
-            $j = $row['jenjang'];
-            $lama = $hasil[$d][$j] ?? null;
-            if (!$lama || self::$telaahSpesifik[$row['level_label']] > self::$telaahSpesifik[$lama['level_label']]) {
-                $hasil[$d][$j] = $row;
-            }
-        }
-        return $hasil;
+        return $this->pilihEfektif($rows, $r, 'daftar_data_id');
     }
 
     /** Status gabungan dari telaah efektif satu daftar data; null = belum ada telaah yang terhitung. */
@@ -234,22 +296,13 @@ trait TelaahTrait
               WHERE t.daftar_data_id = %i
                 AND ((t.level_label = 'kabupaten' AND t.wilayah_id = %i)
                   OR (t.level_label = 'kecamatan' AND t.wilayah_id = %i)
-                  OR (t.level_label = 'kelurahan' AND t.wilayah_id = %i))",
+                  OR (t.level_label = 'kelurahan' AND t.wilayah_id = %i)
+                  OR {$this->syaratBawah($r)})",
             $id, $r['kabupaten'], $r['kecamatan'], $r['kelurahan']
         );
 
-        $perTahun = [];
-        foreach ($rows as $row) {
-            $t = (int) $row['periode_tahun'];
-            $j = $row['jenjang'];
-            $lama = $perTahun[$t][$j] ?? null;
-            if (!$lama || self::$telaahSpesifik[$row['level_label']] > self::$telaahSpesifik[$lama['level_label']]) {
-                $perTahun[$t][$j] = $row;
-            }
-        }
-
         $out = [];
-        foreach ($perTahun as $tahun => $perJenjang) {
+        foreach ($this->pilihEfektif($rows, $r, 'periode_tahun') as $tahun => $perJenjang) {
             $s = $this->statusGabungan($perJenjang, $jenis);
             if ($s !== null) {
                 $out[] = ['periode_tahun' => $tahun, 'nama' => $s, 'daftar_data_id' => $id];
@@ -361,14 +414,35 @@ trait TelaahTrait
         return $telaahId;
     }
 
-    /** Jumlah keputusan eksplisit satu jenjang di level tertentu di bawah satu induk. */
-    protected function hitungEksplisit(int $id, int $tahun, string $jenjang, string $level, int $parentId): int
+    /**
+     * Keputusan eksplisit satu jenjang di level tertentu di bawah satu induk: jumlahnya dan yang terberat
+     * (rejected > advise > pending > approved; seri → terbaru).
+     * @return array{0:int, 1:?array}
+     */
+    protected function ringkasAnak(int $id, int $tahun, string $jenjang, string $level, int $parentId): array
     {
-        return (int) \DB::queryFirstField(
-            "SELECT COUNT(*) FROM {$this->tbl->telaah}
-              WHERE daftar_data_id=%i AND periode_tahun=%i AND jenjang=%s AND level_label=%s AND wilayah_parent_id=%i",
+        $rows = \DB::query(
+            "SELECT review, catatan FROM {$this->tbl->telaah}
+              WHERE daftar_data_id=%i AND periode_tahun=%i AND jenjang=%s AND level_label=%s AND wilayah_parent_id=%i
+              ORDER BY FIELD(review, 'rejected', 'advise', 'pending', 'approved'), diputuskan_at DESC",
             $id, $tahun, $jenjang, $level, $parentId
         );
+        return [count($rows), $rows[0] ?? null];
+    }
+
+    /**
+     * Promosi otomatis: bila semua anak $induk di $levelAnak sudah punya keputusan eksplisit jenjang ini, induk
+     * diputuskan dengan review anak terberat (#11220: dulu review klik terakhir, sehingga satu anak rejected bisa
+     * tertimpa approved di induk). Tanpa mencabut keputusan anak. true = induk diputuskan.
+     */
+    protected function promosiInduk(int $id, int $tahun, array $induk, string $levelAnak, string $jenjang, int $penelaahId): bool
+    {
+        [$jumlah, $terberat] = $this->ringkasAnak($id, $tahun, $jenjang, $levelAnak, (int) $induk['id']);
+        if (!$terberat || $jumlah < $this->jumlahAnakWilayah((int) $induk['id'], $levelAnak)) {
+            return false;
+        }
+        $this->putuskan($id, $tahun, $induk, $jenjang, $penelaahId, $terberat['review'], $terberat['catatan'], false);
+        return true;
     }
 
     protected function jumlahAnakWilayah(int $parentId, string $level): int
@@ -438,29 +512,21 @@ trait TelaahTrait
         }
 
         $tahun = (int) $this->opt->getActiveYear();
-        $lvl = (string) $wilayah['level_label'];
         $j = $p['jenjang'];
 
         try {
             $this->putuskan($id, $tahun, $wilayah, $j, $p['penelaah_id'], $review, $catatan, true);
 
-            // promosi otomatis (perilaku lama): semua kecamatan → kabupaten; semua desa satu kecamatan → kecamatan
-            if ($lvl === 'kecamatan') {
-                $kab = (int) $wilayah['parent_id'];
-                if ($this->hitungEksplisit($id, $tahun, $j, 'kecamatan', $kab) >= $this->jumlahAnakWilayah($kab, 'kecamatan')) {
-                    $wKab = $this->barisWilayah($kab);
-                    if ($wKab) {
-                        $this->putuskan($id, $tahun, $wKab, $j, $p['penelaah_id'], $review, $catatan, false);
-                    }
+            // promosi otomatis (perilaku lama): semua desa satu kecamatan → kecamatan; semua kecamatan → kabupaten.
+            // #11220: berantai — promosi desa → kecamatan lanjut diperiksa ke kabupaten (dulu berhenti di kecamatan)
+            $anak = $wilayah;
+            while (in_array($anak['level_label'], ['kelurahan', 'kecamatan'], true)) {
+                $induk = $this->barisWilayah((int) $anak['parent_id']);
+                if (!$induk || (self::$telaahSpesifik[$induk['level_label']] ?? 9) >= self::$telaahSpesifik[$anak['level_label']]
+                    || !$this->promosiInduk($id, $tahun, $induk, (string) $anak['level_label'], $j, $p['penelaah_id'])) {
+                    break;
                 }
-            } elseif ($lvl === 'kelurahan') {
-                $kec = (int) $wilayah['parent_id'];
-                if ($this->hitungEksplisit($id, $tahun, $j, 'kelurahan', $kec) >= $this->jumlahAnakWilayah($kec, 'kelurahan')) {
-                    $wKec = $this->barisWilayah($kec);
-                    if ($wKec) {
-                        $this->putuskan($id, $tahun, $wKec, $j, $p['penelaah_id'], $review, $catatan, false);
-                    }
-                }
+                $anak = $induk;
             }
         } catch (\Throwable $e) {
             error_log('sdi telaah: ' . $e->getMessage());

@@ -129,13 +129,17 @@ class ewalidata extends \Gov2lib\crudHandler
                         dataset.kab_id = {$kabId} AND
                         dataset.periode_tahun = {$activeYear}
                     -- #11193: status gabungan kabupaten dari tabel telaah (Pendukung + Daerah), dulu status_daftar_data
+                    -- #11220: keputusan kecamatan/desa ikut: satu rejected → kabupaten rejected; approved hanya bila
+                    -- kabupaten approved kedua jenjang dan tidak ada keputusan bawah yang belum approved
                     LEFT JOIN (SELECT t.daftar_data_id,
                                       CASE WHEN SUM(t.review = 'rejected') > 0 THEN 'rejected'
-                                           WHEN SUM(t.review = 'approved') >= 2 THEN 'approved'
+                                           WHEN SUM(t.level_label = 'kabupaten' AND t.review = 'approved') >= 2
+                                            AND SUM(t.level_label <> 'kabupaten' AND t.review <> 'approved') = 0 THEN 'approved'
                                            ELSE 'pending' END AS nama
                                  FROM {$this->tbl->telaah} t
-                                WHERE t.periode_tahun = {$activeYear} AND t.level_label = 'kabupaten'
-                                  AND t.wilayah_id = {$kabId} AND t.jenjang IN ('pendukung', 'daerah')
+                                WHERE t.periode_tahun = {$activeYear} AND t.jenjang IN ('pendukung', 'daerah')
+                                  AND ((t.level_label = 'kabupaten' AND t.wilayah_id = {$kabId})
+                                    OR t.level_label IN ('kecamatan', 'kelurahan'))
                                 GROUP BY t.daftar_data_id) status ON status.daftar_data_id = parent.id
                     {$whereClause} LIMIT %l";
             $result = \DB::query($q, $limit);
