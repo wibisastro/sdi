@@ -1,0 +1,10 @@
+{
+  "opd": ["Dinas Kesehatan", "Dinas Pendidikan", "Badan Perencanaan"],
+  "jenis": ["Laporan Kinerja", "Rencana Strategis", "Statistik Sektoral"],
+  "dok": [
+    [0, "Contoh Laporan Kinerja 2025", 0, 2025, "pdf", 3.2, 412, "2026-03-14", ""],
+    [1, "Contoh Statistik Sektoral 2025", 2, 2025, "xlsx", 1.1, 688, "2025-08-05", ""],
+    [2, "Contoh Rencana Strategis 2021-2026", 1, 2021, "pdf", 2.4, 153, "2021-06-20", ""],
+    [0, "Contoh Profil 2024", 2, 2024, "pdf", 5.8, 296, "2024-11-18", ""]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "raw": [
+    ["Dinas Kesehatan", "Dinkes", "iks", [
+      ["Jumlah fasilitas kesehatan", "xlsx", 2025, "2025-09-15", "Tahunan", 1.6, 1630, 361],
+      ["Cakupan imunisasi dasar lengkap", "csv", 2025, "2026-01-20", "Bulanan", 0.3, 934, 206]
+    ]],
+    ["Dinas Pendidikan", "Disdik", "bk", [
+      ["Jumlah sekolah menurut jenjang", "xlsx", 2025, "2025-10-02", "Tahunan", 1.1, 2184, 641],
+      ["Angka partisipasi sekolah (APS)", "csv", 2025, "2025-11-14", "Tahunan", 0.2, 1244, 337]
+    ]],
+    ["Badan Perencanaan", "Bappeda", "iku", [
+      ["Persentase penduduk miskin", "csv", 2025, "2025-09-30", "Tahunan", 0.2, 4820, 1260],
+      ["Indeks Pembangunan Manusia", "csv", 2025, "2025-09-30", "Tahunan", 0.2, 2870, 742]
+    ]]
+  ]
+}

@@ -1,0 +1,16 @@
+{# Base body app publik — memakai TEMA halaman publik publik-sdi-sumenep lewat namespace
+   Twig; teks shell dari model (portalData ← json/{tenant}/portal.json), data konten dari JSON statik
+   per tenant (/publik/data/* ← json/{tenant}/*.json).
+   halamanJS dipilih controller per halaman. #}
+{% extends "@publik-sdi-sumenep/layout.html" %}
+
+{% block content %}
+    {% for item in contents %}
+       {% include [item, 'cubeMissingFile.html'] %}
+    {% endfor %}
+{% endblock %}
+
+{% block externalJS %}
+{{ parent() }}
+{% if halamanJS %}<script src="{{ webroot }}/publik-sdi-sumenep/js/{{ halamanJS }}.js"></script>{% endif %}
+{% endblock %}

@@ -1,0 +1,186 @@
+{
+  "ringkasan": [
+    {
+      "ikon": "fl",
+      "angka": 6,
+      "label": "Total Daftar Data"
+    },
+    {
+      "ikon": "st",
+      "angka": 3,
+      "label": "Data Prioritas"
+    },
+    {
+      "ikon": "od",
+      "angka": 3,
+      "label": "Data Non Prioritas"
+    },
+    {
+      "ikon": "org",
+      "angka": 3,
+      "label": "Produsen Data"
+    }
+  ],
+  "layanan": [
+    {
+      "ikon": "db",
+      "judul": "Satu Data",
+      "teks": "Kelola dan bagikan data antarperangkat daerah secara terstandar.",
+      "tombol": "Buka Satu Data",
+      "url": "/sdi",
+      "kelas": "b-green",
+      "warna": "var(--green)"
+    },
+    {
+      "ikon": "od",
+      "judul": "Open Data",
+      "teks": "Lihat dan unduh dataset publik tanpa perlu akun.",
+      "tombol": "Buka Open Data",
+      "url": "/sdi/terbuka",
+      "kelas": "b-blue",
+      "warna": "var(--blue)"
+    },
+    {
+      "ikon": "pt",
+      "judul": "Satu Peta",
+      "teks": "Data geospasial terintegrasi dalam satu akses peta nasional.",
+      "tombol": "Buka Satu Peta",
+      "url": "https://tanahair.indonesia.go.id",
+      "kelas": "b-amber",
+      "warna": "#b98300"
+    }
+  ],
+  "ajakan": {
+    "judul": "Tidak menemukan data yang Anda cari?",
+    "teks": "Ajukan permintaan data lewat akun Anda.",
+    "tombol": "Ajukan permintaan data",
+    "url": "/sdi/terbatas"
+  },
+  "kategori": [
+    {
+      "ikon": "ipm",
+      "judul": "Indeks Pembangunan Manusia",
+      "url": "/sdi/terbuka"
+    },
+    {
+      "ikon": "mis",
+      "judul": "Kemiskinan",
+      "url": "/sdi/terbuka"
+    },
+    {
+      "ikon": "pe",
+      "judul": "Pertumbuhan Ekonomi",
+      "url": "/sdi/terbuka"
+    },
+    {
+      "ikon": "tpt",
+      "judul": "Tenaga Kerja",
+      "url": "/sdi/terbuka"
+    },
+    {
+      "ikon": "iks",
+      "judul": "Kesejahteraan Sosial",
+      "url": "/sdi/terbuka"
+    },
+    {
+      "ikon": "inf",
+      "judul": "Infrastruktur",
+      "url": "/sdi/terbuka"
+    }
+  ],
+  "sektoral": {
+    "a": [
+      [
+        "Jumlah fasilitas kesehatan",
+        "Dinas Kesehatan",
+        "XLSX",
+        1630,
+        361,
+        "0-0",
+        "2025-09-15"
+      ],
+      [
+        "Jumlah sekolah menurut jenjang",
+        "Dinas Pendidikan",
+        "XLSX",
+        2184,
+        641,
+        "1-0",
+        "2025-10-02"
+      ],
+      [
+        "Persentase penduduk miskin",
+        "Badan Perencanaan",
+        "CSV",
+        4820,
+        1260,
+        "2-0",
+        "2025-09-30"
+      ]
+    ],
+    "b": [
+      [
+        "Persentase penduduk miskin",
+        "Badan Perencanaan",
+        "CSV",
+        4820,
+        1260,
+        "2-0",
+        "2025-09-30"
+      ],
+      [
+        "Jumlah sekolah menurut jenjang",
+        "Dinas Pendidikan",
+        "XLSX",
+        2184,
+        641,
+        "1-0",
+        "2025-10-02"
+      ],
+      [
+        "Jumlah fasilitas kesehatan",
+        "Dinas Kesehatan",
+        "XLSX",
+        1630,
+        361,
+        "0-0",
+        "2025-09-15"
+      ]
+    ]
+  },
+  "infografis": [
+    {
+      "grad": [
+        "#23405f",
+        "#4f7cac"
+      ],
+      "ikon": "ipm",
+      "topik": "Pembangunan",
+      "judul": "Infografis indikator utama",
+      "sub": "Contoh tampilan",
+      "url": "/publik/insight"
+    },
+    {
+      "grad": [
+        "#0c6b50",
+        "#1f9a74"
+      ],
+      "ikon": "lh",
+      "topik": "Lingkungan",
+      "judul": "Infografis lingkungan hidup",
+      "sub": "Contoh tampilan",
+      "url": "/publik/insight"
+    },
+    {
+      "grad": [
+        "#6b4208",
+        "#946000"
+      ],
+      "ikon": "pe",
+      "topik": "Ekonomi",
+      "judul": "Infografis pertumbuhan ekonomi",
+      "sub": "Contoh tampilan",
+      "url": "/publik/insight"
+    }
+  ]
+}

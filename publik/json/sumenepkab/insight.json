@@ -1,0 +1,8 @@
+{
+  "ins": [
+    {"k": "contoh-garis", "t": "Contoh grafik garis", "u": "persen", "s": "(isi perangkat daerah)", "type": "line", "h": "Tahun", "date": "2025-12-09",
+     "d": [["2021", 12.4], ["2022", 13.1], ["2023", 12.8], ["2024", 13.6], ["2025", 14.2]]},
+    {"k": "contoh-batang", "t": "Contoh grafik batang", "u": "unit", "s": "(isi perangkat daerah)", "type": "bar", "h": "Kelompok", "date": "2026-02-12",
+     "d": [["Kelompok A", 42], ["Kelompok B", 67], ["Kelompok C", 35]]}
+  ]
+}
