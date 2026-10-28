@@ -58,34 +58,49 @@
   },
   "kategori": [
     {
-      "ikon": "ipm",
-      "judul": "Indeks Pembangunan Manusia",
-      "url": "/sdi/terbuka"
+      "ikon": "iku",
+      "judul": "Indikator Kinerja Utama",
+      "url": "/sdi/pemanfaatan/index/iku"
     },
     {
-      "ikon": "mis",
-      "judul": "Kemiskinan",
-      "url": "/sdi/terbuka"
+      "ikon": "ipm",
+      "judul": "Indeks Pembangunan Manusia",
+      "url": "/sdi/pemanfaatan/index/ipm"
     },
     {
       "ikon": "pe",
       "judul": "Pertumbuhan Ekonomi",
-      "url": "/sdi/terbuka"
+      "url": "/sdi/pemanfaatan/index/pe"
+    },
+    {
+      "ikon": "mis",
+      "judul": "Kemiskinan",
+      "url": "/sdi/pemanfaatan/index/kemiskinan"
     },
     {
       "ikon": "tpt",
-      "judul": "Tenaga Kerja",
-      "url": "/sdi/terbuka"
+      "judul": "Tingkat Pengangguran Terbuka",
+      "url": "/sdi/pemanfaatan/index/tpt"
     },
     {
       "ikon": "iks",
-      "judul": "Kesejahteraan Sosial",
-      "url": "/sdi/terbuka"
+      "judul": "Indeks Kesalihan Sosial",
+      "url": "/sdi/pemanfaatan/index/iks"
     },
     {
       "ikon": "inf",
-      "judul": "Infrastruktur",
-      "url": "/sdi/terbuka"
+      "judul": "Kualitas Layanan Infrastruktur",
+      "url": "/sdi/pemanfaatan/index/ikli"
+    },
+    {
+      "ikon": "lh",
+      "judul": "Kualitas Lingkungan Hidup",
+      "url": "/sdi/pemanfaatan/index/iklh"
+    },
+    {
+      "ikon": "gen",
+      "judul": "Gender",
+      "url": "/sdi/pemanfaatan/index/gender"
     }
   ],
   "sektoral": {

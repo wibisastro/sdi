@@ -21,6 +21,21 @@ class halaman extends \Gov2lib\document {
         return is_array($info['data'] ?? null) ? $info['data'] : null;
     }
 
+    /**
+     * Data live dari app sdi: snapshot <folder snapshot pemanfaatan>/publik/{beranda|dataset}.json yang ditulis
+     * App\sdi\model\pemanfaatan::bangkitkanPublik() saat admin menekan Bangkitkan (semua). Hanya membaca berkas —
+     * snapshotDir() statis, tanpa model/DB. null bila belum dibangkitkan (pemanggil memakai JSON statik json/{tenant}/).
+     */
+    function snapshot (string $name): ?array {
+        if (!in_array($name, ['beranda', 'dataset'], true) || !class_exists('\App\sdi\model\pemanfaatan')) {
+            return null;
+        }
+        $dir = \App\sdi\model\pemanfaatan::snapshotDir();
+        $f = $dir === '' ? '' : "{$dir}/" . \App\sdi\model\pemanfaatan::PUBLIK . "/{$name}.json";
+        $isi = ($f !== '' && is_file($f)) ? json_decode((string) file_get_contents($f), true) : null;
+        return is_array($isi) ? $isi : null;
+    }
+
 	function dependencies () {
 	}
 }

@@ -18,10 +18,14 @@ namespace App\sdi\model;
  * Kebijakan dipaksa publik karena berkas snapshot dibaca pengunjung anonim: data Terbatas/Tertutup yang terlihat oleh admin
  * yang menekan tombol tidak boleh ikut tersimpan. SQL widget tidak ikut ke snapshot (publik tidak membutuhkannya).
  * Lokasi snapshot: env SDI_PEMANFAATAN_SNAPSHOT_DIR → <app>/json/pemanfaatan (di-ignore git) → <temp>/sdi_pemanfaatan.
+ * Halaman publik (#11221): bangkitkan('semua'|'publik') juga menulis <dir>/<id domain>/publik/{beranda,dataset}.json dalam
+ * bentuk JSON tema publik-sdi-sumenep, dibaca app publik lewat snapshotDir() statis.
  */
 class pemanfaatan extends kueri
 {
     const BATAS_BARIS = 500;      // per widget
+    const PUBLIK = 'publik';      // subfolder snapshot app publik (#11221); juga nama "tema" untuk bangkitkan('publik')
+    const BATAS_PUBLIK = 20000;   // baris dataset publik (Sumenep ±4.400 daftar data Terbuka bernilai)
 
     private ?array $registry = null;
 
@@ -42,7 +46,7 @@ class pemanfaatan extends kueri
 
     // ------------------------------------------------------------------ registry
 
-    private function idDomain(): string
+    private static function idDomain(): string
     {
         global $config;
         return preg_replace('/[^0-9A-Za-z_-]/', '', trim((string) ($config->domain->attr['id'] ?? ''))) ?: 'umum';
@@ -148,8 +152,9 @@ class pemanfaatan extends kueri
 
     // ------------------------------------------------------------------ snapshot
 
-    /** Folder snapshot portal aktif (dibuat bila perlu). '' bila tidak ada yang bisa ditulis. */
-    public function snapshotDir(bool $buat = false): string
+    /** Folder snapshot portal aktif (dibuat bila perlu). '' bila tidak ada yang bisa ditulis.
+     *  Statis: app publik (#11221) membacanya tanpa membuat model (tanpa koneksi DB). */
+    public static function snapshotDir(bool $buat = false): string
     {
         $env = trim((string) getenv('SDI_PEMANFAATAN_SNAPSHOT_DIR'));
         $kandidat = [];
@@ -157,7 +162,7 @@ class pemanfaatan extends kueri
         $kandidat[] = __DIR__ . '/../json/pemanfaatan';
         $kandidat[] = rtrim(sys_get_temp_dir(), '/') . '/sdi_pemanfaatan';
         foreach ($kandidat as $akar) {
-            $dir = "{$akar}/{$this->idDomain()}";
+            $dir = "{$akar}/" . self::idDomain();
             if (is_dir($dir) && (!$buat || is_writable($dir))) { return $dir; }
             if ($buat && (is_dir($akar) ? is_writable($akar) : @mkdir($akar, 0775, true)) && (is_dir($dir) || @mkdir($dir, 0775, true)) && is_writable($dir)) {
                 return $dir;
@@ -232,8 +237,11 @@ class pemanfaatan extends kueri
             return ['ok' => false, 'kode' => 'RegistryKosong', 'sebab' => $reg['sebab']];
         }
         $slug = strtolower(trim($slug));
+        $publik = in_array($slug, ['', 'semua', self::PUBLIK], true);
         if ($slug === '' || $slug === 'semua') {
             $daftar = array_values($reg['tema']);
+        } elseif ($slug === self::PUBLIK) {
+            $daftar = [];
         } else {
             $t = $this->tema($slug);
             if (!$t) {
@@ -261,6 +269,9 @@ class pemanfaatan extends kueri
                 $hasil[] = ['tema' => $t['slug'], 'ok' => $tulis] + array_intersect_key($out['snapshot'], array_flip(['widget_ok', 'widget_galat', 'durasi_ms']))
                     + ($tulis ? [] : ['sebab' => 'gagal menulis berkas snapshot']);
             }
+            if ($publik) {
+                $hasil[] = $this->bangkitkanPublik($dir);
+            }
             $this->kecBersihkan($dir);
         } finally {
             flock($kunci, LOCK_UN);
@@ -269,6 +280,99 @@ class pemanfaatan extends kueri
         error_log(json_encode(['ev' => 'sdi.pemanfaatan.bangkitkan', 'email' => $kb['email'], 'role' => $kb['role'], 'tema' => array_column($hasil, 'tema'),
             'ok' => count(array_filter(array_column($hasil, 'ok'))), 'ip' => $_SERVER['REMOTE_ADDR'] ?? '']));
         return ['ok' => true, 'hasil' => $hasil, 'dir' => basename(dirname($dir)) . '/' . basename($dir)];
+    }
+
+    /**
+     * Snapshot app publik (#11221, tema phpVB publik-sdi-sumenep): <dir>/publik/beranda.json (ringkasan + sektoral) dan
+     * <dir>/publik/dataset.json (raw per OPD), langsung dalam bentuk kontrak JSON tema (header public/publik-sdi-sumenep/js/
+     * index.js & dataset.js di phpVB) — app publik hanya menyajikan berkas ini, tanpa kueri. Kebijakan publik seperti tema lain.
+     * Dataset = daftar data Terbuka dengan minimal satu nilai: tahun = tahun terakhir bernilai, diperbarui = modify_at nilai
+     * terakhir, dilihat/diunduh = total v_akses sejak #11171. SDI tidak menyimpan berkas (unduhan dibuat saat diminta,
+     * csv/xlsx/json) → format 'csv' dan ukuran = perkiraan dari jumlah nilai (±60 byte per baris CSV).
+     * @return array baris hasil bangkitkan(): {tema:'publik', ok, widget_ok, widget_galat, durasi_ms, sebab?}
+     */
+    private function bangkitkanPublik(string $dir): array
+    {
+        $t0 = microtime(true);
+        $gagal = fn(string $sebab) => ['tema' => self::PUBLIK, 'ok' => false, 'widget_ok' => 0, 'widget_galat' => 1,
+            'durasi_ms' => (int) round((microtime(true) - $t0) * 1000), 'sebab' => $sebab];
+
+        $ringkas = $this->jalankan(
+            "SELECT COUNT(*) AS daftar, SUM(d.prioritas = 'ya') AS prioritas, COUNT(DISTINCT d.opd_id) AS opd FROM v_daftar d WHERE d.sifat = 'Terbuka'",
+            1, [], 'pemanfaatan:publik/ringkasan');
+        if (empty($ringkas['ok'])) { return $gagal('ringkasan: ' . ($ringkas['sebab'] ?? 'kueri gagal')); }
+
+        // kolom: 0 id, 1 nama, 2 opd_id, 3 opd, 4 periode, 5 tahun, 6 diperbarui, 7 nilai, 8 dilihat, 9 diunduh
+        $ds = $this->jalankan(<<<'SQL'
+SELECT d.id, d.nama, d.opd_id, COALESCE(NULLIF(TRIM(d.opd), ''), 'Tanpa perangkat daerah') AS opd, d.periode,
+       x.tahun, DATE_FORMAT(x.diperbarui, '%Y-%m-%d') AS diperbarui, x.nilai,
+       COALESCE(a.dilihat, 0) AS dilihat, COALESCE(a.diunduh, 0) AS diunduh
+FROM v_daftar d
+JOIN (
+  SELECT n.daftar_data_id, MAX(n.tahun) AS tahun, MAX(n.modify_at) AS diperbarui, COUNT(*) AS nilai
+  FROM v_nilai n
+  WHERE n.nilai IS NOT NULL AND n.nilai <> ''
+  GROUP BY n.daftar_data_id
+) x ON x.daftar_data_id = d.id
+LEFT JOIN (
+  SELECT a.daftar_data_id,
+         SUM(CASE WHEN a.jenis = 'lihat' THEN a.jumlah ELSE 0 END) AS dilihat,
+         SUM(CASE WHEN a.jenis = 'unduh' THEN a.jumlah ELSE 0 END) AS diunduh
+  FROM v_akses a
+  GROUP BY a.daftar_data_id
+) a ON a.daftar_data_id = d.id
+WHERE d.sifat = 'Terbuka'
+ORDER BY opd, d.nama
+SQL, self::BATAS_PUBLIK, [], 'pemanfaatan:publik/dataset');
+        if (empty($ds['ok'])) { return $gagal('dataset: ' . ($ds['sebab'] ?? 'kueri gagal')); }
+
+        $raw = [];
+        $posOpd = [];
+        $item = [];   // [judul, opd, FORMAT, dilihat, diunduh, "i-k", diperbarui] — baris sektoral beranda
+        foreach ($ds['baris'] as $r) {
+            $kunci = (string) ($r[2] ?? 0);
+            if (!isset($posOpd[$kunci])) {
+                $posOpd[$kunci] = count($raw);
+                $raw[] = [$r[3], $r[3], 'org', []];
+            }
+            $i = $posOpd[$kunci];
+            $k = count($raw[$i][3]);
+            $mb = max(0.1, round(((int) $r[7]) * 60 / 1048576, 1));
+            $raw[$i][3][] = [$r[1], 'csv', (int) $r[5], (string) $r[6], ucfirst((string) ($r[4] ?: 'tahunan')), $mb, (int) $r[8], (int) $r[9]];
+            $item[] = [$r[1], $r[3], 'CSV', (int) $r[8], (int) $r[9], "{$i}-{$k}", (string) $r[6]];
+        }
+        $terbaru = $item;
+        usort($terbaru, fn($a, $b) => strcmp($b[6], $a[6]));
+        $populer = array_values(array_filter($item, fn($x) => $x[3] + $x[4] > 0));
+        usort($populer, fn($a, $b) => ($b[3] + $b[4]) <=> ($a[3] + $a[4]) ?: strcmp($b[6], $a[6]));
+
+        [$daftar, $prioritas, $opd] = array_map('intval', $ringkas['baris'][0] ?? [0, 0, 0]);
+        $meta = ['dibuat_pada' => date('c'), 'dataset' => count($item), 'terpotong' => (bool) $ds['terpotong']];
+        $berkas = [
+            'beranda' => [
+                'ringkasan' => [
+                    ['ikon' => 'fl', 'angka' => $daftar, 'label' => 'Total Daftar Data'],
+                    ['ikon' => 'st', 'angka' => $prioritas, 'label' => 'Data Prioritas'],
+                    ['ikon' => 'od', 'angka' => $daftar - $prioritas, 'label' => 'Data Non Prioritas'],
+                    ['ikon' => 'org', 'angka' => $opd, 'label' => 'Produsen Data'],
+                ],
+                'sektoral' => ['a' => array_slice($terbaru, 0, 6), 'b' => array_slice($populer ?: $terbaru, 0, 6)],
+                'snapshot' => $meta,
+            ],
+            'dataset' => ['raw' => $raw, 'snapshot' => $meta],
+        ];
+
+        $sub = "{$dir}/" . self::PUBLIK;
+        if (!is_dir($sub) && !@mkdir($sub, 0775, true)) { return $gagal('gagal membuat folder snapshot publik'); }
+        foreach ($berkas as $nama => $isi) {
+            $f = "{$sub}/{$nama}.json";
+            $tmp = $f . '.' . getmypid() . '.tmp';
+            if (@file_put_contents($tmp, json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $f)) {
+                return $gagal("gagal menulis {$nama}.json");
+            }
+        }
+        return ['tema' => self::PUBLIK, 'ok' => true, 'widget_ok' => 2, 'widget_galat' => 0, 'durasi_ms' => (int) round((microtime(true) - $t0) * 1000)]
+            + ($ds['terpotong'] ? ['sebab' => 'dataset terpotong pada ' . self::BATAS_PUBLIK . ' baris'] : []);
     }
 
     /**

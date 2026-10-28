@@ -4,8 +4,9 @@
  * Halaman publik portal Satu Data (#11221) — tema `publik-sdi-sumenep` (phpVB core/template), kerangka dari
  * bootstrap:hasil/tema/publik-sdi-sumenep/app. App ini terpisah dari app sdi supaya template-nya bisa beda
  * (body.html extends "@publik-sdi-sumenep/layout.html"); di sumenepkab.gov3.id menjadi domain default ("/"),
- * app pengelola tetap /sdi. Sengaja TANPA authenticate(): terbuka tanpa login. Tanpa Vue, tanpa DB (tahap 1).
- * Teks + data per tenant di json/{tenant}/; portal tanpa folder itu → 404.
+ * app pengelola tetap /sdi. Sengaja TANPA authenticate(): terbuka tanpa login. Tanpa Vue, tanpa DB.
+ * Teks + data per tenant di json/{tenant}/; portal tanpa folder itu → 404. Data live (ringkasan, sektoral, dataset) =
+ * snapshot yang dibangkitkan admin di app sdi (pemanfaatan::bangkitkanPublik); belum ada → JSON statik contoh.
  */
 class halaman {
     function __construct () {
@@ -45,6 +46,12 @@ class halaman {
         if (!empty($self->ses->val['account_id'])) {
             $portal['urlMasuk'] = '/sdi';  /* sudah login: tombol Masuk langsung ke app pengelola */
         }
+        $live = $self->snapshot('beranda');
+        if ($live && !empty($portal['catatanLive'])) {
+            $t = strtotime((string) ($live['snapshot']['dibuat_pada'] ?? '')) ?: time();
+            $bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            $portal['catatanContoh'] = str_replace('{tanggal}', date('j', $t).' '.$bulan[date('n', $t) - 1].' '.date('Y', $t), $portal['catatanLive']);
+        }
         $doc->body("pageTitle", $portal['judul'].' - '.$portal['brand']);
         $doc->body("portal", $portal);
         $doc->body("menuAktif", $menuAktif);
@@ -52,15 +59,23 @@ class halaman {
         $self->content($mvc);
     }
 
-    /** Sajikan JSON statik app (Gov2lib\fileSource: allowlist format, filename pattern, containment,
-     *  size cap, folder tenant lebih dulu). Hanya dari folder tenant: tanpa portal.json → 404. */
+    /** Sajikan JSON app: snapshot live dari app sdi bila ada (beranda = JSON statik + kunci live ringkasan/sektoral;
+     *  dataset = live utuh), selain itu JSON statik (Gov2lib\fileSource: allowlist format, filename pattern, containment,
+     *  size cap, folder tenant lebih dulu). Tanpa portal.json tenant → 404. */
     private function data ($name) {
         global $self,$doc;
-        $info = $self->portalData() === null ? null : \Gov2lib\fileSource::forApp($doc->pageID)->resolve('json', $name);
-        if (!$info) { http_response_code(404); header('Content-Type: application/json'); echo '{"error":"data tidak ditemukan"}'; exit; }
+        $ada = $self->portalData() !== null;
+        $info = $ada ? \Gov2lib\fileSource::forApp($doc->pageID)->resolve('json', $name) : null;
+        $live = $ada ? $self->snapshot($name) : null;
+        if (!$info && !$live) { http_response_code(404); header('Content-Type: application/json'); echo '{"error":"data tidak ditemukan"}'; exit; }
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: public, max-age=300');
-        echo $info['content'];
+        if ($live) {
+            $statik = $info ? (json_decode($info['content'], true) ?: []) : [];
+            echo json_encode($name === 'beranda' ? array_replace($statik, $live) : $live, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } else {
+            echo $info['content'];
+        }
         exit; /* hentikan pipeline render — bila tidak, layout HTML ikut tercetak */
     }
 }
