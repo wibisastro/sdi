@@ -45,7 +45,7 @@
             </div>
 
             <div class="row g-3">
-                <div v-for="w in data.widget" :key="w.slug" :class="'col-12 col-lg-' + (w.lebar || 12)">
+                <div v-for="w in widgetTampil" :key="w.slug" :class="'col-12 col-lg-' + (w.lebar || 12)">
                     <div class="card h-100">
                         <div class="card-header d-flex align-items-center">
                             <h6 class="card-title mb-0 me-auto">{{ w.judul }}</h6>
@@ -117,6 +117,7 @@
  * admin/webmaster melihat tombol "Bangkitkan ulang" (POST cmd=bangkitkan). Mengambil GET {getUrl}/data/{tema} (semua widget tema:
  * kolom/baris hasil kueri tetap atas v_* + metadata sumber), lalu merender tiap widget sesuai `chart` registry:
  *   kpi | line | area | column | stacked | stacked100 | piramida | mixed | heatmap | radar | radialbar | donut | tabel
+ *   data = tidak dirender (hanya sumber deret, mis. sparkline KPI)
  * Opsi tambahan (#11168): urut_x='baris' (kategori ikut urutan SQL) · horizontal · warna {nama seri: warna} · tampil_tahun
  * · kiri (seri piramida yang digambar ke kiri). Sumber > 3 daftar data diringkas dalam <details>.
  * Baris format panjang (id, nama, satuan, opd, tahun, nilai) dipivot menjadi seri Apex; tahun tanpa nilai = null
@@ -147,6 +148,10 @@ module.exports = {
     },
     data() {
         return { data: null, memuat: false, galat: '', belum: false, sedang: false };
+    },
+    computed: {
+        // widget chart="data" hanya sumber deret (sparkline KPI), tidak digambar sebagai kartu
+        widgetTampil() { return ((this.data && this.data.widget) || []).filter(function (w) { return w.chart !== 'data'; }); },
     },
     mounted() {
         if (this.registryOk && this.tema) { this.muat(); }

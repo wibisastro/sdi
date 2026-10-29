@@ -20,7 +20,7 @@
     Tahun tanpa nilai TIDAK diisi 0 — celah sengaja ditampilkan. Angka di dalam IN (...) = id daftar_data → metadata sumber.
   Rancangan & alasan: rencana/sdi-pemanfaatan-kueri-chart.md (repo sdi). Tiket: #11158 (dev), #11159 (koreksi data), #11168 (tema gender).
 -->
-<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.2.0">
+<pemanfaatan kabupaten="Sumenep" id="50735" versi="1.3.0">
 
   <tema slug="beranda" judul="Beranda" ikon="fa fa-home" menu="0" ringkas="Dashboard halaman depan portal">
     <keterangan>Dashboard halaman depan (landing /sdi). Hanya daftar data bersifat Terbuka. Snapshot dibangkitkan admin; rancangan rencana §11.</keterangan>
@@ -185,7 +185,7 @@ LIMIT 10
   <tema slug="iku" judul="Indeks Kinerja Utama (IKU)" ikon="fa fa-dashboard" ringkas="Capaian 7 indikator kinerja utama RPJMD tingkat kabupaten">
     <keterangan>Tujuh indikator kinerja utama RPJMD Kabupaten Sumenep (sumber BPS, kecuali IKLH dari Dinas Lingkungan Hidup). Tahun tanpa nilai ditampilkan sebagai celah, bukan nol.</keterangan>
     <widget slug="kpi" judul="Capaian terakhir" chart="kpi" lebar="12">
-      <opsi>{"turun_baik": [5271, 5272], "sparkline": "terindeks", "sparkline_y": "nilai"}</opsi>
+      <opsi>{"turun_baik": [5271, 5272], "sparkline": "deret", "sparkline_y": "nilai"}</opsi>
       <sql><![CDATA[
 SELECT d.id, d.nama, d.satuan, d.opd, q.tahun, q.nilai, q.nilai - q.nilai_sebelum AS delta, q.tahun_sebelum
 FROM v_daftar d
@@ -203,22 +203,82 @@ ORDER BY FIELD(d.id, 5269, 5270, 5271, 5272, 5273, 5274, 4819)
       ]]></sql>
       <catatan>Panah hijau = membaik menurut arah indikator (Kemiskinan dan TPT: turun = baik). Nilai terakhir yang tersedia; bila tahunnya di bawah tahun aktif, data tahun berjalan belum diisi.</catatan>
     </widget>
-    <widget slug="terindeks" judul="Tren terindeks (tahun awal = 100)" chart="line" lebar="7" tinggi="340">
-      <opsi>{"y": "indeks_100", "garis_dasar": 100, "garis_dasar_label": "tahun awal = 100", "judul_y": "indeks (tahun awal = 100)"}</opsi>
+    <widget slug="deret" judul="Deret IKU (sumber sparkline)" chart="data" lebar="12">
+      <opsi>{}</opsi>
       <sql><![CDATA[
-SELECT q.id, q.nama, q.tahun, q.nilai, ROUND(q.nilai / q.nilai_awal * 100, 1) AS indeks_100
-FROM (
-  SELECT d.id, d.nama, n.tahun, n.nilai_angka AS nilai,
-         FIRST_VALUE(n.nilai_angka) OVER (PARTITION BY d.id ORDER BY n.tahun) AS nilai_awal
-  FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
-  WHERE n.daftar_data_id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
-    AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL AND n.nilai_angka <> 0
-) q
-ORDER BY q.id, q.tahun
+SELECT d.id, d.nama, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5269, 5270, 5271, 5272, 5273, 5274, 4819)
+  AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY d.id, n.tahun
       ]]></sql>
-      <catatan>Indikator beda satuan dibuat sebanding: nilai tahun awal masing-masing = 100. Pertumbuhan Ekonomi melonjak karena basis 2021 rendah (2,16 %).</catatan>
     </widget>
-    <widget slug="kelengkapan" judul="Kelengkapan data IKU per tahun" chart="heatmap" lebar="5" tinggi="340">
+    <widget slug="tren_ipm" judul="Indeks Pembangunan Manusia (IPM)" chart="line" lebar="4" tinggi="280">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5269) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="tren_pe" judul="Pertumbuhan Ekonomi" chart="line" lebar="4" tinggi="280">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5270) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="tren_kemiskinan" judul="Persentase Kemiskinan" chart="line" lebar="4" tinggi="280" polaritas="turun_baik">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5271) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>Makin rendah makin baik.</catatan>
+    </widget>
+    <widget slug="tren_tpt" judul="Tingkat Pengangguran Terbuka" chart="line" lebar="4" tinggi="280" polaritas="turun_baik">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5272) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>Makin rendah makin baik.</catatan>
+    </widget>
+    <widget slug="tren_iks" judul="Indeks Kesalihan Sosial" chart="line" lebar="4" tinggi="280">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5273) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="tren_ikli" judul="Indeks Kualitas Layanan Infrastruktur" chart="line" lebar="4" tinggi="280">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (5274) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="tren_iklh" judul="Indeks Kualitas Lingkungan Hidup" chart="line" lebar="4" tinggi="280">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (4819) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+    </widget>
+    <widget slug="kelengkapan" judul="Kelengkapan data IKU per tahun" chart="heatmap" lebar="8" tinggi="280">
       <opsi>{"x": "tahun", "seri": "nama", "y": "terisi", "biner": true}</opsi>
       <sql><![CDATA[
 SELECT d.id, d.nama, t.tahun,
@@ -254,17 +314,27 @@ WHERE d.id IN (5269, 6656, 6642, 6641, 6663, 5251, 5253, 5242)
 ORDER BY FIELD(d.id, 5269, 6656, 6642, 6641, 6663, 5251, 5253, 5242)
       ]]></sql>
     </widget>
-    <widget slug="ipm_ahh" judul="IPM dan Angka Harapan Hidup" chart="mixed" lebar="7" tinggi="340">
-      <opsi>{"tipe": {"6656": "line"}, "sumbu_kanan": [6656]}</opsi>
+    <widget slug="ipm" judul="Indeks Pembangunan Manusia (IPM)" chart="line" lebar="4" tinggi="340">
+      <opsi>{}</opsi>
       <sql><![CDATA[
 SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
 FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
-WHERE n.daftar_data_id IN (5269, 6656) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
-ORDER BY d.id, n.tahun
+WHERE n.daftar_data_id IN (5269) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
       ]]></sql>
-      <catatan>IPM tersedia 2021–2023 (BPS); AHH 2020–2025 (Dinas Kesehatan). Sumbu kiri indeks, sumbu kanan tahun.</catatan>
+      <catatan>IPM tersedia 2021–2023 (BPS).</catatan>
     </widget>
-    <widget slug="sekolah" judul="Partisipasi sekolah" chart="column" lebar="5" tinggi="340">
+    <widget slug="ahh" judul="Angka Harapan Hidup" chart="line" lebar="4" tinggi="340">
+      <opsi>{}</opsi>
+      <sql><![CDATA[
+SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
+FROM v_nilai n JOIN v_daftar d ON d.id = n.daftar_data_id
+WHERE n.daftar_data_id IN (6656) AND n.level = 'kabupaten' AND n.nilai_angka IS NOT NULL
+ORDER BY n.tahun
+      ]]></sql>
+      <catatan>AHH 2020–2025 (Dinas Kesehatan).</catatan>
+    </widget>
+    <widget slug="sekolah" judul="Partisipasi sekolah" chart="column" lebar="4" tinggi="340">
       <opsi>{"min0": true, "judul_y": "%"}</opsi>
       <sql><![CDATA[
 SELECT d.id, d.nama, d.satuan, d.opd, n.tahun, n.nilai_angka AS nilai
