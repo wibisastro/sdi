@@ -88,7 +88,10 @@
             },
             setTotalRecord(data) {
                 this.totalRecord = data['totalRecord'];
-                eventBus.$emit(`setScroll`, this.scrolls);
+                // Per instance untuk komponen scroll (#11233); 'setScroll' global tetap
+                // dikirim untuk pendengar lama (gov2tablerows-bs4).
+                eventBus.$emit(`setScroll${this.instance}`, this.scrolls);
+                if (this.instance) { eventBus.$emit(`setScroll`, this.scrolls); }
             },
             gotoPage(page) {
                 this.currentPage = page;

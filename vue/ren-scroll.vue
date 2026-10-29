@@ -63,14 +63,23 @@ module.exports = {
     },
     methods: {
         setScrolls(data) {
-            this.scrolls=data;
+            this.scrolls = parseInt(data) || 0;
+            // Jumlah scroll mengecil (filter/search): posisi tidak boleh melewati max.
+            if (this.scroll > this.scrolls) { this.scroll = 1; }
         },
         setScroll() {
             eventBus.$emit(`scroll${this.instance}`, this.scroll);
         },
+        syncScroll(data) {
+            // Posisi slider mengikuti scroll yang benar-benar dimuat tablepack.
+            this.scroll = parseInt(data) || 1;
+        },
     },
     created: function () {
-        eventBus.$on('setScroll' , this.setScrolls);
+        // Per instance (dulu 'setScroll' global): beberapa tabel dalam satu halaman
+        // tidak lagi saling menimpa jumlah scroll. Pagination mengirim setScroll{instance}.
+        eventBus.$on(`setScroll${this.instance}`, this.setScrolls);
+        eventBus.$on(`pageScroll${this.instance}`, this.syncScroll);
     }
 }
 </script>
