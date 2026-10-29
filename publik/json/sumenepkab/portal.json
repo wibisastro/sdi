@@ -28,11 +28,17 @@
     {"ikon": "ipm", "label": "BPS (statistik nasional)", "url": "https://www.bps.go.id"}
   ],
   "kontak": {
-    "telepon": "(isi nomor resmi)",
-    "email": "(isi email resmi)",
-    "alamat": "(isi alamat kantor)",
+    "telepon": "",
+    "email": "satudata@sumenepkab.go.id",
+    "alamat": "Kantor Dinas Kominfo Kab. Sumenep\nJl. K.H. Mansyur No. 71, Sumenep, Jawa Timur",
     "catatan": "Menemukan data yang tidak sesuai? Hubungi kami dan sebutkan judul dataset-nya."
   },
+  "sosial": [
+    {"ikon": "ig", "label": "Instagram Kominfo Sumenep", "url": "https://www.instagram.com/kominfosumenep"},
+    {"ikon": "tt", "label": "TikTok Kominfo Sumenep",    "url": "https://www.tiktok.com/@kominfo.sumenep"},
+    {"ikon": "yt", "label": "YouTube Kominfo Sumenep",   "url": "https://www.youtube.com/@kominfosumenep"},
+    {"ikon": "fb", "label": "Facebook Kominfo Sumenep",  "url": "https://www.facebook.com/kominfo.sumenep"}
+  ],
   "statistik": [],
   "kredit": "© 2026 Pemerintah Kabupaten Sumenep. Hak cipta dilindungi. · Riset <a href=\"/home/index/gov3\" target=\"_blank\" rel=\"noopener\">Gov3</a> oleh eGov Lab UI · Didukung <a href=\"/home/index/phpvb\" target=\"_blank\" rel=\"noopener\">phpVB</a>",
   "catatanContoh": "Angka, judul dataset, dan infografis adalah contoh tampilan; data resmi menyusul.",
