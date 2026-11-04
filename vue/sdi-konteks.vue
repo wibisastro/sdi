@@ -39,6 +39,11 @@
     </template>
 
     <span v-if="busy" class="spinner-border spinner-border-sm text-muted ms-2"></span>
+    <a v-if="agenDiagnosa && agenTersedia" href="#" class="btn btn-sm btn-outline-warning ms-2"
+       v-bind="agenAtribut" title="Diagnosa halaman Produsen Data dengan Kakatua"
+       aria-label="Diagnosa halaman Produsen Data dengan Kakatua">
+        <i class="bi bi-robot" aria-hidden="true"></i>
+    </a>
 </nav>
 </template>
 
@@ -62,7 +67,9 @@ module.exports = {
     props: {
         // pancarkan lastLevel saat dimuat (perilaku widget.vue lama)
         autoEmit: { type: Boolean, default: true },
-        konteksUrl: { type: String, default: '/sdi/index/konteks' }
+        konteksUrl: { type: String, default: '/sdi/index/konteks' },
+        agenDiagnosa: { type: Boolean, default: false },
+        agenTahun: { type: [String, Number], default: '' }
     },
     data() {
         return {
@@ -110,6 +117,12 @@ module.exports = {
             var q = String(this.filter || '').trim().toLowerCase();
             if (!q) { return this.children; }
             return this.children.filter(function (c) { return String(c.nama || '').toLowerCase().indexOf(q) !== -1; });
+        },
+        agenTersedia() {
+            return !!(window.SDIAgen && window.SDIAgen.tersedia());
+        },
+        agenAtribut() {
+            return window.SDIAgen ? window.SDIAgen.atribut(window.SDIAgen.diagnosa({ wilayah: this.last, tahun: this.agenTahun }), false) : {};
         }
     },
     methods: {

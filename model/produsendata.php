@@ -80,6 +80,7 @@ class produsendata extends \Gov2lib\crudHandler
         $GLOBALS['vueData']['webgrid_dari'] = 'kel';
         $GLOBALS['vueData']['wilayah_data'] = null;
         $GLOBALS['vueData']['id'] = null;
+        $GLOBALS['vueData']['activeYear'] = $self->opt->getActiveYear();
         $GLOBALS['vueData']['is_hitung_rekap'] = $readonly;
         $GLOBALS['vueData']['is_download'] = $dsnId ? true : false;
         $GLOBALS['vueData']['api_key_map'] = $apiKey;

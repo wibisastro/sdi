@@ -20,6 +20,10 @@
                     </div>
                 </div>
                 <div class="text-end">
+                    <a v-if="agenTersedia" href="#" class="btn btn-sm btn-outline-warning ms-1 mb-1"
+                       v-bind="agenAtribut" title="Tanya Kakatua tentang dataset ini" aria-label="Tanya Kakatua tentang dataset ini">
+                        <i class="bi bi-robot" aria-hidden="true"></i>
+                    </a>
                     <a v-for="d in (ds.distribution || [])" :key="d.downloadURL" :href="d.downloadURL"
                        class="btn btn-sm btn-outline-primary ms-1 mb-1" target="_blank" :title="d.description">
                         <i class="fa fa-download"></i> {{ d.format.toUpperCase() }}
@@ -62,6 +66,12 @@ module.exports = {
         return { ds: null, loaded: false, error: '', showJson: false };
     },
     computed: {
+        agenTersedia() {
+            return !!(window.SDIAgen && window.SDIAgen.tersedia());
+        },
+        agenAtribut() {
+            return window.SDIAgen ? window.SDIAgen.atribut(window.SDIAgen.dataset(this.ds, this.id), false) : {};
+        },
         // ekstensi sdi:statistik {dilihat, diunduh, sejak} dari GET dataset/{id} (#11171); tidak ada bila tabel belum dibuat
         statistik() {
             return this.ds && this.ds['sdi:statistik'] ? this.ds['sdi:statistik'] : null;

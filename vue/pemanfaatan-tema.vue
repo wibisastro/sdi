@@ -49,6 +49,11 @@
                     <div class="card h-100">
                         <div class="card-header d-flex align-items-center">
                             <h6 class="card-title mb-0 me-auto">{{ w.judul }}</h6>
+                            <a v-if="agenTersedia" href="#" class="btn btn-sm btn-link text-warning p-0 me-2"
+                               v-bind="agenAtribut(w)" :title="'Tanya Kakatua — jelaskan chart ' + w.judul"
+                               :aria-label="'Tanya Kakatua — jelaskan chart ' + w.judul">
+                                <i class="bi bi-robot fs-5" aria-hidden="true"></i>
+                            </a>
                             <span v-if="o(w).tampil_tahun && tahunWidget(w)" class="badge bg-light text-dark border me-1" title="Tahun data yang ditampilkan">{{ tahunWidget(w) }}</span>
                             <span v-if="w.terpotong" class="badge bg-warning text-dark" title="Baris melebihi batas widget">terpotong</span>
                         </div>
@@ -152,6 +157,7 @@ module.exports = {
     computed: {
         // widget chart="data" hanya sumber deret (sparkline KPI), tidak digambar sebagai kartu
         widgetTampil() { return ((this.data && this.data.widget) || []).filter(function (w) { return w.chart !== 'data'; }); },
+        agenTersedia() { return !!(window.SDIAgen && window.SDIAgen.tersedia()); },
     },
     mounted() {
         if (this.registryOk && this.tema) { this.muat(); }
@@ -160,6 +166,9 @@ module.exports = {
         tema() { this.muat(); },
     },
     methods: {
+        agenAtribut(w) {
+            return window.SDIAgen ? window.SDIAgen.atribut(window.SDIAgen.widget(this.tema, this.data, w, this.tahunWidget(w)), false) : {};
+        },
         // ---------------------------------------------------------------- data
         muat() {
             var vm = this;
