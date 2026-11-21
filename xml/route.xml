@@ -831,6 +831,23 @@
 		<handler>sdi\model\p3kekeluarga</handler>
 	</route>
 
+	<!-- penugasan: ekspor akses + kelola role + riwayat (port aisakip #11238/#11239, sql/penugasan.sql) -->
+	<route>
+		<method>GET</method>
+		<uri>/sdi/penugasan</uri>
+		<handler>sdi\model\penugasan</handler>
+	</route>
+	<route>
+		<method>GET</method>
+		<uri>/sdi/penugasan/{cmd}</uri>
+		<handler>sdi\model\penugasan</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/penugasan/{cmd}</uri>
+		<handler>sdi\model\penugasan</handler>
+	</route>
+
 	<route>
 		<method>GET</method>
 		<uri>/sdi/opdmember</uri>
@@ -849,6 +866,11 @@
 	<route>
 		<method>POST</method>
 		<uri>/sdi/opdmember</uri>
+		<handler>sdi\model\opdmember</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/opdmember/{cmd}</uri>
 		<handler>sdi\model\opdmember</handler>
 	</route>
 
@@ -891,6 +913,11 @@
 	<route>
 		<method>POST</method>
 		<uri>/sdi/wilayahmember</uri>
+		<handler>sdi\model\wilayahmember</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/wilayahmember/{cmd}</uri>
 		<handler>sdi\model\wilayahmember</handler>
 	</route>
 
@@ -1017,6 +1044,11 @@
 	<route>
 		<method>POST</method>
 		<uri>/sdi/datamember</uri>
+		<handler>sdi\model\datamember</handler>
+	</route>
+	<route>
+		<method>POST</method>
+		<uri>/sdi/datamember/{cmd}</uri>
 		<handler>sdi\model\datamember</handler>
 	</route>
 

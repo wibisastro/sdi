@@ -29,18 +29,4 @@
 			<icon>fa fa-table</icon>
 		</menu>
 	</menu>
-	<menu>
-		<caption>Penugasan</caption>
-		<icon>fa fa-tags</icon>
-		<menu>
-			<caption>OPD</caption>
-			<url>/sdi/opdmember</url>
-			<icon>fa fa-table</icon>
-		</menu>
-		<menu>
-			<caption>Wilayah</caption>
-			<url>/sdi/wilayahmember</url>
-			<icon>fa fa-table</icon>
-		</menu>
-	</menu>
 </mainmenu>

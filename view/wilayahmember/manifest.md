@@ -1,4 +1,4 @@
-# Manifest API — sdi/wilayahmember v1.0.0
+# Manifest API — sdi/wilayahmember v1.1.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,143 +7,66 @@
   "app": "sdi",
   "mvc": "wilayahmember",
   "judul": "Penugasan Wilayah",
-  "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:18:29+00:00",
+  "versi": "1.1.0",
+  "dibangkitkan": "2026-11-21T03:48:18+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
   "transport": {
-    "json": "Hanya bila header Accept diawali application/json; selain itu balasan HTML (J01).",
-    "get": "/{app}/{mvc}/{cmd}[/{id}] dan /{app}/{mvc}/{cmd}/{scroll}/{id} → controller::{cmd}($vars); segmen ke-2 = id (J02).",
-    "post": "/{app}/{mvc} body JSON {\"cmd\": \"...\", ...} → controller::{cmd}($_POST); multipart → $_FILES.",
-    "sesi": "cookie Gov2Session (JWT HS256) — diterbitkan ulang oleh portal, klien wajib menyerap Set-Cookie; agen: POST /{app}/agen cmd=sesi (v5.1.6).",
+    "json": "Endpoint JSON selalu membalas JSON (kirimJson exit). Halaman index() = HTML.",
+    "get": "/{app}/{mvc}/{cmd} → controller::{cmd}($vars); argumen lewat query string.",
+    "post": "/{app}/{mvc}/{cmd} body JSON {cmd, id, member_id|email}.",
+    "sesi": "cookie Gov2Session (JWT HS256); cmd tulis wajib header X-Gov2-Csrf (csrf::guard).",
     "galat": {
       "401": "NotLogin — belum login",
-      "403": "Unauthorized — role kurang",
-      "422": "validasi / kueri gagal; class is-warning|is-danger"
-    },
-    "kelas_sukses": [
-      "is-primary",
-      "is-info",
-      "success",
-      "is-success"
-    ],
-    "kelas_gagal": [
-      "is-danger",
-      "danger",
-      "warning",
-      "is-warning"
-    ],
-    "catatan": [
-      "200 ≠ sukses: baca class/notification pada balasan cmd tulis (J18).",
-      "balasan JSON hanya bila header Accept DIAWALI application/json; selain itu Twig merender HTML"
-    ]
+      "403": "bukan webmaster (aksi tulis) / CSRF tidak valid",
+      "404": "wilayah/penugasan tidak ditemukan",
+      "422": "aturan bisnis menolak (ok=false, pesan=alasan)"
+    }
   }
 }
 ```
 <!-- manifest:app end -->
 
-Dokumen MVC ini: `/sdi/wilayahmember/artefak` (konteks) · `/sdi/wilayahmember/artefak/manifes` (kontrak API) · `/sdi/wilayahmember/artefak/rilis` (riwayat) · `/sdi/wilayahmember/artefak/spek` (prompt spesifikasi) · tambah `/berkas` untuk markdown mentah. Indeks app: `/sdi/artefak`.
+Dokumen MVC ini: `/sdi/wilayahmember/artefak` (konteks) · `/sdi/wilayahmember/artefak/manifes` (kontrak API) · `/sdi/wilayahmember/artefak/rilis` (riwayat) · `/sdi/wilayahmember/artefak/spek` (prompt spesifikasi). Indeks app: `/sdi/artefak`.
 
 ## Konvensi transport
 
-- JSON hanya bila `Accept: application/json`; GET `/{app}/{mvc}/{cmd}/{id}` (tabel `/table/{scroll}/{id}`, `count/0`); POST `/{app}/{mvc}` body `{cmd, …}`.
-- Sesi: cookie `Gov2Session`; 401 `NotLogin`, 403 `Unauthorized`, 422 validasi. 200 ≠ sukses — baca `class`/`notification` (J18).
-- Hapus/ubah: panggil `edit/{id}` (atau `getTags/{id}`) dulu dan tunjukkan barisnya ke pengguna sebelum `del`/`update`/`unSetTag`.
+- v1.1.0: implementasi baru (port aisakip #11238). Kontrak JSON baru — klien lama (sdi-tablepack tag-url, gov3sdi `sdi_penugasan`) **harus** pindah (`id` = wilayah.id, `member_id` = member.id atau `email`).
 <!-- manifest:mvc:wilayahmember start -->
-### wilayahmember — Penugasan Wilayah
+### wilayahmember — Penugasan wilayah (kecamatan/kelurahan)
 
-Konteks: Penugasan akun ke wilayah (kecamatan atau kelurahan/desa di kabupaten portal) — membatasi grid entri Produsen Data ke wilayah itu; satu akun satu wilayah. Semua cmd hanya menuntut login role member; `setTag/unSetTag` tidak memeriksa role, dan `getTags` menggeser konteks wilayah sesi (`wilayah_id`). (narasi: `…/wilayahmember/artefak`). Pola P3 + M1; tabel `tagging_wilayahmember`; auth `member` (konstruktor → semua cmd).
+Konteks: (narasi: `…/wilayahmember/artefak`). Pola P3 (tagging → pohon + panel akun); tabel `tagging_wilayahmember` (+ kolom wilayah_slug sejak v1.1.0), sumber `wilayah`, target `member`; auth `admin` untuk halaman/baca, `webmaster` untuk tulis.
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| setTag | POST | `{cmd:'setTag', source_id, target_id}` → /sdi/wilayahmember | wajib: source_id, target_id | class is-primary + id / 422 is-danger ' AlreadyTagged <nama> source_id=<id>' / 422 is-warning 'Pasangan ID tidak lengkap' | tugaskan akun (target_id = member.id) ke kecamatan/kelurahan (source_id = wilayah.id); ditolak bila akun sudah punya wilayah mana pun; tanpa cek role/pemilik selain login member |
-| unSetTag | POST | `{cmd:'unSetTag', id}` → /sdi/wilayahmember | wajib: id | class is-primary / 422 {id:'No ID number'} | lepas penugasan (id = id baris tagging_wilayahmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member; panggil `getTags` dulu, minta konfirmasi pengguna |
-| getTags | GET | /sdi/wilayahmember/getTags/{id} | wajib: id | array {id, wilayah_id, wilayah_nama, wilayah_level, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'} | penugasan untuk wilayah ANAK dari induk id (id kabupaten → tag kecamatan, id kecamatan → tag kelurahan; -2 = kabupaten portal); efek samping menulis sesi wilayah_id=id (konteks wilayah topbar); **konfirmasi** sebelum ubah/hapus |
-| table | GET | /sdi/wilayahmember/table/{scroll}/{id} | wajib: scroll, id | array baris wilayah / {data:'empty', level:'1'} | boks kiri: id 0 = kecamatan di kabupaten portal (id domain konfigurasi), id kecamatan = kelurahan/desanya |
-
-Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag** getTags.
+| index | GET | /sdi/wilayahmember | — | HTML halaman Penugasan Wilayah | admin ke atas |
+| table | GET | /sdi/wilayahmember/table[?parent=ID] | parent 0 = kecamatan di kabupaten portal (atribut domain `id`); parent id kecamatan = kelurahan | `{jenis, parent, data:[{id, parent_id, slug, nama, level, punya_anak, tags:[…]}]}` | slug = kode wilayah (kode_kec/kode_kel) atau wilayah-{id} |
+| getTags | GET | /sdi/wilayahmember/getTags?slug= | slug simpul | `{jenis, slug, data:[{id, member_id, nama, email, dibuat_oleh, sejak}]}` | |
+| pengguna | GET | /sdi/wilayahmember/pengguna?q= | q cari nama/email | `{data:[{id, nama, email, role, penugasan}]}` | |
+| setTag | POST | /sdi/wilayahmember/setTag | `{cmd, id, member_id\|email}` — id = wilayah.id | `{ok, pesan, sudah?, tag:{…}}` | webmaster + CSRF; 422: satu akun satu wilayah; tag kecamatan tidak menurun ke kelurahan |
+| unSetTag | POST | /sdi/wilayahmember/unSetTag | `{cmd, id}` — id baris tagging | `{ok, pesan}` | webmaster + CSRF |
 
 ```json manifest
 {
   "mvc": "wilayahmember",
   "judul": "Penugasan Wilayah",
-  "pola": [
-    "P3",
-    "M1"
-  ],
-  "tabel": "tagging_wilayahmember",
-  "auth": {
-    "level": "member",
-    "scope": "ctor"
-  },
-  "konteks": "Penugasan akun ke wilayah (kecamatan atau kelurahan/desa di kabupaten portal) — membatasi grid entri Produsen Data ke wilayah itu; satu akun satu wilayah. Semua cmd hanya menuntut login role member; `setTag/unSetTag` tidak memeriksa role, dan `getTags` menggeser konteks wilayah sesi (`wilayah_id`).",
-  "menu": "Sekretariat > Wilayah (menu_all.xml, menu_karo.xml — entri /sdi/wilayahmember; entri 'Wilayah' kedua adalah /sdi/ref_wilayah)",
+  "pola": ["P3"],
+  "tabel": "tagging_wilayahmember, sumber wilayah, target member, log tagging_log",
+  "auth": {"level": "admin", "scope": "tulis=webmaster"},
+  "konteks": "Menugaskan akun ke kecamatan/kelurahan (Produsen Data Wilayah / UPTD Wilayah); sejak #11183 kecamatan ditugaskan lewat Penugasan OPD (instansi kecamatan), wilayah untuk desa/UPTD.",
+  "menu": "Sekretariat > Wilayah",
   "cmd": {
-    "setTag": {
-      "method": "POST",
-      "uri": "/sdi/wilayahmember",
-      "body": {
-        "cmd": "setTag",
-        "source_id": 0,
-        "target_id": 0
-      },
-      "wajib": [
-        "source_id",
-        "target_id"
-      ],
-      "ringkas": "tugaskan akun (target_id = member.id) ke kecamatan/kelurahan (source_id = wilayah.id); ditolak bila akun sudah punya wilayah mana pun; tanpa cek role/pemilik selain login member",
-      "balasan": "class is-primary + id / 422 is-danger ' AlreadyTagged <nama> source_id=<id>' / 422 is-warning 'Pasangan ID tidak lengkap'"
-    },
-    "unSetTag": {
-      "method": "POST",
-      "uri": "/sdi/wilayahmember",
-      "body": {
-        "cmd": "unSetTag",
-        "id": 0
-      },
-      "wajib": [
-        "id"
-      ],
-      "ringkas": "lepas penugasan (id = id baris tagging_wilayahmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member",
-      "balasan": "class is-primary / 422 {id:'No ID number'}",
-      "konfirmasi": "getTags"
-    },
-    "getTags": {
-      "method": "GET",
-      "uri": "/sdi/wilayahmember/getTags/{id}",
-      "wajib": [
-        "id"
-      ],
-      "ringkas": "penugasan untuk wilayah ANAK dari induk id (id kabupaten → tag kecamatan, id kecamatan → tag kelurahan; -2 = kabupaten portal); efek samping menulis sesi wilayah_id=id (konteks wilayah topbar)",
-      "balasan": "array {id, wilayah_id, wilayah_nama, wilayah_level, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'}",
-      "peran": "konfirmasi"
-    },
-    "table": {
-      "method": "GET",
-      "uri": "/sdi/wilayahmember/table/{scroll}/{id}",
-      "wajib": [
-        "scroll",
-        "id"
-      ],
-      "ringkas": "boks kiri: id 0 = kecamatan di kabupaten portal (id domain konfigurasi), id kecamatan = kelurahan/desanya",
-      "balasan": "array baris wilayah / {data:'empty', level:'1'}"
-    }
+    "index": {"method": "GET", "uri": "/sdi/wilayahmember", "wajib": [], "ringkas": "halaman Penugasan Wilayah"},
+    "table": {"method": "GET", "uri": "/sdi/wilayahmember/table[?parent=ID]", "wajib": [], "ringkas": "kecamatan (parent 0) / kelurahan + tag per simpul"},
+    "getTags": {"method": "GET", "uri": "/sdi/wilayahmember/getTags?slug=", "wajib": ["slug"], "ringkas": "akun yang ditugaskan di satu simpul"},
+    "pengguna": {"method": "GET", "uri": "/sdi/wilayahmember/pengguna?q=", "wajib": [], "ringkas": "akun member/admin aktif yang bisa ditugaskan"},
+    "setTag": {"method": "POST", "uri": "/sdi/wilayahmember/setTag", "wajib": ["id", "member_id|email"], "ringkas": "tugaskan akun ke wilayah (webmaster, idempoten)"},
+    "unSetTag": {"method": "POST", "uri": "/sdi/wilayahmember/unSetTag", "wajib": ["id"], "ringkas": "lepas penugasan (webmaster) — baca getTags dulu"}
   },
   "field": [],
-  "alur": {
-    "tag": [
-      "table",
-      "setTag"
-    ],
-    "lepas": [
-      "getTags",
-      "unSetTag"
-    ],
-    "daftar_tag": [
-      "getTags"
-    ]
-  }
+  "alur": {"tag": ["table", "pengguna", "setTag"], "lepas": ["getTags", "unSetTag"], "daftar_tag": ["table"]},
+  "perlu_dilengkapi": []
 }
 ```
 <!-- manifest:mvc:wilayahmember end -->

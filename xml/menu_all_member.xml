@@ -5,11 +5,7 @@
 	<menu>
 		<caption>Sekretariat</caption>
 		<icon>fa fa-list-ul</icon>
-		<menu>
-			<caption>OPD</caption>
-			<url>/sdi/opdmember</url>
-			<icon>fa fa-tags</icon>
-		</menu>
+		<!-- Penugasan (OPD/Wilayah/Data) kini halaman admin+ — tulis hanya webmaster (K3, port aisakip #11238) -->
 		<menu>
 			<caption>Forum</caption>
 			<url>/sdi/forumdata</url>

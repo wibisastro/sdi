@@ -1,9 +1,9 @@
 # Penugasan Data — sdi/datamember
 
-- Untuk apa: menugaskan akun ke daftar data tertentu (panduan 01, *Penugasan daftar data*). Dipakai untuk Produsen Data Tematik (mis. stunting) dan UPTD — grid Produsen hanya menampilkan daftar data yang ditugaskan. Boks kiri daftar data, tombol **Tags** per baris, boks kanan daftar akun.
-- Pengguna & peran: menu **Sekretariat > Data** (`menu_all.xml`, `menu_karo.xml`). `authenticate('admin')` di konstruktor → seluruh cmd butuh admin/webmaster. Gerbang tambahan di `index()` ditulis `$role != ('admin' || 'webmaster')` — ekspresinya tidak pernah menolak siapa pun (tanpa dampak karena gerbang konstruktor sudah berlaku).
-- Tabel: `tagging_datamember` (id, data_id, data_nama, member_id, member_fullname, account_id, created_at); sumber `daftar_data` (JOIN `instansi` untuk nama OPD), target `member`; `tagging_opdmember` untuk menyaring akun per instansi.
-- Relasi: `source_id` = `daftar_data.id`, `target_id` = `member.id`; `account_id` dibaca `index::getTaggingData()` (persona Produsen Data UPTD/Tematik). Boks kanan memakai cmd `table2` milik MVC ini (bukan `/sdi/member`).
-- Aturan bisnis: duplikat dicek per pasangan (data, akun) — satu akun boleh banyak data. Admin ber-tagging OPD (Walidata Pendukung) hanya melihat daftar data OPD-nya dan akun member OPD-nya; Walidata Daerah/webmaster melihat semua. `getTags` mengirim seluruh tabel tagging pada setiap permintaan, `count` mengabaikan id, `table2` tanpa paging server. Urutan: role member → login ulang → (penugasan OPD) → penugasan data → akun refresh.
+- Untuk apa: menugaskan akun portal ke daftar data tertentu (Produsen Data Tematik / UPTD) — membatasi daftar data yang bisa dientri akun di Pengumpulan. Seret akun dari panel kanan ke baris daftar data, atau pilih akun lalu klik "+".
+- Pengguna & peran: menu **Sekretariat > Data** (`menu_all.xml`). Halaman dan cmd baca butuh `authenticate('admin')`; **tulis (setTag/unSetTag) hanya webmaster** (K3, port aisakip #11238) + CSRF.
+- Tabel: `tagging_datamember` (id, account_id, data_id, data_nama, data_slug, member_id, member_fullname, member_email, dibuat_oleh, created_at); sumber `daftar_data`, target `member`; riwayat `tagging_log`.
+- Relasi: `data_id` = `daftar_data.id`, `data_slug` = `data-{id}`, `member_id` = `member.id`.
+- Aturan bisnis: satu akun boleh ditugaskan ke banyak daftar data. Admin ber-penugasan OPD (Walidata Pendukung) hanya melihat daftar data OPD-nya di daftar; webmaster melihat semua. Menghapus daftar data ikut menghapus penugasannya (`daftardata` menghapus baris tagging_datamember per data_id).
 
 Kontrak API: `/sdi/datamember/artefak/manifes` · riwayat versi: `/sdi/datamember/artefak/rilis` · prompt spesifikasi: `/sdi/datamember/artefak/spek`.

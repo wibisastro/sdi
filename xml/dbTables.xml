@@ -26,9 +26,12 @@
     <table name="p3ke_keluarga">p3ke_keluarga</table>
     
     <table name="wilayah">wilayah</table>
+    <!-- tagging_opdmember = VIEW kompatibilitas atas tagging_instansimember (sql/penugasan.sql, port aisakip #11238) -->
     <table name="tagging_opdmember">tagging_opdmember</table>
+    <table name="tagging_instansimember">tagging_instansimember</table>
     <table name="tagging_wilayahmember">tagging_wilayahmember</table>
     <table name="tagging_datamember">tagging_datamember</table>
+    <table name="tagging_log">tagging_log</table>
     <table name="dataset">dataset</table>
     <table name="chart_dashboard">chart_dashboard</table>
     <table name="options">options</table>

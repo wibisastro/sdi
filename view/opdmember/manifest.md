@@ -1,4 +1,4 @@
-# Manifest API — sdi/opdmember v1.0.0
+# Manifest API — sdi/opdmember v1.1.0
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,144 +7,66 @@
   "app": "sdi",
   "mvc": "opdmember",
   "judul": "Penugasan OPD",
-  "versi": "1.0.0",
-  "dibangkitkan": "2026-10-15T22:18:29+00:00",
+  "versi": "1.1.0",
+  "dibangkitkan": "2026-11-21T03:48:18+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
   "portal": "https://becik.kukarkab.go.id",
   "transport": {
-    "json": "Hanya bila header Accept diawali application/json; selain itu balasan HTML (J01).",
-    "get": "/{app}/{mvc}/{cmd}[/{id}] dan /{app}/{mvc}/{cmd}/{scroll}/{id} → controller::{cmd}($vars); segmen ke-2 = id (J02).",
-    "post": "/{app}/{mvc} body JSON {\"cmd\": \"...\", ...} → controller::{cmd}($_POST); multipart → $_FILES.",
-    "sesi": "cookie Gov2Session (JWT HS256) — diterbitkan ulang oleh portal, klien wajib menyerap Set-Cookie; agen: POST /{app}/agen cmd=sesi (v5.1.6).",
+    "json": "Endpoint JSON selalu membalas JSON (kirimJson exit). Halaman index() = HTML.",
+    "get": "/{app}/{mvc}/{cmd} → controller::{cmd}($vars); argumen lewat query string.",
+    "post": "/{app}/{mvc}/{cmd} body JSON {cmd, id, member_id|email}.",
+    "sesi": "cookie Gov2Session (JWT HS256); cmd tulis wajib header X-Gov2-Csrf (csrf::guard).",
     "galat": {
       "401": "NotLogin — belum login",
-      "403": "Unauthorized — role kurang",
-      "422": "validasi / kueri gagal; class is-warning|is-danger"
-    },
-    "kelas_sukses": [
-      "is-primary",
-      "is-info",
-      "success",
-      "is-success"
-    ],
-    "kelas_gagal": [
-      "is-danger",
-      "danger",
-      "warning",
-      "is-warning"
-    ],
-    "catatan": [
-      "200 ≠ sukses: baca class/notification pada balasan cmd tulis (J18).",
-      "balasan JSON hanya bila header Accept DIAWALI application/json; selain itu Twig merender HTML"
-    ]
+      "403": "bukan webmaster (aksi tulis) / CSRF tidak valid",
+      "404": "instansi/penugasan tidak ditemukan",
+      "422": "aturan bisnis menolak (ok=false, pesan=alasan)"
+    }
   }
 }
 ```
 <!-- manifest:app end -->
 
-Dokumen MVC ini: `/sdi/opdmember/artefak` (konteks) · `/sdi/opdmember/artefak/manifes` (kontrak API) · `/sdi/opdmember/artefak/rilis` (riwayat) · `/sdi/opdmember/artefak/spek` (prompt spesifikasi) · tambah `/berkas` untuk markdown mentah. Indeks app: `/sdi/artefak`.
+Dokumen MVC ini: `/sdi/opdmember/artefak` (konteks) · `/sdi/opdmember/artefak/manifes` (kontrak API) · `/sdi/opdmember/artefak/rilis` (riwayat) · `/sdi/opdmember/artefak/spek` (prompt spesifikasi). Indeks app: `/sdi/artefak`.
 
 ## Konvensi transport
 
-- JSON hanya bila `Accept: application/json`; GET `/{app}/{mvc}/{cmd}/{id}` (tabel `/table/{scroll}/{id}`, `count/0`); POST `/{app}/{mvc}` body `{cmd, …}`.
-- Sesi: cookie `Gov2Session`; 401 `NotLogin`, 403 `Unauthorized`, 422 validasi. 200 ≠ sukses — baca `class`/`notification` (J18).
-- Hapus/ubah: panggil `edit/{id}` (atau `getTags/{id}`) dulu dan tunjukkan barisnya ke pengguna sebelum `del`/`update`/`unSetTag`.
+- v1.1.0: implementasi baru (port aisakip #11238). Halaman = satu pohon + panel akun seret-lepas; kontrak JSON baru — klien lama (sdi-tablepack tag-url, gov3sdi `sdi_penugasan` pola `source_id`/`target_id`) **harus** pindah ke kontrak baru (`id` = instansi.id, `member_id` = member.id atau `email`).
 <!-- manifest:mvc:opdmember start -->
-### opdmember — Penugasan OPD
+### opdmember — Penugasan OPD / instansi kecamatan
 
-Konteks: Papan penugasan akun ke instansi (OPD): boks kiri pohon instansi eselon1→eselon2, boks kanan akun dari `/sdi/member`; satu akun hanya satu OPD. Penugasan ini yang menjadikan member Produsen Data OPD (sesi `opd_id/is_tagging_opd` diisi `autoFillTagging`). Semua cmd hanya menuntut login role member — `setTag/unSetTag` tidak memeriksa role target, instansi pemanggil, maupun pemilik baris. (narasi: `…/opdmember/artefak`). Pola P3 + M1 + M2; tabel `tagging_opdmember`; auth `member` (konstruktor → semua cmd).
+Konteks: (narasi: `…/opdmember/artefak`). Pola P3 (tagging dua boks → bentuk pohon + panel akun); tabel `tagging_instansimember` (view kompat `tagging_opdmember` untuk pembaca lama), sumber `instansi`, target `member`; auth `admin` untuk halaman/baca, `webmaster` untuk tulis.
 
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
-| setTag | POST | `{cmd:'setTag', source_id, target_id}` → /sdi/opdmember | wajib: source_id, target_id | class is-primary + id / 422 is-danger 'Member <nama> sudah ada ditugaskan di OPD <opd>' / 422 is-warning 'Pasangan ID tidak lengkap' | tugaskan akun (target_id = member.id) ke instansi eselon2 (source_id = instansi.id); ditolak bila akun sudah punya OPD mana pun; tanpa cek role/instansi pemanggil |
-| unSetTag | POST | `{cmd:'unSetTag', id}` → /sdi/opdmember | wajib: id | class is-primary / 422 {id:'No ID number'} | lepas penugasan (id = id baris tagging_opdmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member; panggil `getTags` dulu, minta konfirmasi pengguna |
-| getTags | GET | /sdi/opdmember/getTags/{id} | wajib: id | array {id, opd_id, opd_nama, opd_portal, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'} | penugasan untuk instansi ANAK dari induk id (WHERE opd_parent=id, mis. id eselon1) — cocokkan source_id per baris; efek samping menulis sesi opd_id=id (konteks instansi); **konfirmasi** sebelum ubah/hapus |
-| table | GET | /sdi/opdmember/table/{scroll}/{id} | wajib: scroll, id | array baris instansi / {data:'empty', level:'1'} | boks kiri: id 0 = instansi eselon1, id eselon1 = eselon2 anaknya (dibatasi instansi konteks bila pemanggil ber-tagging/ganti portal dan bukan webmaster) |
-
-Alur: **tag** table → setTag · **lepas** getTags → unSetTag · **daftar_tag** getTags.
+| index | GET | /sdi/opdmember | — | HTML halaman Penugasan OPD | admin ke atas |
+| table | GET | /sdi/opdmember/table[?parent=ID] | parent 0 = akar eselon1 (Bupati, Kecamatan); parent id eselon1 = eselon2 anaknya | `{jenis, data:[{id, parent_id, slug, nama, level, punya_anak, kecamatan, tags:[{id, member_id, nama, email, role}]}]}` | slug = kolom portal instansi |
+| getTags | GET | /sdi/opdmember/getTags?slug= | slug simpul | `{jenis, slug, data:[{id, member_id, nama, email, dibuat_oleh, sejak}]}` | |
+| pengguna | GET | /sdi/opdmember/pengguna?q= | q cari nama/email | `{data:[{id, nama, email, role, penugasan}]}` (member/admin aktif, maks 50) | |
+| setTag | POST | /sdi/opdmember/setTag | `{cmd, id, member_id\|email}` — id = instansi.id | `{ok, pesan, sudah?, tag:{id, jenis, slug, nama}}` | webmaster + CSRF; 422: satu akun satu OPD; tercatat di tagging_log |
+| unSetTag | POST | /sdi/opdmember/unSetTag | `{cmd, id}` — id = id baris tagging (dari tags[]/getTags) | `{ok, pesan}` | webmaster + CSRF; idempoten baca dulu getTags |
 
 ```json manifest
 {
   "mvc": "opdmember",
   "judul": "Penugasan OPD",
-  "pola": [
-    "P3",
-    "M1",
-    "M2"
-  ],
-  "tabel": "tagging_opdmember",
-  "auth": {
-    "level": "member",
-    "scope": "ctor"
-  },
-  "konteks": "Papan penugasan akun ke instansi (OPD): boks kiri pohon instansi eselon1→eselon2, boks kanan akun dari `/sdi/member`; satu akun hanya satu OPD. Penugasan ini yang menjadikan member Produsen Data OPD (sesi `opd_id/is_tagging_opd` diisi `autoFillTagging`). Semua cmd hanya menuntut login role member — `setTag/unSetTag` tidak memeriksa role target, instansi pemanggil, maupun pemilik baris.",
-  "menu": "Sekretariat > OPD (menu_all.xml, menu_karo.xml — entri /sdi/opdmember; entri 'OPD' kedua adalah master /sdi/opd)",
+  "pola": ["P3"],
+  "tabel": "tagging_instansimember (view: tagging_opdmember), sumber instansi, target member, log tagging_log",
+  "auth": {"level": "admin", "scope": "tulis=webmaster"},
+  "konteks": "Menugaskan akun ke satu OPD eselon2 atau instansi kecamatan (#11183); efek: autoFillTagging mengisi sesi opd_id/opd/is_tagging_opd.",
+  "menu": "Sekretariat > OPD",
   "cmd": {
-    "setTag": {
-      "method": "POST",
-      "uri": "/sdi/opdmember",
-      "body": {
-        "cmd": "setTag",
-        "source_id": 0,
-        "target_id": 0
-      },
-      "wajib": [
-        "source_id",
-        "target_id"
-      ],
-      "ringkas": "tugaskan akun (target_id = member.id) ke instansi eselon2 (source_id = instansi.id); ditolak bila akun sudah punya OPD mana pun; tanpa cek role/instansi pemanggil",
-      "balasan": "class is-primary + id / 422 is-danger 'Member <nama> sudah ada ditugaskan di OPD <opd>' / 422 is-warning 'Pasangan ID tidak lengkap'"
-    },
-    "unSetTag": {
-      "method": "POST",
-      "uri": "/sdi/opdmember",
-      "body": {
-        "cmd": "unSetTag",
-        "id": 0
-      },
-      "wajib": [
-        "id"
-      ],
-      "ringkas": "lepas penugasan (id = id baris tagging_opdmember dari getTags) — destruktif, tanpa cek role/pemilik selain login member",
-      "balasan": "class is-primary / 422 {id:'No ID number'}",
-      "konfirmasi": "getTags"
-    },
-    "getTags": {
-      "method": "GET",
-      "uri": "/sdi/opdmember/getTags/{id}",
-      "wajib": [
-        "id"
-      ],
-      "ringkas": "penugasan untuk instansi ANAK dari induk id (WHERE opd_parent=id, mis. id eselon1) — cocokkan source_id per baris; efek samping menulis sesi opd_id=id (konteks instansi)",
-      "balasan": "array {id, opd_id, opd_nama, opd_portal, member_id, member_fullname, account_id, source_id, target_id, target_fullname} / {data:'empty'}",
-      "peran": "konfirmasi"
-    },
-    "table": {
-      "method": "GET",
-      "uri": "/sdi/opdmember/table/{scroll}/{id}",
-      "wajib": [
-        "scroll",
-        "id"
-      ],
-      "ringkas": "boks kiri: id 0 = instansi eselon1, id eselon1 = eselon2 anaknya (dibatasi instansi konteks bila pemanggil ber-tagging/ganti portal dan bukan webmaster)",
-      "balasan": "array baris instansi / {data:'empty', level:'1'}"
-    }
+    "index": {"method": "GET", "uri": "/sdi/opdmember", "wajib": [], "ringkas": "halaman Penugasan OPD (pohon + panel akun)"},
+    "table": {"method": "GET", "uri": "/sdi/opdmember/table[?parent=ID]", "wajib": [], "ringkas": "pohon instansi (akar eselon1 / anak eselon2) + tag per simpul"},
+    "getTags": {"method": "GET", "uri": "/sdi/opdmember/getTags?slug=", "wajib": ["slug"], "ringkas": "akun yang ditugaskan di satu simpul"},
+    "pengguna": {"method": "GET", "uri": "/sdi/opdmember/pengguna?q=", "wajib": [], "ringkas": "akun member/admin aktif yang bisa ditugaskan"},
+    "setTag": {"method": "POST", "uri": "/sdi/opdmember/setTag", "wajib": ["id", "member_id|email"], "ringkas": "tugaskan akun ke instansi (webmaster, idempoten)"},
+    "unSetTag": {"method": "POST", "uri": "/sdi/opdmember/unSetTag", "wajib": ["id"], "ringkas": "lepas penugasan (webmaster) — baca getTags dulu"}
   },
   "field": [],
-  "alur": {
-    "tag": [
-      "table",
-      "setTag"
-    ],
-    "lepas": [
-      "getTags",
-      "unSetTag"
-    ],
-    "daftar_tag": [
-      "getTags"
-    ]
-  }
+  "alur": {"tag": ["table", "pengguna", "setTag"], "lepas": ["getTags", "unSetTag"], "daftar_tag": ["table"]},
+  "perlu_dilengkapi": []
 }
 ```
 <!-- manifest:mvc:opdmember end -->

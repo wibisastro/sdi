@@ -1,0 +1,43 @@
+<div class="pen-page px-3 pt-2" data-jenis="{{ penugasanJenis|default('instansi') }}">
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <ul class="nav nav-pills nav-sm">
+      <li class="nav-item"><a class="nav-link py-1" data-tab="instansi" href="/sdi/opdmember">OPD</a></li>
+      <li class="nav-item"><a class="nav-link py-1" data-tab="wilayah" href="/sdi/wilayahmember">Wilayah</a></li>
+      <li class="nav-item"><a class="nav-link py-1" data-tab="data" href="/sdi/datamember">Data</a></li>
+    </ul>
+    <input id="pen-cari-simpul" type="text" class="form-control form-control-sm" style="width:260px"
+           placeholder="Cari OPD/wilayah/data…" autocomplete="off">
+  </div>
+
+  <div id="pen-intro" class="small text-muted mb-3"></div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-body p-2" id="pen-pohon"><div class="text-muted">Memuat…</div></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="pen-panel-akun">
+        <div class="card mb-3">
+          <div class="card-body p-2">
+            <h6 class="mb-2">Akun</h6>
+            <input id="pen-cari-akun" type="text" class="form-control form-control-sm mb-2"
+                   placeholder="Cari nama/email…" autocomplete="off">
+            <div id="pen-terpilih" class="small mb-2"></div>
+            <div id="pen-akun"><div class="text-muted">Memuat…</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body p-2">
+            <h6 class="mb-2">Riwayat</h6>
+            <div id="pen-riwayat" class="small"><div class="text-muted">Memuat…</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pen-pesan" class="pen-pesan"></div>
+</div>

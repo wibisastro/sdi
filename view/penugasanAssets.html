@@ -1,0 +1,310 @@
+<!-- Penugasan › OPD / Wilayah / Data (port dari aisakip view/penugasanAssets.html, Lebah   -->
+<!-- #11238). CSS + AJAX wiring, di-include via externalJS dari controller opdmember /        -->
+<!-- wilayahmember / datamember (di luar #app). Alur: seret akun dari kanan ke simpul kiri =  -->
+<!-- tag; × pada chip = lepas. Cadangan layar sentuh (tanpa drag HTML5): "pilih" akun lalu    -->
+<!-- "+ nama" di simpul. Semua aturan (hanya webmaster, satu akun satu penugasan OPD/wilayah) -->
+<!-- ditegakkan server (model\penugasan) — halaman ini hanya meneruskan pesan penolakannya.   -->
+<!-- CSRF: header X-Gov2-Csrf dipasang global oleh cubeHead ke default axios.                 -->
+<style>
+  .pen-page .pen-simpul {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem;
+    padding: .4rem .5rem; border-bottom: 1px solid var(--bs-gray-200);
+  }
+  .pen-page .pen-simpul.pen-anak { padding-left: 2rem; background: var(--bs-gray-100); }
+  .pen-page .pen-nama { flex: 1 1 220px; font-size: .86rem; }
+  .pen-page .pen-nama code { font-size: .72rem; color: var(--bs-gray-600); }
+  .pen-page .pen-level {
+    font-size: .6rem; text-transform: uppercase; letter-spacing: .03em; color: var(--bs-gray-500);
+    border: 1px solid var(--bs-gray-200); border-radius: 6px; padding: 0 .3rem;
+  }
+  .pen-page .pen-buka { border: 0; background: none; width: 1.2rem; color: var(--bs-gray-600); }
+  .pen-page .pen-tags { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .pen-page .pen-chip {
+    display: inline-flex; align-items: center; gap: .25rem; font-size: .74rem;
+    background: var(--bs-success, #198754); color: #fff; border-radius: 10px; padding: .05rem .2rem .05rem .5rem;
+  }
+  .pen-page .pen-chip small { color: rgba(255, 255, 255, .8); }
+  .pen-page .pen-chip button { border: 0; background: none; line-height: 1; color: rgba(255, 255, 255, .8); }
+  .pen-page .pen-chip button:hover { color: #fff; background: var(--bs-danger); border-radius: 50%; }
+  .pen-page .pen-akun-baris {
+    display: flex; align-items: center; gap: .4rem; padding: .3rem .2rem; font-size: .8rem;
+    border-bottom: 1px solid var(--bs-gray-200);
+  }
+  .pen-page .pen-akun-baris.aktif { background: var(--bs-primary-bg-subtle, #e7e3f7); }
+  .pen-page .pen-akun-baris[draggable="true"] { cursor: grab; }
+  .pen-page .pen-akun-baris[draggable="true"]:hover { background: var(--bs-gray-100); }
+  .pen-page .pen-akun-baris.diseret { opacity: .45; }
+  .pen-page .pen-pegangan { color: var(--bs-gray-400); letter-spacing: -.15em; user-select: none; }
+  .pen-page .pen-pilih { font-size: .72rem; padding: 0; }
+  .pen-page .pen-panel-akun { position: sticky; top: 4.5rem; }
+  .pen-page #pen-akun { max-height: 55vh; overflow-y: auto; }
+  .pen-page.menyeret .pen-simpul { transition: background .1s; }
+  .pen-page .pen-simpul.pen-drop {
+    background: var(--bs-primary-bg-subtle, #e7e3f7); outline: 2px dashed var(--bs-primary); outline-offset: -2px;
+  }
+  .pen-page .pen-simpul.pen-drop-tolak { outline: 2px dashed var(--bs-danger); outline-offset: -2px; cursor: no-drop; }
+  .pen-page .pen-akun-baris .pen-akun-id { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .pen-page .pen-akun-baris select { width: auto; }
+  .pen-page .pen-pesan {
+    position: fixed; right: 1rem; bottom: 1rem; z-index: 1080; max-width: 420px;
+  }
+</style>
+
+<script>
+(function () {
+  var root = document.querySelector('.pen-page');
+  if (!root) return;
+
+  var jenis = root.getAttribute('data-jenis');
+  if (jenis !== 'wilayah' && jenis !== 'data') jenis = 'instansi';
+  var base = '/sdi/' + (jenis === 'wilayah' ? 'wilayahmember' : (jenis === 'data' ? 'datamember' : 'opdmember'));
+  var pusat = '/sdi/penugasan';
+  var ROLE = ['guest', 'member', 'admin'];
+  var state = { simpul: [], anak: {}, terbuka: {}, akun: [], terpilih: null, cari: '', cariAkun: '' };
+
+  var elPohon = document.getElementById('pen-pohon');
+  var elAkun = document.getElementById('pen-akun');
+  var elTerpilih = document.getElementById('pen-terpilih');
+  var elRiwayat = document.getElementById('pen-riwayat');
+  var elPesan = document.getElementById('pen-pesan');
+
+  root.querySelectorAll('[data-tab]').forEach(function (a) {
+    if (a.getAttribute('data-tab') === jenis) a.classList.add('active');
+  });
+  document.getElementById('pen-intro').textContent = jenis === 'wilayah'
+    ? 'Seret akun dari panel kanan ke kecamatan atau kelurahan. Tag di kecamatan = wilayah itu saja, tidak menurun ke kelurahan di bawahnya; buka kecamatan (▸) untuk kelurahan. Satu akun hanya satu penugasan wilayah.'
+    : jenis === 'data'
+    ? 'Seret akun dari panel kanan ke daftar data (Produsen Data Tematik/UPTD). Satu akun boleh ditugaskan ke banyak daftar data. Ketik di kolom cari untuk mencari di server.'
+    : 'Seret akun dari panel kanan ke OPD eselon2 atau instansi kecamatan (buka akar Bupati / Kecamatan dengan ▸). Satu akun hanya satu penugasan OPD — lepas dulu untuk memindahkan.';
+
+  function esc (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function get (url) {
+    return axios.get(url, { headers: { Accept: 'application/json' } }).then(function (r) { return r.data; });
+  }
+  function post (url, body) {
+    return axios.post(url, body, { headers: { 'Content-Type': 'application/json', Accept: 'application/json' } })
+      .then(function (r) { return r.data; });
+  }
+  function pesan (teks, warna) {
+    var d = document.createElement('div');
+    d.className = 'alert alert-' + (warna || 'success') + ' py-2 px-3 mb-2 small shadow-sm';
+    d.textContent = teks;
+    elPesan.appendChild(d);
+    setTimeout(function () { d.remove(); }, warna === 'danger' ? 8000 : 4000);
+  }
+  function galat (e) {
+    var d = e && e.response && e.response.data;
+    pesan((d && (d.pesan || d.error || d.notification)) || 'Permintaan gagal', 'danger');
+  }
+
+  // ---------- pohon ----------
+  function muatPohon () {
+    var url = base + '/table';
+    if (jenis === 'data' && state.cari) url += '?q=' + encodeURIComponent(state.cari);
+    return get(url).then(function (d) {
+      state.simpul = d.data || [];
+      return Promise.all(Object.keys(state.terbuka).filter(function (k) { return state.terbuka[k]; }).map(muatAnak));
+    }).then(render).catch(galat);
+  }
+  function muatAnak (id) {
+    return get(base + '/table?parent=' + encodeURIComponent(id)).then(function (d) { state.anak[id] = d.data || []; });
+  }
+  function cocok (n) {
+    return jenis === 'data' || !state.cari || (n.nama + ' ' + n.slug).toLowerCase().indexOf(state.cari) >= 0;
+  }
+  function chip (t) {
+    return '<span class="pen-chip" title="' + esc(t.email) + '">' + esc(t.nama || t.email) +
+      (t.role ? ' <small>' + esc(t.role) + '</small>' : '') +
+      '<button type="button" data-lepas="' + t.id + '" title="Lepas penugasan">&times;</button></span>';
+  }
+  function baris (n, anak) {
+    var buka = n.punya_anak
+      ? '<button type="button" class="pen-buka" data-buka="' + n.id + '">' + (state.terbuka[n.id] ? '&#9662;' : '&#9656;') + '</button>'
+      : '';
+    var tombol = state.terpilih
+      ? '<button type="button" class="btn btn-sm btn-outline-primary py-0" data-tag-id="' + n.id + '">+ ' + esc(state.terpilih.nama || state.terpilih.email) + '</button>'
+      : '';
+    return '<div class="pen-simpul' + (anak ? ' pen-anak' : '') + '" data-slug="' + esc(n.slug) + '" data-id="' + n.id + '">' + buka +
+      '<div class="pen-nama">' + esc(n.nama) + ' <code>' + esc(n.slug) + '</code> <span class="pen-level">' + esc(n.level) + '</span>' +
+        (n.opd ? ' <span class="pen-level">' + esc(n.opd) + '</span>' : '') +
+      '</div>' +
+      '<div class="pen-tags">' + (n.tags || []).map(chip).join('') + '</div>' + tombol + '</div>';
+  }
+
+  function render () {
+    var html = [];
+    state.simpul.forEach(function (n) {
+      var anak = (state.anak[n.id] || []).filter(cocok);
+      if (!cocok(n) && !anak.length) return;
+      html.push(baris(n, false));
+      if (state.terbuka[n.id]) anak.forEach(function (a) { html.push(baris(a, true)); });
+    });
+    elPohon.innerHTML = html.join('') || '<div class="text-muted p-2">Tidak ada simpul yang cocok.</div>';
+  }
+
+  elPohon.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-buka')) {
+      var id = b.getAttribute('data-buka');
+      state.terbuka[id] = !state.terbuka[id];
+      (state.terbuka[id] && !state.anak[id] ? muatAnak(id) : Promise.resolve()).then(render).catch(galat);
+    } else if (b.hasAttribute('data-lepas')) {
+      if (!confirm('Lepas penugasan ini? Akses akun ke simpul ini dicabut.')) return;
+      post(base + '/unSetTag', { cmd: 'unSetTag', id: Number(b.getAttribute('data-lepas')) })
+        .then(function (d) { pesan(d.pesan); return segarkan(); }).catch(galat);
+    } else if (b.hasAttribute('data-tag-id') && state.terpilih) {
+      tugaskan(state.terpilih, Number(b.getAttribute('data-tag-id')));
+    }
+  });
+
+  function tugaskan (akun, id) {
+    return post(base + '/setTag', { cmd: 'setTag', id: id, member_id: akun.id })
+      .then(function (d) { pesan(d.pesan, d.sudah ? 'info' : 'success'); return segarkan(); }).catch(galat);
+  }
+
+  // ---------- seret akun → lepas di simpul ----------
+  // Aturan di sini hanya untuk tanda visual; penentu tetap server (pesan tolaknya ditampilkan).
+  var diseret = null;
+  function simpulTujuan (ev) {
+    return diseret ? ev.target.closest('.pen-simpul') : null;
+  }
+  function bersihkanSorotan () {
+    elPohon.querySelectorAll('.pen-drop, .pen-drop-tolak').forEach(function (el) {
+      el.classList.remove('pen-drop', 'pen-drop-tolak');
+    });
+  }
+  elPohon.addEventListener('dragover', function (ev) {
+    var el = simpulTujuan(ev);
+    if (!el) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'copy';
+    if (!el.classList.contains('pen-drop')) {
+      bersihkanSorotan();
+      el.classList.add('pen-drop');
+    }
+  });
+  elPohon.addEventListener('dragleave', function (ev) {
+    var el = simpulTujuan(ev);
+    if (el && !el.contains(ev.relatedTarget)) el.classList.remove('pen-drop', 'pen-drop-tolak');
+  });
+  elPohon.addEventListener('drop', function (ev) {
+    var el = simpulTujuan(ev);
+    if (!el) return;
+    ev.preventDefault();
+    var akun = diseret;
+    bersihkanSorotan();
+    tugaskan(akun, Number(el.getAttribute('data-id')));
+  });
+
+  var tCari;
+  document.getElementById('pen-cari-simpul').addEventListener('input', function (ev) {
+    clearTimeout(tCari);
+    tCari = setTimeout(function () {
+      state.cari = ev.target.value.trim().toLowerCase();
+      if (jenis === 'data') { muatPohon(); } else { render(); }
+    }, 300);
+  });
+
+  // ---------- akun ----------
+  function muatAkun () {
+    return get(pusat + '/pengguna?q=' + encodeURIComponent(state.cariAkun)).then(function (d) {
+      state.akun = d.data || [];
+      renderAkun();
+    }).catch(galat);
+  }
+  function renderAkun () {
+    elTerpilih.innerHTML = state.terpilih
+      ? '<div class="alert alert-primary py-2 px-2 mb-0 d-flex align-items-center gap-2">' +
+          '<div class="flex-grow-1">Terpilih: <b>' + esc(state.terpilih.nama || state.terpilih.email) + '</b> (' + esc(state.terpilih.role) + ')' +
+          '<div class="text-muted">Klik tombol "+" di simpul untuk menugaskan.</div></div>' +
+          '<button type="button" class="btn btn-sm btn-danger text-nowrap" data-batal>&times; Batal pilih</button></div>'
+      : 'Seret akun ber-role member/admin (&#8942;&#8942;) ke simpul di kiri. Akun baru muncul setelah ia login sekali lewat beo.';
+    elAkun.innerHTML = state.akun.map(function (u) {
+      var pilihRole = u.role === 'webmaster'
+        ? '<span class="badge text-bg-secondary">webmaster</span>'
+        : '<select class="form-select form-select-sm py-0" data-role-email="' + esc(u.email) + '">' + ROLE.map(function (r) {
+            return '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + r + '</option>';
+          }).join('') + '</select>';
+      var bisaPilih = u.role === 'member' || u.role === 'admin';
+      var aktif = state.terpilih && state.terpilih.id === u.id;
+      return '<div class="pen-akun-baris' + (aktif ? ' aktif' : '') + '"' +
+        (bisaPilih ? ' draggable="true" data-seret="' + u.id + '" title="Seret ke simpul untuk menugaskan"' : '') + '>' +
+        '<span class="pen-pegangan">' + (bisaPilih ? '&#8942;&#8942;' : '&nbsp;&nbsp;') + '</span>' +
+        '<div class="pen-akun-id"><div>' + esc(u.nama || '—') + '</div><div class="text-muted">' + esc(u.email) + '</div></div>' +
+        '<span class="small text-muted" title="jumlah penugasan">' + u.penugasan + '</span>' + pilihRole +
+        (bisaPilih ? '<button type="button" class="btn btn-link pen-pilih" data-pilih="' + u.id + '" title="Untuk layar sentuh: pilih, lalu klik + di simpul">pilih</button>' : '') +
+        '</div>';
+    }).join('') || '<div class="text-muted">Tidak ada akun yang cocok.</div>';
+  }
+
+  elTerpilih.addEventListener('click', function (ev) {
+    if (!ev.target.closest('[data-batal]')) return;
+    ev.preventDefault();
+    state.terpilih = null;
+    renderAkun();
+    render();
+  });
+  elAkun.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-pilih]');
+    if (!b) return;
+    var id = Number(b.getAttribute('data-pilih'));
+    state.terpilih = state.akun.filter(function (u) { return u.id === id; })[0] || null;
+    renderAkun();
+    render();
+  });
+  elAkun.addEventListener('dragstart', function (ev) {
+    var baris = ev.target.closest('[data-seret]');
+    if (!baris) return;
+    var id = Number(baris.getAttribute('data-seret'));
+    diseret = state.akun.filter(function (u) { return u.id === id; })[0] || null;
+    if (!diseret) return;
+    ev.dataTransfer.effectAllowed = 'copy';
+    ev.dataTransfer.setData('text/plain', diseret.email);  // Firefox butuh data agar drag dimulai
+    baris.classList.add('diseret');
+    root.classList.add('menyeret');
+  });
+  elAkun.addEventListener('dragend', function (ev) {
+    var baris = ev.target.closest('[data-seret]');
+    if (baris) baris.classList.remove('diseret');
+    root.classList.remove('menyeret');
+    bersihkanSorotan();
+    diseret = null;
+  });
+  elAkun.addEventListener('change', function (ev) {
+    var s = ev.target.closest('[data-role-email]');
+    if (!s) return;
+    var email = s.getAttribute('data-role-email');
+    if (!confirm('Ubah role ' + email + ' menjadi ' + s.value + '?')) { muatAkun(); return; }
+    post(pusat + '/ubahRole', { cmd: 'ubahRole', email: email, role: s.value })
+      .then(function (d) { pesan(d.pesan, d.sudah ? 'info' : 'success'); state.terpilih = null; return segarkan(); })
+      .catch(function (e) { galat(e); muatAkun(); });
+  });
+
+  var tAkun;
+  document.getElementById('pen-cari-akun').addEventListener('input', function (ev) {
+    clearTimeout(tAkun);
+    tAkun = setTimeout(function () { state.cariAkun = ev.target.value.trim(); muatAkun(); }, 300);
+  });
+
+  // ---------- riwayat ----------
+  function muatRiwayat () {
+    return get(pusat + '/riwayat?batas=30').then(function (d) {
+      elRiwayat.innerHTML = (d.data || []).map(function (r) {
+        var apa = r.aksi === 'role' ? 'role → ' + r.target_slug + ' (' + r.catatan + ')' : r.aksi + ' ' + r.jenis + ' ' + r.target_slug;
+        return '<div class="border-bottom py-1"><span class="text-muted">' + esc(r.created_at) + '</span> ' +
+          esc(r.member_email) + ': ' + esc(apa) + ' <span class="text-muted">oleh ' + esc(r.oleh_email) + '</span></div>';
+      }).join('') || '<div class="text-muted">Belum ada riwayat.</div>';
+    }).catch(galat);
+  }
+
+  function segarkan () {
+    return Promise.all([muatPohon(), muatAkun(), muatRiwayat()]);
+  }
+  segarkan();
+})();
+</script>

@@ -1,73 +1,60 @@
-<?php
+<?php namespace App\sdi;
 
-namespace App\sdi;
+use App\sdi\model\penugasan as P;
 
-use App\sdi\model\index as ModelIndex;
-
-class wilayahmember extends \Gov2lib\api
-{
-    function __construct()
-    {
+/**
+ * Penugasan › Wilayah (Sekretariat > Penugasan Wilayah) — tag akun ke kecamatan/kelurahan.
+ * Implementasi baru di-port dari aisakip wilayahmember (Lebah #11238). Hanya webmaster yang
+ * menugaskan (K3); halaman terbaca admin ke atas. Tag di kecamatan = wilayah itu SAJA, tidak
+ * menurun ke kelurahan di bawahnya (paritas tagging_wilayahmember lama). Kontrak JSON:
+ *   GET  /sdi/wilayahmember/table[?parent=ID]   → kecamatan (parent 0) / kelurahan kecamatan ID
+ *   GET  /sdi/wilayahmember/getTags?slug=
+ *   GET  /sdi/wilayahmember/pengguna?q=
+ *   POST /sdi/wilayahmember/setTag   {cmd, id, member_id | email}
+ *   POST /sdi/wilayahmember/unSetTag {cmd, id}
+ */
+class wilayahmember {
+    function __construct () {
         global $self;
         $self->takeAll("components");
-        $self->scrollInterval=500;
-        parent::__construct();
-        $self->ses->authenticate('member');
-
-        if ($self->ses->val['userRole'] != 'webmaster') {
-            ModelIndex::autoFillTagging();
-        }
+        $self->ses->authenticate('admin');
     }
 
-    function index ()
-    {
-        global $self,$doc;
-        $self->gov2nav->setDefaultNav('menu_all.xml');
-
-        $role = $self->ses->val['userRole'];
-        $dsnId = (string) $self->dsn_id;
-
-        if($role == 'member' && ($self->ses->val['is_tagging_opd'] == 1 || !$dsnId)){
-            throw new \Exception("AccessDenied:Halaman ini hanya dakses jika sudah memilih OPD");
-        }
-
-        $doc->body("pageTitle",'Penugasan Wilayah');
-        $self->loadTable();
-        $self->content();
-    }
-
-    function setTag () {
-        global $self;
-        $response=$self->postTagging($_POST,"wilayah","member",'','fullname');
-
-        if($response['class'] == 'is-danger'){
-            $notif = $response['notification']['Notif'];
-            $response['notification'] = $notif;
-        }
-
-        return $response;
-    }
-
-    function unSetTag () {
-        global $self;
-        $response=$self->postDelTag($_POST);
-        return $response;
-    }
-
-    function getTags ($vars) {
-        global $self;
-        $response=$self->getBrowseTags($vars['id'],"wilayah","member",'','fullname');
-        return $response;
-    }
-
-    function table($vars)
-    {
+    function index () {
         global $self, $doc;
-        $_id = $self->setRememberId((int)($vars['id'] ?? 0));
-        $data = $self->browse($_id, $vars['scroll']);
-        if (sizeof($data) == 0) {
-            $data = array("data" => "empty", "level" => "1");
+        P::navHalaman();
+        $self->externalJS('penugasanAssets.html');
+        $doc->body("pageTitle", 'Penugasan Wilayah');
+        $doc->body("penugasanJenis", 'wilayah');
+        $self->content('penugasan.html');
+    }
+
+    function table () {
+        P::kirimJson(200, ['jenis' => 'wilayah', 'parent' => (int) ($_GET['parent'] ?? 0), 'data' => P::pohonWilayah((int) ($_GET['parent'] ?? 0))]);
+    }
+
+    function getTags () {
+        P::kirimJson(200, ['jenis' => 'wilayah', 'slug' => P::normSlug($_GET['slug'] ?? ''), 'data' => P::tagsSlug('wilayah', (string) ($_GET['slug'] ?? ''))]);
+    }
+
+    function pengguna () {
+        P::kirimJson(200, ['data' => P::daftarPengguna((string) ($_GET['q'] ?? ''))]);
+    }
+
+    function setTag ($vars = []) {
+        $aktor = P::aktorSesi();
+        $p = P::payload($vars);
+        $target = P::targetWilayah((int) ($p['id'] ?? 0));
+        if (!$target) {
+            P::kirimJson(404, ['ok' => false, 'pesan' => 'wilayah (kabupaten/kecamatan/kelurahan) tidak ditemukan']);
         }
-        return $doc->responseGet($data);
+        $hasil = P::tag('wilayah', $target, P::memberIdDari($p), $aktor);
+        P::kirimJson($hasil['kode'], $hasil);
+    }
+
+    function unSetTag ($vars = []) {
+        $aktor = P::aktorSesi();
+        $hasil = P::lepas('wilayah', (int) (P::payload($vars)['id'] ?? 0), $aktor);
+        P::kirimJson($hasil['kode'], $hasil);
     }
 }
