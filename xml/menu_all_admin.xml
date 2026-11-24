@@ -3,7 +3,7 @@
      authenticate()-nya terbuka untuk role ini. Dipilih otomatis oleh phpVB v5.1.14 (#11230). -->
 <mainmenu>
 	<menu>
-		<caption>Sekretariat</caption>
+		<caption>test</caption>
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>

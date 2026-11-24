@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mainmenu>
 	<menu>
-		<caption>Sekretariat</caption>
+		<caption>test</caption>
 		<icon>fa fa-list-ul</icon>
 		<menu>
 			<caption>Dashboard</caption>
