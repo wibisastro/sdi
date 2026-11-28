@@ -1,7 +1,15 @@
 (function () {
     if (window.SDIAgen) { return; }
-    var MODEL = 'sdi-sumenep';
-    var HOST = 'sumenepkab.gov3.id';
+    var MODEL_BAWAAN = 'sdi-sumenep';
+
+    // Model = bawaan panel agen config instance (<platform><agen model="…"/>, dukung {slug});
+    // dibaca dari iframe slot agen supaya satu berkas helper berlaku di semua portal SDI.
+    function modelAktif() {
+        var f = (typeof document !== 'undefined' && document.getElementById)
+            ? document.getElementById('sidePanelAgenFrame') : null;
+        var m = f && f.dataset ? String(f.dataset.model || '').trim() : '';
+        return m || MODEL_BAWAAN;
+    }
 
     function teks(v, maks) {
         var s = String(v === null || v === undefined ? '' : v)
@@ -19,15 +27,16 @@
     function atribut(prompt, kirim) {
         var a = {
             'data-agen-prompt': teks(prompt, 4000),
-            'data-agen-model': MODEL
+            'data-agen-model': modelAktif()
         };
         if (kirim === false) { a['data-agen-kirim'] = 'false'; }
         return a;
     }
 
+    // Gerbang = config portal (slot agen ada), bukan nama host: portal SDI resmi memakai
+    // domain .go.id (portaldata.sumenepkab.go.id) yang tidak sama dengan slug gov3.id.
     function tersedia() {
-        var host = window.location && String(window.location.hostname || '').toLowerCase();
-        return host === HOST && typeof window.agenPanelTersedia === 'function' && window.agenPanelTersedia();
+        return typeof window.agenPanelTersedia === 'function' && window.agenPanelTersedia();
     }
 
     function dataset(ds, id) {
@@ -84,8 +93,7 @@
     }
 
     window.SDIAgen = {
-        model: MODEL,
-        host: HOST,
+        model: modelAktif(),
         atribut: atribut,
         tersedia: tersedia,
         dataset: dataset,

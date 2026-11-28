@@ -17,9 +17,20 @@ assert.strictEqual(agen.tersedia(), true);
 window.agenPanelTersedia = () => false;
 assert.strictEqual(agen.tersedia(), false);
 window.agenPanelTersedia = () => true;
-window.location.hostname = 'kukarkab.gov3.id';
-assert.strictEqual(agen.tersedia(), false);
-window.location.hostname = 'sumenepkab.gov3.id';
+// Gerbang = slot agen dari config portal, bukan nama host: domain resmi SDI memakai .go.id.
+window.location.hostname = 'portaldata.sumenepkab.go.id';
+assert.strictEqual(agen.tersedia(), true);
+
+// Model ikut config instance: iframe slot agen membawa data-model (mis. pesut.{slug}.gov3.id).
+{
+    const dokumen = { getElementById: (id) => id === 'sidePanelAgenFrame'
+        ? { dataset: { model: 'pesut.kukarkab.gov3.id' } } : null };
+    const w2 = { agenPanelTersedia: () => true, location: { hostname: 'sdi.kukarkab.go.id' },
+        document: dokumen, console };
+    vm.runInContext(helper, vm.createContext({ window: w2, console, String, Number, document: dokumen }));
+    assert.strictEqual(w2.SDIAgen.model, 'pesut.kukarkab.gov3.id');
+    assert.strictEqual(w2.SDIAgen.atribut('q')['data-agen-model'], 'pesut.kukarkab.gov3.id');
+}
 
 const attrs = agen.atribut('pertanyaan');
 assert.strictEqual(attrs['data-agen-prompt'], 'pertanyaan');
