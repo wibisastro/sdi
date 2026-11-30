@@ -22,14 +22,16 @@
 
     <!-- SDI: SheetJS (import/export xlsx) + HyperFormula (formula Handsontable; Handsontable sendiri dimuat cubeHead) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hyperformula/dist/hyperformula.full.min.js"></script>
+    <!-- HyperFormula dipin 3.3.0 = versi yang dibundel Handsontable 18.1.3 (#11702). Tanpa pin CDN
+         menyajikan 3.5.0 yang ditimpa ke global HyperFormula milik HT18 -> engine tidak sepadan. -->
+    <script src="https://cdn.jsdelivr.net/npm/hyperformula@3.3.0/dist/hyperformula.full.min.js"></script>
 
-    <!-- SDI: CSS Handsontable. cubeHead memuat JS Handsontable tanpa pin (CDN = 18.x) tetapi masih menautkan
-         dist/handsontable.full.min.css yang DIHAPUS sejak v16 (404 -> grid tanpa styling). Sejak v16 wajib
-         CSS dasar + tema; komponen webgrid-*.vue memakai themeName: 'ht-theme-classic' (tampilan legacy).
-         Sengaja tanpa pin agar versinya selalu sama dengan JS dari cubeHead. -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable/styles/handsontable.min.css" />
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable/styles/ht-theme-classic.min.css" />
+    <!-- SDI: CSS Handsontable. Pin mayor @18 wajib mengikuti pin JS di cubeHead (#11702, framework
+         29d2800): tanpa pin CDN menyajikan CSS 19.0.0 untuk JS 18.1.3. Tautannya identik dengan
+         milik cubeHead sehingga browser hanya mengambil satu berkas; dipertahankan supaya styling
+         webgrid tetap aman bila tema portal tidak memuat cubeHead. -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable@18/styles/handsontable.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable@18/styles/ht-theme-classic.min.css" />
 
     <!-- SDI: Google Maps — loader (index.min.js = @googlemaps/js-api-loader, dipakai map-wilayah/spatial-map)
          + Maps API. Kunci di bawah warisan Kukar: batasi referrer / ganti sebelum publik (rencana §11). -->

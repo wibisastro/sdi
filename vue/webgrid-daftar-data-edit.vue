@@ -145,9 +145,9 @@
               const vm = this;
   
               const hyperformulaInstance = HyperFormula.buildEmpty({
-                // to use an external HyperFormula instance,
-                // initialize it with the `'internal-use-in-handsontable'` license key
-                licenseKey: 'internal-use-in-handsontable',
+                // external HyperFormula instance; kunci internal milik tim Handsontable
+                // tidak sah untuk pihak luar (#11702)
+                licenseKey: 'non-commercial-and-evaluation', // for non-commercial use only
               });
               this.hot = new Handsontable(this.container, {
                 formulas: {
