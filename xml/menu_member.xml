@@ -14,7 +14,7 @@
 			<icon>fa fa-table</icon>
 		</menu>
 		<menu>
-			<caption>test</caption>
+			<caption>Sekretariat</caption>
 			<url>/sdi/sekretariat</url>
 			<icon>fa fa-table</icon>
 		</menu>
