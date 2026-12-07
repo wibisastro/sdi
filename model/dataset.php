@@ -125,9 +125,25 @@ class dataset extends \Gov2lib\crudHandler
         return $_response;
     }
 
+    /**
+     * Nilai dataset ter-group per daftar_data_id (#11718) — sama seperti model/perdataset.php:
+     * setiap id yang diminta selalu punya kunci (isi [] bila tidak ada baris di level itu),
+     * dan $ids kosong tidak dikirim ke SQL sebagai "IN ()".
+     */
     function fetchDataset($ids, $wilayahLevel, $wilayahId=null, $wilayahParentId=null) {
-        $ids = implode(',', array_map('intval', $ids));
-        
+        $ids = array_values(array_map('intval', is_array($ids) ? $ids : [$ids]));
+
+        $groupedResult = [];
+        foreach ($ids as $id) {
+            $groupedResult[$id] = [];
+        }
+
+        if (!$ids) {
+            return $groupedResult;
+        }
+
+        $daftarDataId = implode(',', $ids);
+
         $where = "";
         if($wilayahLevel == 'kelurahan'){
             if($wilayahParentId){
@@ -139,10 +155,15 @@ class dataset extends \Gov2lib\crudHandler
             }
         }
 
-        $query = "SELECT * FROM {$this->tbl->dataset} WHERE daftar_data_id IN ({$ids}) AND level_label = '{$wilayahLevel}' {$where}";
-    
-        $result = \DB::query($query);
-        $groupedResult = [];
+        $query = "SELECT * FROM {$this->tbl->dataset} WHERE daftar_data_id IN ({$daftarDataId}) AND level_label = '{$wilayahLevel}' {$where}";
+
+        try {
+            $result = \DB::query($query);
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+            return $groupedResult;
+        }
+
         foreach ($result as $row) {
             $groupedResult[$row['daftar_data_id']][] = $row;
         }

@@ -1,4 +1,4 @@
-# Manifest API — sdi/perdataset v1.2.0
+# Manifest API — sdi/perdataset v1.2.1
 
 <!-- manifest:app start -->
 ```json manifest-app
@@ -7,7 +7,7 @@
   "app": "sdi",
   "mvc": "perdataset",
   "judul": "Per Data Set",
-  "versi": "1.2.0",
+  "versi": "1.2.1",
   "dibangkitkan": "2026-10-15T22:18:29+00:00",
   "generator": "gov3phpvb 0.1.0",
   "framework_min": "5.1.8",
@@ -58,12 +58,12 @@ Konteks: Pengumpulan per dataset: satu daftar data diisi untuk banyak wilayah (k
 | cmd | method | URL / body | argumen | balasan | catatan |
 |---|---|---|---|---|---|
 | accessPage | GET | /sdi/perdataset/accessPage | — | kosong bila lolos / AccessDenied: Akses Halaman ditolak. | gerbang halaman (member wajib punya penugasan OPD; admin/webmaster lolos) yang ikut terekspos sebagai cmd — dipanggil langsung hanya menguji gerbang |
-| count | GET | /sdi/perdataset/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks (opd_id sesi) yang lolos panel filter; id diabaikan |
-| table | GET | /sdi/perdataset/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'} | satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422) |
+| count | GET | /sdi/perdataset/count/{id} | wajib: id | {totalRecord} | jumlah daftar data instansi konteks (opd_id sesi) yang lolos panel filter; id diabaikan; dihitung atas FROM+JOIN+WHERE yang sama dengan `table` dan selalu `{totalRecord:int}` — `[]` saat query galat dulu menghapus slider Scroll (#11715) |
+| table | GET | /sdi/perdataset/table/{scroll}/{id} | wajib: scroll, id | array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'} | satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan; baris diurutkan `parent.id` agar offset scroll stabil (#11715) dan `fetchDataset` tidak lagi mengirim `IN ()` saat tak ada baris (#11718) |
 | getDetail | GET | /sdi/perdataset/getDetail/{id} | wajib: id | objek {jadwal_rilis, periode, referensi:[{nama}] / null, type, formula, cara_hitung, jenis, urusan, sifat, member, tanggal_buat, pertumbuhan?} | metadata satu daftar data untuk pop-up Metadata (jadwal rilis, periode, referensi, type, formula, cara hitung, jenis, urusan, sifat, pembuat); tidak memeriksa instansi pemilik |
-| detail | GET | /sdi/perdataset/detail/{id} | wajib: id | {id, data, column, list_kecamatan, column_webgrid, data_webgrid, profile} | matriks nilai kecamatan × tahun satu daftar data, sekaligus bentuk webgrid (id, kecamatan, tahun…) untuk entri tingkat kecamatan; id = daftar_data.id — BUG: data tanpa nilai kecamatan memicu galat PHP |
+| detail | GET | /sdi/perdataset/detail/{id} | wajib: id | {id, data, column, list_kecamatan, column_webgrid, data_webgrid, profile} | matriks nilai kecamatan × tahun satu daftar data, sekaligus bentuk webgrid (id, kecamatan, tahun…) untuk entri tingkat kecamatan; id = daftar_data.id; daftar data tanpa nilai kecamatan membalas sel `null`, bukan galat PHP (#11718) |
 | getDetailKelurahan | POST | `{cmd:'getDetailKelurahan', data}` → /sdi/perdataset | wajib: data | {list:[[nama, nilai…]], list_webgrid:[[id, nama, nilai…]], column_webgrid:['id','desa/kelurahan', tahun…]} | matriks nilai desa/kelurahan × tahun dalam satu kecamatan + bentuk webgrid untuk entri tingkat desa |
-| getDataWebgrid | GET | /sdi/perdataset/getDataWebgrid | — | JSON {list:[[id, nama, nilai…]], column:['id','nama', tahun…]} | isi webgrid tingkat kabupaten (mode Input Data) untuk halaman tabel terakhir (scroll dari sesi): id, nama, nilai kabupaten per tahun; mengabaikan panel filter |
+| getDataWebgrid | GET | /sdi/perdataset/getDataWebgrid | — | JSON {list:[[id, nama, nilai…]], column:['id','nama', tahun…]} | isi webgrid tingkat kabupaten (mode Input Data) untuk scroll sesi terakhir (perdataset_scroll): id, nama, nilai kabupaten per tahun; sumber baris = `table` (menghormati opd_id sesi + panel filter + urutan scroll) — dulu memakai kueri terpisah tanpa filter sehingga bisa berbeda dari tabel yang tampil (#11718) |
 | saveWebgrid | POST | `{cmd:'saveWebgrid', data}` → /sdi/perdataset | wajib: data | {class, callback:'infoSnackbar', notification:'Data Berhasil disimpan'} | TULIS: simpan nilai satu daftar data untuk banyak kecamatan/desa × tahun ke tabel dataset (+ riwayat history_dataset); tahun berstatus approved dilewati, teks non-angka jadi NULL — tidak memeriksa penugasan instansi/wilayah/data |
 | saveWebgridKabupaten | POST | `{cmd:'saveWebgridKabupaten', data}` → /sdi/perdataset | wajib: data | {class, callback:'infoSnackbar', notification} | TULIS: simpan nilai tingkat kabupaten untuk banyak daftar data × tahun (baris = [daftar_data_id, nama, nilai…]); tahun approved dilewati — tidak memeriksa instansi pemilik daftar data |
 | getKecamatan | GET | /sdi/perdataset/getKecamatan | — | JSON array [{id, nama, level_label}] | daftar kecamatan kabupaten domain (pilihan modal Rekap Semua) |
@@ -115,7 +115,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
       "wajib": [
         "id"
       ],
-      "ringkas": "jumlah daftar data instansi konteks (opd_id sesi) yang lolos panel filter; id diabaikan",
+      "ringkas": "jumlah daftar data instansi konteks (opd_id sesi) yang lolos panel filter; id diabaikan; selalu {totalRecord:int} (#11715)",
       "balasan": "{totalRecord}"
     },
     "table": {
@@ -125,7 +125,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
         "scroll",
         "id"
       ],
-      "ringkas": "satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan — BUG: filter tanpa hasil memicu galat SQL `IN ()` (422)",
+      "ringkas": "satu halaman daftar data instansi konteks + kolom nilai kabupaten per tahun; scroll disimpan ke sesi (perdataset_scroll) untuk getDataWebgrid; id diabaikan; baris diurutkan parent.id (#11715) dan fetchDataset tidak lagi mengirim IN () saat tak ada baris (#11718)",
       "balasan": "array baris {id, nama, jenis, opd, satuan, wilayah_id, <tahun>: nilai…} / {data:'empty', level:'1'}"
     },
     "getDetail": {
@@ -143,7 +143,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
       "wajib": [
         "id"
       ],
-      "ringkas": "matriks nilai kecamatan × tahun satu daftar data, sekaligus bentuk webgrid (id, kecamatan, tahun…) untuk entri tingkat kecamatan; id = daftar_data.id — BUG: data tanpa nilai kecamatan memicu galat PHP",
+      "ringkas": "matriks nilai kecamatan × tahun satu daftar data, sekaligus bentuk webgrid (id, kecamatan, tahun…) untuk entri tingkat kecamatan; id = daftar_data.id; daftar data tanpa nilai kecamatan membalas sel null, bukan galat PHP (#11718)",
       "balasan": "{id, data, column, list_kecamatan, column_webgrid, data_webgrid, profile}"
     },
     "getDetailKelurahan": {
@@ -166,7 +166,7 @@ Alur: **rincian** table → detail · **filter** filterFields → filterApply �
       "method": "GET",
       "uri": "/sdi/perdataset/getDataWebgrid",
       "wajib": [],
-      "ringkas": "isi webgrid tingkat kabupaten (mode Input Data) untuk halaman tabel terakhir (scroll dari sesi): id, nama, nilai kabupaten per tahun; mengabaikan panel filter",
+      "ringkas": "isi webgrid tingkat kabupaten (mode Input Data) untuk scroll sesi terakhir (perdataset_scroll): id, nama, nilai kabupaten per tahun; sumber baris = table (opd_id sesi + panel filter + urutan scroll) — dulu kueri terpisah tanpa filter (#11718)",
       "balasan": "JSON {list:[[id, nama, nilai…]], column:['id','nama', tahun…]}"
     },
     "saveWebgrid": {

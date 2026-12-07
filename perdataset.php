@@ -112,7 +112,7 @@ class perdataset extends \Gov2lib\api {
             foreach($getColumnTahun as $i => $x){
                 $tahun = $x['nama'];
 
-                $searchDataset = array_filter($dataset[$id], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
+                $searchDataset = array_filter($dataset[$id] ?? [], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
                     return $x['kec_id'] == $wilayahId && $x['level_label'] == $wilayahLevel && $x['periode_tahun'] == $tahun;
                 });
 
@@ -174,7 +174,7 @@ class perdataset extends \Gov2lib\api {
             foreach($getColumnTahun as $i => $x){
                 $tahun = $x['nama'];
 
-                $searchDataset = array_filter($dataset[$id], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
+                $searchDataset = array_filter($dataset[$id] ?? [], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
                     return $x['kel_id'] == $wilayahId && $x['level_label'] == $wilayahLevel && $x['periode_tahun'] == $tahun;
                 });
 
@@ -200,56 +200,39 @@ class perdataset extends \Gov2lib\api {
         return $doc->responseGet($result);
     }
 
+    /**
+     * Isi webgrid tingkat kabupaten untuk mode Input Data (#11718).
+     * Sumber baris = browse(): sama dengan baris yang sedang tampil di tabel (OPD konteks +
+     * panel filter + urutan scroll deterministik). Dulu memakai getData() yang hanya memfilter
+     * opd_id, tanpa panel filter dan tanpa urutan, sehingga webgrid bisa berisi baris yang berbeda
+     * dari tabel dan gagal pada scroll tertentu.
+     */
     function getDataWebgrid(){
-        global $self, $config;
+        global $self, $doc;
 
-        $scroll = $self->ses->val['perdataset_scroll'];
-        $wilayahId = trim((string) ($config->domain->attr['id'] ?? ''));
-
-        $getColumnTahun = $self->getOptionsTahun();
+        $scroll = (int) ($self->ses->val['perdataset_scroll'] ?? 1);
 
         $columnTahun = [];
-        foreach($getColumnTahun as $key => $value){
+        foreach($self->getOptionsTahun() as $value){
             array_push($columnTahun, $value['nama']);
         }
 
-        $data = $self->getData($scroll);
-        $ids = array_column($data, 'id');
-
-        $dataset = $self->fetchDataset($ids, 'kabupaten', $wilayahId);
-
         $list = [];
-        foreach($data as $value){
-            $id = $value['id'];
-            
+        foreach($self->browse($scroll) as $value){
             $arrNilai = [];
-            foreach($columnTahun as $i => $x){
-                $tahun = $x;
-
-                $searchDataset = array_filter($dataset[$id], function($x) use ($tahun) {
-                    return $x['periode_tahun'] == $tahun;
-                });
-
-                $nilai = null;
-                if($searchDataset){
-                    $foundDataset = reset($searchDataset);
-                    $nilai = $foundDataset['nilai'];
-                }
-
-                $arrNilai[] = $nilai;
+            foreach($columnTahun as $tahun){
+                $arrNilai[] = $value[$tahun] ?? null;
             }
 
-            $list[] = array_merge([$id], [$value['nama']], $arrNilai);
+            $list[] = array_merge([$value['id']], [$value['nama']], $arrNilai);
         }
-
-        $column = array_merge(['id'],['nama'], $columnTahun);
 
         $result = [
             'list' => $list,
-            'column' => $column
+            'column' => array_merge(['id'],['nama'], $columnTahun)
         ];
 
-        return $result;
+        return $doc->responseGet($result);
     }
 
     function saveWebgrid($vars){
@@ -279,18 +262,18 @@ class perdataset extends \Gov2lib\api {
                     $tahun = $x['nama'];
                     $nilai = $value[$i] ?? null;
 
-                    $searchStatus = array_filter($listStatus, function($x) use ($tahun) {
+                    $searchStatus = array_filter($listStatus ?? [], function($x) use ($tahun) {
                         return $x['periode_tahun'] == $tahun;
                     });
                     $foundStatus = reset($searchStatus);
-                    $status = $foundStatus['nama'];
+                    $status = $foundStatus['nama'] ?? null;
 
                     if($status != 'approved'){
-                        $searchDataset = array_filter($dataset, function($x) use ($tahun) {
+                        $searchDataset = array_filter($dataset ?? [], function($x) use ($tahun) {
                             return $x['periode_tahun'] == $tahun;
                         });
                         $foundDataset = reset($searchDataset);
-                        $nilaiOld = $foundDataset['nilai'];
+                        $nilaiOld = $foundDataset['nilai'] ?? null;
                         
                         if($nilaiOld !== $nilai){
                             $self->generateHistoryDataset($id, $wilayahId, $wilayah['level_label'], $nilaiOld, $tahun);
@@ -352,18 +335,18 @@ class perdataset extends \Gov2lib\api {
                     $tahun = $x['nama'];
                     $nilai = $value[$i] ?? null;
 
-                    $searchStatus = array_filter($listStatus, function($x) use ($tahun) {
+                    $searchStatus = array_filter($listStatus ?? [], function($x) use ($tahun) {
                         return $x['periode_tahun'] == $tahun;
                     });
                     $foundStatus = reset($searchStatus);
-                    $status = $foundStatus['nama'];
+                    $status = $foundStatus['nama'] ?? null;
 
                     if($status != 'approved'){
-                        $searchDataset = array_filter($dataset, function($x) use ($tahun) {
+                        $searchDataset = array_filter($dataset ?? [], function($x) use ($tahun) {
                             return $x['periode_tahun'] == $tahun;
                         });
                         $foundDataset = reset($searchDataset);
-                        $nilaiOld = $foundDataset['nilai'];
+                        $nilaiOld = $foundDataset['nilai'] ?? null;
 
                         if($nilaiOld !== $nilai){
                             $self->generateHistoryDataset($id, $wilayahId, 'kabupaten', $nilaiOld, $tahun);
@@ -455,7 +438,7 @@ class perdataset extends \Gov2lib\api {
         foreach($getColumnTahun as $key => $value){
             $tahun = $value['nama'];
 
-            $searchDataset = array_filter($datasetKab[$id], function($x) use ($tahun) {
+            $searchDataset = array_filter($datasetKab[$id] ?? [], function($x) use ($tahun) {
                 return $x['periode_tahun'] == $tahun;
             });
 

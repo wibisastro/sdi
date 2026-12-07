@@ -172,9 +172,30 @@ class perdataset extends \Gov2lib\crudHandler {
         return $_response;
     }
 
+    /**
+     * Nilai dataset ter-group per daftar_data_id (#11715/#11718).
+     *
+     * Dua hal yang dikunci di sini:
+     *  - setiap id yang diminta SELALU punya kunci (isi [] bila tidak ada baris dataset di level itu);
+     *    dulu kuncinya hilang sehingga $dataset[$id] = null dan array_filter() di controller
+     *    melempar TypeError -> 500 "An error occurred processing your request".
+     *  - $ids kosong tidak dikirim ke SQL: dulu menghasilkan "IN ()" -> MeekroDBException;
+     *    di browse() tertangkap (422), di getDataWebgrid() tidak -> 500 pesan generik.
+     */
     function fetchDataset($ids, $wilayahLevel, $wilayahId=null, $wilayahParentId=null) {
-        $ids = implode(',', array_map('intval', $ids));
-        
+        $ids = array_values(array_map('intval', is_array($ids) ? $ids : [$ids]));
+
+        $groupedResult = [];
+        foreach ($ids as $id) {
+            $groupedResult[$id] = [];
+        }
+
+        if (!$ids) {
+            return $groupedResult;
+        }
+
+        $daftarDataId = implode(',', $ids);
+
         $where = "";
         if($wilayahLevel == 'kelurahan'){
             if($wilayahParentId){
@@ -186,10 +207,15 @@ class perdataset extends \Gov2lib\crudHandler {
             }
         }
 
-        $query = "SELECT * FROM {$this->tbl->dataset} WHERE daftar_data_id IN ({$ids}) AND level_label = '{$wilayahLevel}' {$where}";
-    
-        $result = \DB::query($query);
-        $groupedResult = [];
+        $query = "SELECT * FROM {$this->tbl->dataset} WHERE daftar_data_id IN ({$daftarDataId}) AND level_label = '{$wilayahLevel}' {$where}";
+
+        try {
+            $result = \DB::query($query);
+        } catch (\MeekroDBException $e) {
+            $this->exceptionHandler($e->getMessage());
+            return $groupedResult;
+        }
+
         foreach ($result as $row) {
             $groupedResult[$row['daftar_data_id']][] = $row;
         }

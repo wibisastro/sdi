@@ -91,7 +91,7 @@ class dataset extends \Gov2lib\api {
             foreach($getColumnTahun as $i => $x){
                 $tahun = $x['nama'];
 
-                $searchDataset = array_filter($dataset[$id], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
+                $searchDataset = array_filter($dataset[$id] ?? [], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
                     return $x['kec_id'] == $wilayahId && $x['level_label'] == $wilayahLevel && $x['periode_tahun'] == $tahun;
                 });
 
@@ -139,7 +139,7 @@ class dataset extends \Gov2lib\api {
             foreach($getColumnTahun as $i => $x){
                 $tahun = $x['nama'];
 
-                $searchDataset = array_filter($dataset[$id], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
+                $searchDataset = array_filter($dataset[$id] ?? [], function($x) use ($wilayahId, $wilayahLevel, $tahun) {
                     return $x['kel_id'] == $wilayahId && $x['level_label'] == $wilayahLevel && $x['periode_tahun'] == $tahun;
                 });
 
