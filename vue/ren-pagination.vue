@@ -57,8 +57,14 @@
         },
         computed: {
             scrolls: function () {
-                let totalScroll = Math.floor(this.totalRecord / this.scrollInterval);
-                if (this.totalRecord % this.scrollInterval) { totalScroll++; }
+                // #11715: totalRecord/scrollInterval yang hilang atau bukan angka membuat NaN;
+                // parseInt(NaN)=0 di ren-scroll -> v-if "scrolls > 1" false -> slider hilang.
+                let total = Number(this.totalRecord);
+                let interval = Number(this.scrollInterval);
+                if (!Number.isFinite(total) || total <= 0) { return 0; }
+                if (!Number.isFinite(interval) || interval <= 0) { return 0; }
+                let totalScroll = Math.floor(total / interval);
+                if (total % interval) { totalScroll++; }
                 return totalScroll;
             },
             pages: function () {
@@ -87,7 +93,9 @@
                 this.firstPage = data;
             },
             setTotalRecord(data) {
-                this.totalRecord = data['totalRecord'];
+                // /count boleh membalas [] atau string (halaman galat) — jangan sampai NaN merambat
+                // ke ren-scroll dan menghapus slider (#11715).
+                this.totalRecord = Number(data && data['totalRecord']) || 0;
                 // Per instance untuk komponen scroll (#11233); 'setScroll' global tetap
                 // dikirim untuk pendengar lama (gov2tablerows-bs4).
                 eventBus.$emit(`setScroll${this.instance}`, this.scrolls);

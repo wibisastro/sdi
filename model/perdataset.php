@@ -85,36 +85,54 @@ class perdataset extends \Gov2lib\crudHandler {
             },';
     }
 
+    /**
+     * Sumber baris yang sama untuk browse() dan getCounts() (#11715).
+     * Jumlah scroll dihitung dari COUNT atas baris yang sama dengan yang dijelajahi slider;
+     * bila keduanya memakai FROM/WHERE berbeda, scroll terakhir bisa hilang walau datanya ada.
+     */
+    private function browseFrom (): string
+    {
+        return "FROM {$this->tbl->table} parent
+                LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
+                LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id";
+    }
+
+    /** Prefiks WHERE per-OPD; digabung WhereClause filter panel (%l) oleh pemanggil. */
+    private function browseWhere (): string
+    {
+        global $self;
+
+        $dsnId = (int) $this->dsn_id;
+        $dsn = (string) $this->dsn;
+
+        // if($self->ses->val['is_tagging_opd'] && ($dsn == 'bps' || $dsn == 'diskominfo')){
+        //     return "";
+        // }
+
+        return $dsnId ? "parent.opd_id = {$dsnId} AND" : "";
+    }
+
     function browse ($scroll): array
     {
         global $self, $config;
 
         $limit = $this->scroll((int)($scroll ?? 1));
 
-        $dsnId = (int) $this->dsn_id;
-        $dsn = (string) $this->dsn;
         $wilayahId = trim($config->domain->attr['id']);
 
         $getColumnTahun = $this->getOptionsTahun();
 
         $_response = [];
 
-        $where = "";
-        if($dsnId){
-            $where = "parent.opd_id = {$dsnId} AND";
-        }
-
-        // if($self->ses->val['is_tagging_opd'] && ($dsn == 'bps' || $dsn == 'diskominfo')){
-        //     $where = "";
-        // }
+        $where = $this->browseWhere();
 
         $search = $this->searchField();
 
+        // ORDER BY: tanpa urutan, LIMIT offset,interval tidak deterministik antar scroll
+        // (baris bisa terlewat atau muncul dua kali) — scroll terakhir tak pernah tersedia (#11715).
         $q = "SELECT parent.id, parent.nama, parent.jenis, kl.nama as opd, satuan.nama as satuan
-                FROM {$this->tbl->table} parent
-                LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
-                LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
-                WHERE {$where} %l LIMIT $limit";
+                {$this->browseFrom()}
+                WHERE {$where} %l ORDER BY parent.id LIMIT $limit";
 
         try {
             $result = \DB::query($q, $search);
@@ -194,35 +212,31 @@ class perdataset extends \Gov2lib\crudHandler {
         return $response;
     }
 
+    /**
+     * Selalu mengembalikan {totalRecord:int} (#11715).
+     * Dulu mengembalikan [] saat query galat: ren-pagination membaca data['totalRecord'] yang
+     * menjadi undefined -> scrolls NaN -> parseInt NaN = 0 -> v-if "scrolls > 1" false ->
+     * slider Scroll hilang seluruhnya (preseden sama di #11236).
+     */
     function getCounts ()
     {
-        global $self;
-
-        $dsnId = (int) $this->dsn_id;
-        $dsn = (string) $this->dsn;
-
-        $result = [];
-
-        $where = "";
-        if($dsnId){
-            $where = "parent.opd_id={$dsnId} AND";
-        }
-
-        // if($self->ses->val['is_tagging_opd'] && $dsn == 'bps'){
-        //     $where = "";
-        // }
+        $where = $this->browseWhere();
 
         $search = $this->searchField();
 
         $q = "SELECT COUNT(*) as totalRecord
-                FROM {$this->tbl->table} parent WHERE {$where} %l";
+                {$this->browseFrom()} WHERE {$where} %l";
+
+        $totalRecord = 0;
 
         try {
             $result = \DB::queryFirstRow($q, $search);
+            $totalRecord = (int) ($result['totalRecord'] ?? 0);
         } catch (\MeekroDBException $e) {
             $this->exceptionHandler($e->getMessage());
         }
-        return $result;
+
+        return ['totalRecord' => $totalRecord];
     }
 
     /** Filter panel M9 (json/perdataset_filter.json); nilai lewat placeholder, field digabung AND. */
