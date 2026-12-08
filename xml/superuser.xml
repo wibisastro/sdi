@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Webmaster tetap (permintaan Wibi 29 Nov 2026, #11616): dinaikkan DI MEMORI saat membuka app ini
+     (gov2session::checkSuperuser), tidak bergantung pada kolom role tabel member — role tetap sama
+     walau DB login pindah (sdi_staging -> sdi_kukarkab). Isi <account_id> = kolom account_id tabel member. -->
 <superuser>
-    <!-- Isi account_id Beo penguji di sini agar lolos authenticate('admin'/'webmaster')
-         tanpa mengubah tabel member master (rencana/sdi-staging.md §5). -->
     <role name="webmaster">
-        <account_id>4</account_id> <!-- Wibisono Sastrodiwiryo (wibi@alumni.ui.ac.id) — penguji staging #10801 -->
-        <!-- <account_id>52</account_id> -->
+        <account_id>4</account_id>      <!-- webmaster alumni -->
+        <account_id>100001</account_id> <!-- webmaster cybergl -->
+        <account_id>7</account_id>      <!-- webmaster gmail -->
+        <account_id>2</account_id>      <!-- webmaster cybergl -->
+        <account_id>14</account_id>     <!-- webmaster -->
+        <account_id>1043</account_id>   <!-- webmaster -->
+        <account_id>100045</account_id> <!-- webmaster -->
     </role>
-    <!-- <role name="admin">
-        <account_id>9</account_id>
-    </role> -->
-    <!-- <role name="member">
-        <account_id>10</account_id>
-    </role> -->
 </superuser>
