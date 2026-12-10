@@ -7,6 +7,7 @@ use App\sdi\lib\DSSDClientException;
 use App\sdi\lib\GetDSSDParameter;
 use App\sdi\lib\PushDSSDPayload;
 use App\sdi\lib\PushDSSDParameter;
+use App\sdi\lib\Rahasia;
 
 class ewalidata_ref_dssd extends basemodel
 {
@@ -50,7 +51,8 @@ class ewalidata_ref_dssd extends basemodel
     {
         parent::__construct();
         $this->kodepemda = "6402";
-        $this->apikey = "KUNCI-DSSD-DIHAPUS";
+        $this->apikey = Rahasia::baca('SDI_DSSD_API_KEY', 'dssd.secret');
+        if ($this->apikey === '') { error_log('sdi.ewalidata_ref_dssd: SDI_DSSD_API_KEY / xml/dssd.secret belum dikonfigurasi'); }
         $this->client = new DSSDClient($this->apikey);
 
         $this->tbl->table = $this->tbl->dssd_ref;

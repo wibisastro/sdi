@@ -8,6 +8,14 @@
 # Rahasia pertukaran sesi agen (MCP gov3sdi) — manual di server, JANGAN di-commit (rencana/gov3sdi-mcp.md)
 xml/agen.secret
 
+# Kunci server-side: DSSD ewalidata (lib/Rahasia.php) dan Xendit payment.
+# Set env SDI_DSSD_API_KEY / SDI_XENDIT_SECRET_KEY, atau tulis berkas di bawah (isi = kunci saja).
+xml/dssd.secret
+xml/xendit.secret
+
+# Kunci Google Maps (client-side) — salin js/_sdi-kunci.dev.js menjadi js/sdi-kunci.js di server
+js/sdi-kunci.js
+
 # Snapshot data Pemanfaatan/beranda — dibangkitkan admin di server (model/pemanfaatan.php::bangkitkan), bukan kode
 json/pemanfaatan/
 

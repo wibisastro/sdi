@@ -2,6 +2,7 @@
 
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Client;
+use App\sdi\lib\Rahasia;
 
 class payment extends \Gov2lib\api {
 
@@ -49,7 +50,8 @@ class payment extends \Gov2lib\api {
     function qrCode($total){
         global $self;
 
-        $username = "KUNCI-XENDIT-DIHAPUS";
+        $username = Rahasia::baca('SDI_XENDIT_SECRET_KEY', 'xendit.secret');
+        if ($username === '') { throw new \RuntimeException('SDI_XENDIT_SECRET_KEY / xml/xendit.secret belum dikonfigurasi'); }
         $password = '';
         $authToken = base64_encode("$username:$password");
 

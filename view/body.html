@@ -33,10 +33,12 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable@18/styles/handsontable.min.css" />
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable@18/styles/ht-theme-classic.min.css" />
 
-    <!-- SDI: Google Maps — loader (index.min.js = @googlemaps/js-api-loader, dipakai map-wilayah/spatial-map)
-         + Maps API. Kunci di bawah warisan Kukar: batasi referrer / ganti sebelum publik (rencana §11). -->
+    <!-- SDI: Google Maps — loader (index.min.js = @googlemaps/js-api-loader, dipakai map-wilayah/spatial-map/pop-up-map).
+         Kunci Maps tidak ada di repo (syarat hosting publik GitHub): dibaca dari js/sdi-kunci.js (gitignored;
+         salin dari js/_sdi-kunci.dev.js lalu isi kuncinya di server) → window.SDI_PETA_KUNCI. Maps API dimuat
+         oleh loader di komponen vue, bukan lewat tautan maps/api/js di sini (dulu dobel muat + kunci telanjang). -->
+    <script src="{{ webroot }}/{{ pageID }}/js/sdi-kunci.js?v=staging-2026-12-10"></script>
     <script src="{{ webroot }}/js/index.min.js"></script>
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key=KUNCI-MAPS-DIHAPUS"></script>
 {% endblock %}
 
 {# Dieksekusi setelah dist/main.js, sebelum phpvb.createPageApp() dipanggil cubeLayout. #}

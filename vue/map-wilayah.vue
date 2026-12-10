@@ -20,7 +20,7 @@ module.exports  = {
     methods: {
         loader: function() {
             return new google.maps.plugins.loader.Loader({
-                apiKey: 'KUNCI-MAPS-DIHAPUS'
+                apiKey: window.SDI_PETA_KUNCI
             }).load()
         },
         initialize: function(){
