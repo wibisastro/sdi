@@ -1,8 +1,8 @@
-# SDI — aplikasi Satu Data Indonesia untuk pemerintah daerah
+# SDI — aplikasi Satu Data Indonesia untuk instansi pemerintah
 
 Aplikasi web **`sdi`** untuk pengelolaan, publikasi (DCAT), dan pemanfaatan data satu data
-pemerintah daerah (kabupaten/kota). Implementasi pertama berjalan untuk Kabupaten Sumenep;
-aplikasinya dibuat agar dipakai daerah lain — identitas daerah (wilayah, instansi, DSN, menu)
+instansi pemerintah (pusat maupun daerah). Implementasi pertama berjalan untuk Kabupaten Sumenep;
+aplikasinya dibuat agar dipakai instansi lain — identitas instansi (wilayah, instansi, DSN, menu)
 datang dari konfigurasi server, bukan dari kode.
 
 Repositori ini adalah mirror publik dengan riwayat commit lengkap sebagai bukti penciptaan dan
@@ -43,7 +43,7 @@ login SSO **Beo** (`beo.gov3.id`). Komponen gov2* pendukung ada di akun GitHub y
    - `js/sdi-kunci.js` (salin dari `js/_sdi-kunci.dev.js`) — kunci Google Maps
    - `SDI_AGEN_SECRET` atau `xml/agen.secret` — gerbang sesi agen MCP
 4. Petakan domain → app `sdi` di `core/config/config.dev.xml` pada instance server, beserta
-   registry wilayah/instansi daerah yang bersangkutan.
+   registry wilayah/instansi yang bersangkutan.
 
 ## Keamanan
 
