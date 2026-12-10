@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEMPLAT. Isi xml/superuser.xml dengan akun webmaster instansi Anda.
+     Akun yang dinaikkan menjadi webmaster DI MEMORI saat membuka app (gov2session::checkSuperuser),
+     tanpa bergantung pada kolom role tabel member. Isi <account_id> = kolom account_id tabel member. -->
+<superuser>
+    <role name="webmaster">
+        <account_id>0</account_id> <!-- ganti dengan account_id webmaster instansi Anda -->
+    </role>
+</superuser>

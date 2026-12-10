@@ -13,7 +13,7 @@ kronologi pengerjaan karya (keperluan hak cipta).
 | Pencipta / pemegang hak cipta | Wibisono Sastrodiwiryo (CyberGL) |
 | Tahun cipta | 2026 |
 | Status | *staging* — implementasi aktif: `sumenepkab.gov3.id` |
-| Lisensi | Tertutup, lihat [LICENSE](LICENSE) |
+| Lisensi | [GNU AGPL-3.0](LICENSE) |
 | Kerangka | [phpVB v5.1.x](https://github.com/wibisastro/phpVB) |
 
 ## Fungsi utama
@@ -42,7 +42,9 @@ login SSO **Beo** (`beo.gov3.id`). Komponen gov2* pendukung ada di akun GitHub y
    - `SDI_DSSD_API_KEY` atau `xml/dssd.secret` — kunci DSSD/e-Walidata
    - `js/sdi-kunci.js` (salin dari `js/_sdi-kunci.dev.js`) — kunci Google Maps
    - `SDI_AGEN_SECRET` atau `xml/agen.secret` — gerbang sesi agen MCP
-4. Petakan domain → app `sdi` di `core/config/config.dev.xml` pada instance server, beserta
+4. Ganti isi `xml/superuser.xml` dengan akun webmaster instansi Anda (templat: `xml/_superuser.xml`);
+   isi bawaan adalah akun implementasi pertama.
+5. Petakan domain → app `sdi` di `core/config/config.dev.xml` pada instance server, beserta
    registry wilayah/instansi yang bersangkutan.
 
 ## Keamanan
@@ -51,8 +53,24 @@ Kunci API dan kredensial DSN **tidak** disimpan di repo ini (lihat `.gitignore` 
 Semua berkas rahasia dibuat manual di server. Kunci yang pernah ada di riwayat commit lama sudah
 diganti dan dihapus dari riwayat.
 
+## Lisensi
+
+Hak Cipta (c) 2026 Wibisono Sastrodiwiryo.
+
+Program ini adalah perangkat lunak bebas: Anda boleh menyebarluaskan dan/atau mengubahnya menurut ketentuan
+[GNU Affero General Public License versi 3](LICENSE) sebagaimana diterbitkan Free Software Foundation.
+Instansi pemerintah, pusat maupun daerah, atau pihak lain boleh memakai, mengubah, dan menjalankan program
+ini; bila versi yang diubah dijalankan sebagai layanan jaringan, kode sumber versi itu wajib disediakan bagi
+penggunanya (Pasal 13 AGPL-3.0). Program ini disebarluaskan dengan harapan bermanfaat, tetapi TANPA JAMINAN APA PUN.
+
 ## Kredit & authorship
 
-- **Pencipta / pemegang hak cipta:** Wibisono Sastrodiwiryo (CyberGL).
+- **Pencipta / pemegang hak cipta:** Wibisono Sastrodiwiryo (CyberGL; E-Government Research Lab, Universitas Indonesia).
 - **Kontribusi agen** (tercatat sebagai author commit): `gov3code`, `Agen Sandbox`, `Agen Pesut`.
-- Sebagian pengerjaan dibantu asisten AI; tercatat pada trailer `Co-Authored-By` di commit terkait.
+
+## Pernyataan penggunaan AI
+
+Sebagian kode, dokumentasi, dan pengujian dalam repositori ini disusun dengan bantuan alat AI
+generatif (Claude, Anthropic) dan agen pengembang yang tercatat sebagai author commit; commit
+terkait ditandai trailer `Co-Authored-By`. Rancangan, keputusan, dan pemeriksaan akhir dilakukan
+pencipta, yang bertanggung jawab penuh atas program ini.
