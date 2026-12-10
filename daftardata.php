@@ -198,7 +198,7 @@ class daftardata extends \Gov2lib\api {
         date_default_timezone_set('Asia/Jakarta');
         $date = date("Y-m-d H:i:s");
 
-        $scroll = $self->ses->val['daftar_data_scroll'];
+        $scroll = $self->ses->val['daftar_data_scroll'] ?? 1;
 
         $param = [
             'scroll' => $scroll,
@@ -234,7 +234,7 @@ class daftardata extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title        
         $xlsx->writeSheetRow('Sheet 1', $labels);
@@ -257,7 +257,7 @@ class daftardata extends \Gov2lib\api {
         date_default_timezone_set('Asia/Jakarta');
         $date = date("Y-m-d H:i:s");
 
-        $scroll = $self->ses->val['daftar_data_scroll'];
+        $scroll = $self->ses->val['daftar_data_scroll'] ?? 1;
 
         $param = [
             'scroll' => $scroll
@@ -292,7 +292,7 @@ class daftardata extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title        
         $xlsx->writeSheetRow('Sheet 1', $labels);

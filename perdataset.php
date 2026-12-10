@@ -475,7 +475,7 @@ class perdataset extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title      
         $colId = ['ID', $daftarData['id']];

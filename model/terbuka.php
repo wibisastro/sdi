@@ -151,7 +151,7 @@ class terbuka extends \Gov2lib\crudHandler
             }
 
             $isLimit = "";
-            if($vars['type'] != 'all'){
+            if(($vars['type'] ?? '') != 'all'){
                 $isLimit = "LIMIT {$limit}";
             }
 
@@ -175,7 +175,7 @@ class terbuka extends \Gov2lib\crudHandler
                 $_response[$key]=$val;
 
                 $val['referensi'] = $this->getReferensi($val);
-                $val['wilayah_id'] = $wilayahId;
+                $val['wilayah_id'] = $parentId;
 
                 $arrTahun = [];
                 foreach($getColumnTahun as $i => $x){

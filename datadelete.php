@@ -90,7 +90,7 @@ class datadelete extends \Gov2lib\api {
         date_default_timezone_set('Asia/Jakarta');
         $date = date("Y-m-d H:i:s");
 
-        $scroll = $self->ses->val['datadelete_scroll'];
+        $scroll = $self->ses->val['datadelete_scroll'] ?? 1;
 
         $param = [
             'scroll' => $scroll,
@@ -130,20 +130,22 @@ class datadelete extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title        
         $xlsx->writeSheetRow('Sheet 1', $labels);
         $row_index++;
         
         foreach($data as $row) {
-            $referensiIds = explode(",", $row['referensi_id']);
+            $referensiIds = array_filter(array_map('trim', explode(",", (string) ($row['referensi_id'] ?? ''))), 'strlen');
 
             $referensi = [];
             foreach($referensiIds as $key => $value){
                 $ref = $self->getReferensiById($value);
 
-                $referensi[] = $ref['nama'];
+                if (!empty($ref['nama'])) {
+                    $referensi[] = $ref['nama'];
+                }
             }
 
             unset($row['id']);
@@ -166,7 +168,7 @@ class datadelete extends \Gov2lib\api {
         date_default_timezone_set('Asia/Jakarta');
         $date = date("Y-m-d H:i:s");
 
-        $scroll = $self->ses->val['datadelete_scroll'];
+        $scroll = $self->ses->val['datadelete_scroll'] ?? 1;
 
         $param = [
             'scroll' => $scroll
@@ -204,20 +206,22 @@ class datadelete extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title        
         $xlsx->writeSheetRow('Sheet 1', $labels);
         $row_index++;
         
         foreach($data as $row) {
-            $referensiIds = explode(",", $row['referensi_id']);
+            $referensiIds = array_filter(array_map('trim', explode(",", (string) ($row['referensi_id'] ?? ''))), 'strlen');
 
             $referensi = [];
             foreach($referensiIds as $key => $value){
                 $ref = $self->getReferensiById($value);
 
-                $referensi[] = $ref['nama'];
+                if (!empty($ref['nama'])) {
+                    $referensi[] = $ref['nama'];
+                }
             }
 
             unset($row['id']);

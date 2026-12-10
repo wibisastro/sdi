@@ -570,7 +570,7 @@ class produsendata extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         $list = $self->getDaftarDataAll();
         $listKabupaten = $self->getDatasetKabupaten();
@@ -581,7 +581,7 @@ class produsendata extends \Gov2lib\api {
 
             $referensi = $self->getReferensiByIds($value['referensi_id']);
 
-            $datasetKab = $listKabupaten[$id];
+            $datasetKab = $listKabupaten[$id] ?? [];
             
             $xlsx->writeSheetRow($id, ['ID', $id]);
             $xlsx->writeSheetRow($id, ['NO INDIKATOR', $value['kodeindikator']]);
@@ -593,7 +593,7 @@ class produsendata extends \Gov2lib\api {
             $xlsx->writeSheetRow($id, []);
             $xlsx->writeSheetRow($id, ['KECAMATAN', 'KELURAHAN', 'NILAI']);
             $xlsx->writeSheetRow($id, []);
-            $xlsx->writeSheetRow($id, ['TOTAL', null, $datasetKab[0]['nilai']]);
+            $xlsx->writeSheetRow($id, ['TOTAL', null, $datasetKab[0]['nilai'] ?? null]);
 
             $kecamatan = $listKecamatan[$id] ?? [];
             foreach($kecamatan as $xKec){

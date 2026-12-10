@@ -86,7 +86,7 @@ class terbatas extends \Gov2lib\api {
 
         $wilayahId = $self->setRememberId(-1);
         $wilayah = $self->getWilayahById($wilayahId);
-        $scroll = $self->ses->val['terbatas_scroll'];
+        $scroll = $self->ses->val['terbatas_scroll'] ?? 1;
 
         $param = [
             'id' => $wilayahId,
@@ -128,7 +128,7 @@ class terbatas extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title        
         $xlsx->writeSheetRow('Sheet 1', $labels);
@@ -153,7 +153,7 @@ class terbatas extends \Gov2lib\api {
 
         $wilayahId = $self->setRememberId(-1);
         $wilayah = $self->getWilayahById($wilayahId);
-        $scroll = $self->ses->val['terbatas_scroll'];
+        $scroll = $self->ses->val['terbatas_scroll'] ?? 1;
 
         $param = [
             'id' => $wilayahId,
@@ -194,7 +194,7 @@ class terbatas extends \Gov2lib\api {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $xlsx = new \Gov2lib\XLSXWriter();
+        $xlsx = new \App\sdi\lib\XLSXWriter();
 
         // section doc title        
         $xlsx->writeSheetRow('Sheet 1', $labels);

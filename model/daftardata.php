@@ -111,12 +111,12 @@ class daftardata extends \Gov2lib\crudHandler
 
         $search = $this->searchField();
 
-        if($_SESSION['is_search'] == 1){
+        if(($_SESSION['is_search'] ?? 0) == 1){
             $vars['type'] = 'all';
         }
 
         $isLimit = "";
-        if($vars['type'] != 'all'){
+        if(($vars['type'] ?? '') != 'all'){
             $isLimit = "LIMIT {$limit}";
         }
 

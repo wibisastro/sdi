@@ -62,7 +62,7 @@ class datadelete extends \Gov2lib\crudHandler
         }
 
         $isLimit = "";
-        if($vars['type'] != 'all'){
+        if(($vars['type'] ?? '') != 'all'){
             $isLimit = "LIMIT {$limit}";
         }
 

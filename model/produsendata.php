@@ -294,9 +294,15 @@ class produsendata extends \Gov2lib\crudHandler
     function getReferensiByIds($refId){
         global $doc, $self;
 
-        $result = [];
+        $ids = array_filter(array_map('intval', explode(',', (string) $refId)));
+        if (empty($ids)) {
+            return '';
+        }
+
+        $result = '';
         try {
-            $_query ="SELECT * FROM {$this->tbl->ref_referensi} WHERE id IN ({$refId})";
+            $idList = implode(',', $ids);
+            $_query ="SELECT * FROM {$this->tbl->ref_referensi} WHERE id IN ({$idList})";
             $_response = \DB::query($_query);
 
             $list = [];
