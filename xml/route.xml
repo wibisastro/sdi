@@ -1744,27 +1744,6 @@
 
 	<route>
 		<method>GET</method>
-		<uri>/sdi/payment</uri>
-		<handler>sdi\model\payment</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/payment/{cmd}[/{id}]</uri>
-		<handler>sdi\model\payment</handler>
-	</route>
-	<route>
-		<method>GET</method>
-		<uri>/sdi/payment/{cmd}/{scroll}/[{id}]</uri>
-		<handler>sdi\model\payment</handler>
-	</route>
-	<route>
-		<method>POST</method>
-		<uri>/sdi/payment</uri>
-		<handler>sdi\model\payment</handler>
-	</route>
-
-	<route>
-		<method>GET</method>
 		<uri>/sdi/document</uri>
 		<handler>sdi\model\document</handler>
 	</route>
