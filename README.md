@@ -72,4 +72,5 @@ penggunanya (Pasal 13 AGPL-3.0). Program ini disebarluaskan dengan harapan berma
 
 Sebagian kode, dokumentasi, dan pengujian dalam repositori ini disusun dengan bantuan alat AI
 generatif (Claude, Anthropic) dan agen pengembang yang tercatat sebagai author commit; commit
-terkait ditandai trailer `Co-Authored-By`.
+terkait ditandai trailer `Co-Authored-By`. Rancangan, keputusan, dan pemeriksaan akhir dilakukan
+pencipta.
