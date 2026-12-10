@@ -10,7 +10,7 @@ kronologi pengerjaan karya (keperluan hak cipta).
 
 | | |
 |---|---|
-| Pencipta / pemegang hak cipta | Wibisono Sastrodiwiryo (CyberGL) |
+| Pencipta / pemegang hak cipta | Wibisono Sastrodiwiryo (Cyber Gov Labs) |
 | Tahun cipta | 2026 |
 | Status | *staging* — implementasi aktif: `sumenepkab.gov3.id` |
 | Lisensi | [GNU AGPL-3.0](LICENSE) |
@@ -65,12 +65,11 @@ penggunanya (Pasal 13 AGPL-3.0). Program ini disebarluaskan dengan harapan berma
 
 ## Kredit & authorship
 
-- **Pencipta / pemegang hak cipta:** Wibisono Sastrodiwiryo (CyberGL; E-Government Research Lab, Universitas Indonesia).
+- **Pencipta / pemegang hak cipta:** Wibisono Sastrodiwiryo (Cyber Gov Labs; E-Government Research Lab, Universitas Indonesia).
 - **Kontribusi agen** (tercatat sebagai author commit): `gov3code`, `Agen Sandbox`, `Agen Pesut`.
 
 ## Pernyataan penggunaan AI
 
 Sebagian kode, dokumentasi, dan pengujian dalam repositori ini disusun dengan bantuan alat AI
 generatif (Claude, Anthropic) dan agen pengembang yang tercatat sebagai author commit; commit
-terkait ditandai trailer `Co-Authored-By`. Rancangan, keputusan, dan pemeriksaan akhir dilakukan
-pencipta, yang bertanggung jawab penuh atas program ini.
+terkait ditandai trailer `Co-Authored-By`.
