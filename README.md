@@ -1,15 +1,20 @@
-# SDI — Satu Data Indonesia Kabupaten Sumenep
+# SDI — aplikasi Satu Data Indonesia untuk pemerintah daerah
 
 Aplikasi web **`sdi`** untuk pengelolaan, publikasi (DCAT), dan pemanfaatan data satu data
-Kabupaten Sumenep. Repositori ini adalah mirror publik dengan riwayat commit lengkap sebagai
-bukti penciptaan dan kronologi pengerjaan karya (keperluan hak cipta).
+pemerintah daerah (kabupaten/kota). Implementasi pertama berjalan untuk Kabupaten Sumenep;
+aplikasinya dibuat agar dipakai daerah lain — identitas daerah (wilayah, instansi, DSN, menu)
+datang dari konfigurasi server, bukan dari kode.
+
+Repositori ini adalah mirror publik dengan riwayat commit lengkap sebagai bukti penciptaan dan
+kronologi pengerjaan karya (keperluan hak cipta).
 
 | | |
 |---|---|
-| Pencipta / pemegang hak cipta | Wibisono Sastrodiwiryo (CyberGL) untuk Pemkab Sumenep |
+| Pencipta / pemegang hak cipta | Wibisono Sastrodiwiryo (CyberGL) |
 | Tahun cipta | 2026 |
-| Status | *staging* — berjalan di sandbox `sumenepkab.gov3.id` |
+| Status | *staging* — implementasi aktif: `sumenepkab.gov3.id` |
 | Lisensi | Tertutup, lihat [LICENSE](LICENSE) |
+| Kerangka | [phpVB v5.1.x](https://github.com/wibisastro/phpVB) |
 
 ## Fungsi utama
 
@@ -23,23 +28,31 @@ bukti penciptaan dan kronologi pengerjaan karya (keperluan hak cipta).
 
 ## Teknologi
 
-PHP 8.4 di framework **phpVB v5.1.x** (component-based MVC, PSR-4) · MySQL 8 · Vue 3 tanpa build
-(runtime SFC loader) · Bootstrap 5 tema Cube (overlay gelap) · login SSO **Beo** (`beo.gov3.id`).
+PHP 8.4 di framework **[phpVB v5.1.x](https://github.com/wibisastro/phpVB)** (component-based MVC,
+PSR-4) · MySQL 8 · Vue 3 tanpa build (runtime SFC loader) · Bootstrap 5 tema Cube (overlay gelap) ·
+login SSO **Beo** (`beo.gov3.id`). Komponen gov2* pendukung ada di akun GitHub yang sama.
 
 ## Menjalankan
 
-1. Sediakan framework phpVB v5.1.x; clone repo ini lalu jadikan app `sdi`:
-   `ln -sfn <clone> <framework-root>/apps/sdi` (nama folder wajib `sdi` — namespace `App\sdi`).
+1. Sediakan framework [phpVB v5.1.x](https://github.com/wibisastro/phpVB); clone repo ini lalu
+   jadikan app `sdi`: `ln -sfn <clone> <framework-root>/apps/sdi` (nama folder wajib `sdi` —
+   namespace `App\sdi`).
 2. Buat DSN app di `xml/dsnSource.dev.xml` (tidak di-commit; template `xml/_dsnSource.dev.xml`).
 3. Sediakan kunci yang sengaja tidak ada di repo:
    - `SDI_DSSD_API_KEY` atau `xml/dssd.secret` — kunci DSSD/e-Walidata
-   - `SDI_XENDIT_SECRET_KEY` atau `xml/xendit.secret` — kunci Xendit (payment)
    - `js/sdi-kunci.js` (salin dari `js/_sdi-kunci.dev.js`) — kunci Google Maps
    - `SDI_AGEN_SECRET` atau `xml/agen.secret` — gerbang sesi agen MCP
-4. Petakan domain → app `sdi` di `core/config/config.dev.xml` pada instance server.
+4. Petakan domain → app `sdi` di `core/config/config.dev.xml` pada instance server, beserta
+   registry wilayah/instansi daerah yang bersangkutan.
 
 ## Keamanan
 
 Kunci API dan kredensial DSN **tidak** disimpan di repo ini (lihat `.gitignore` dan `lib/Rahasia.php`).
 Semua berkas rahasia dibuat manual di server. Kunci yang pernah ada di riwayat commit lama sudah
-diganti/dihapus dari riwayat.
+diganti dan dihapus dari riwayat.
+
+## Kredit & authorship
+
+- **Pencipta / pemegang hak cipta:** Wibisono Sastrodiwiryo (CyberGL).
+- **Kontribusi agen** (tercatat sebagai author commit): `gov3code`, `Agen Sandbox`, `Agen Pesut`.
+- Sebagian pengerjaan dibantu asisten AI; tercatat pada trailer `Co-Authored-By` di commit terkait.
