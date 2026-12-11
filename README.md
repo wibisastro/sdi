@@ -66,6 +66,7 @@ penggunanya (Pasal 13 AGPL-3.0). Program ini disebarluaskan dengan harapan berma
 ## Kredit & authorship
 
 - **Pencipta / pemegang hak cipta:** Wibisono Sastrodiwiryo (Cyber Gov Labs; E-Government Research Lab, Universitas Indonesia).
+- **Kontribusi personel:** Rizky Fathurahman ([@rizky172](https://github.com/rizky172)) — interoperabilitas (katalog DCAT, manifest/API publik MVC), modul spasial, dan pengujian fungsional/UAT. Kontribusinya tercatat pada tiket proyek; commit terkait dibuat atas nama pencipta atau agen.
 - **Kontribusi agen** (tercatat sebagai author commit): `gov3code`, `Agen Sandbox`, `Agen Pesut`.
 
 ## Pernyataan penggunaan AI
