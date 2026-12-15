@@ -1,5 +1,7 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\PenjagaData;
+
 class dataset extends \Gov2lib\api {
     use \Gov2lib\Traits\FilterPanel; // pola M9: filterFields/filterApply/filterReset (json/dataset_filter.json)
     use \App\sdi\lib\FilterReferensiOptions;
@@ -42,7 +44,10 @@ class dataset extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $data = $self->getDetail($vars['id']);
+        if (!PenjagaData::bolehLihat($vars['id'] ?? 0)) {
+            return PenjagaData::tolak();
+        }
+        $data = $self->getDetail((int) $vars['id']);
 
         $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
@@ -70,7 +75,10 @@ class dataset extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
 
         $getColumnTahun = $self->getOptionsTahun();
 
@@ -122,8 +130,11 @@ class dataset extends \Gov2lib\api {
         global $self, $doc;
 
         $data = $vars['data'];
-        $id = $data['id'];
-        $wilayahId = $data['wilayah_id'];
+        $id = (int) ($data['id'] ?? 0);
+        $wilayahId = (int) ($data['wilayah_id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
 
         $getColumnTahun = $self->getOptionsTahun();
 
@@ -161,7 +172,10 @@ class dataset extends \Gov2lib\api {
     function downloadFileXls($vars){
         global $self, $doc;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
         $activeYear = $self->opt->getActiveYear();
 
         date_default_timezone_set('Asia/Jakarta');
@@ -229,7 +243,10 @@ class dataset extends \Gov2lib\api {
     {
         global $self;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
         $activeYear = $self->opt->getActiveYear();
 
         $daftarData = $self->getDaftarData($id);

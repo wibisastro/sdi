@@ -4,6 +4,8 @@ namespace App\sdi\model;
 
 use DB;
 use App\sdi\model\index;
+use App\sdi\lib\Aritmetika;
+use App\sdi\lib\PenjagaData;
 
 class produsendata extends \Gov2lib\crudHandler
 {
@@ -335,6 +337,13 @@ class produsendata extends \Gov2lib\crudHandler
     {
         global $self;
 
+        // akun tanpa penugasan apa pun (Pengguna Data) tidak memproduksi: cakupan kosong = tidak ada baris,
+        // bukan semua baris. Tanpa instansi yang sah = hanya webmaster / Walidata Daerah (PenjagaData::semua).
+        $akses = PenjagaData::akses();
+        if (!PenjagaData::semua($akses) && !$akses['instansi'] && !$akses['data'] && !$akses['wilayah']) {
+            return ' AND 0';
+        }
+
         $kecId = index::wilayahKunci();
         if ($kecId) {
             if (!index::dalamKecamatan($wilayah, $kecId)) { return ' AND 0'; }
@@ -419,8 +428,9 @@ class produsendata extends \Gov2lib\crudHandler
         $response = [];
 
         $kabId = trim($config->domain->attr['id']);
-        $activeYear = $this->opt->getActiveYear();
+        $activeYear = (int) $this->opt->getActiveYear();
         $account_id = $self->ses->val['account_id'];
+        $wilayahId = (int) $wilayahId;
         $wilayahRow = $this->getWilayah($wilayahId);
         $level = (($wilayahRow['level_label'] ?? '') === 'kecamatan') ? 'kecamatan' : 'kelurahan';
         if ($level === 'kecamatan') {
@@ -430,6 +440,9 @@ class produsendata extends \Gov2lib\crudHandler
         }
 
         $boleh = $this->idsBolehSimpan(array_column($list, 0), (array) $wilayahRow);
+        foreach (array_keys($boleh) as $bid) {
+            if (!PenjagaData::bolehTulis($bid, (array) $wilayahRow)) { unset($boleh[$bid]); }
+        }
         $dilewati = 0;
 
         $tulis = function ($id, $nilai) use ($kabId, $activeYear, $account_id, $wilayah, $level) {
@@ -461,7 +474,11 @@ class produsendata extends \Gov2lib\crudHandler
             }
         };
 
-        // urutan penting: angka disimpan dulu karena formula & pertumbuhan membaca nilai yang baru tersimpan
+        // urutan penting: angka disimpan dulu karena formula & pertumbuhan membaca nilai yang baru tersimpan.
+        // Jenis baris dibaca dari daftar_data (bukan kolom kiriman webgrid).
+        foreach ($list as $i => $row) {
+            $list[$i][4] = (string) (PenjagaData::daftarData((int) ($row[0] ?? 0))['type'] ?? '');
+        }
         $urut = [];
         foreach (['angka', 'formula', 'pertumbuhan'] as $type) {
             foreach ($list as $row) { if (($row[4] ?? '') === $type) { $urut[] = $row; } }
@@ -974,64 +991,44 @@ class produsendata extends \Gov2lib\crudHandler
         return $response;
     }
 
+    /**
+     * Nilai rumus daftar data di satu wilayah. Referensi #id diganti nilai tersimpan (atau hasil rumus
+     * bersarang, maks. 10 tingkat) lewat peta variabel lib/Aritmetika — rumus tidak dieksekusi sebagai
+     * kode. 0 bila ada referensi tanpa nilai angka >= 0, rumus tidak sah, atau hasil bukan bilangan hingga.
+     */
     function hitungFormula($data, $wilayahId, $levelWilayah, $depth = 0) {
-        global $self;
-    
-        $maxDepth = 10;
-        if ($depth > $maxDepth) {
+        if ($depth > 10) {
             return 0;
         }
-    
-        $formula = $data['formula'] ?? null;
-        $result = 0;
-        if ($formula) {
-            preg_match_all('/#(\w+)/', $formula, $matches);
-            $ids = $matches[1];
-            if ($matches && $ids) {
-                $resultFormula = null;
-                $arrNilai = [];
-                $totalRumus = count($ids);
 
-                foreach ($ids as $i => $x) {
-                    $hashtags = '#' . $x;
-                    $cekData = $this->getDaftarDataById($x);
-    
-                    if ($cekData['type'] == 'formula' && $cekData['formula']) {
-                        $getNilai = $this->hitungFormula($cekData, $wilayahId, $levelWilayah, $depth + 1);
-
-                        $nilai = $getNilai ?? '';
-                    } else {
-                        $getNilai = $this->getNilai($x, $wilayahId, $levelWilayah);
-                        $nilai = $getNilai['nilai'] ?? '';
-                    }
-    
-                    if (is_numeric($nilai) && $nilai >= 0) {
-                        array_push($arrNilai, 1);
-                    }
-    
-                    if ($i == 0) {
-                        $resultFormula = str_replace($hashtags, $nilai, $formula);
-                    } else {
-                        $resultFormula = str_replace($hashtags, $nilai, $resultFormula);
-                    }
-                }
-
-                if ($resultFormula && array_sum($arrNilai) == $totalRumus) {
-                    $newNilai = eval("return $resultFormula;");
-                    if (is_numeric($newNilai) && $newNilai != INF) {
-                        $result = $newNilai;
-                    }
-                }
-            }
+        $formula = (string) ($data['formula'] ?? '');
+        $ids = Aritmetika::referensi($formula);
+        if (!$ids) {
+            return 0;
         }
-    
-        return $result;
+
+        $nilai = [];
+        foreach ($ids as $x) {
+            $cekData = $this->getDaftarDataById($x);
+            if (($cekData['type'] ?? '') == 'formula' && !empty($cekData['formula'])) {
+                $v = $this->hitungFormula($cekData, $wilayahId, $levelWilayah, $depth + 1);
+            } else {
+                $v = $this->getNilai($x, $wilayahId, $levelWilayah)['nilai'] ?? '';
+            }
+            if (!is_numeric($v) || $v < 0) {
+                return 0;
+            }
+            $nilai[$x] = (float) $v;
+        }
+
+        return Aritmetika::coba($formula, $nilai) ?? 0;
     }
 
     function getNilai ($id, $wilayahId, $levelWilayah) {
         global $uri, $self;
 
-        $activeYear = $this->opt->getActiveYear();
+        $activeYear = (int) $this->opt->getActiveYear();
+        $wilayahId = (int) $wilayahId;
 
         $where = "";
         if($levelWilayah == 'kabupaten'){
@@ -1080,8 +1077,11 @@ class produsendata extends \Gov2lib\crudHandler
     function generateHistoryDataset ($id, $wilayahId, $wilayahLevel, $nilai) {
         global $uri, $self, $config;
 
-        $activeYear = $this->opt->getActiveYear();
+        $activeYear = (int) $this->opt->getActiveYear();
         $account_id = $self->ses->val['account_id'];
+        $id = (int) $id;
+        $wilayahId = (int) $wilayahId;
+        $wilayahLevel = in_array($wilayahLevel, ['kabupaten', 'kecamatan', 'kelurahan'], true) ? $wilayahLevel : 'kelurahan';
 
         $_response = [];
         try {
@@ -1171,7 +1171,8 @@ class produsendata extends \Gov2lib\crudHandler
     function hitungRekapKabupaten(){
         global $self, $config;
 
-        $kabId = trim($config->domain->attr['id']);
+        $kabId = (int) trim($config->domain->attr['id']);
+        $kabRow = $this->getWilayah($kabId) ?: ['id' => $kabId, 'parent_id' => 0, 'level_label' => 'kabupaten'];
         $activeYear = $this->opt->getActiveYear();
         $dsnId = (int) $this->dsn_id;
         $account_id = $self->ses->val['account_id'];
@@ -1193,6 +1194,7 @@ class produsendata extends \Gov2lib\crudHandler
             $getData = \DB::query($qData);
 
             foreach($getData as $key => $value){
+                if (!PenjagaData::bolehTulis($value['id'], $kabRow)) { continue; }
                 $getDataStatus = $this->getDaftarDataByStatus($value['id'], $kabId, 'kabupaten');
                 if($getDataStatus['status'] != 'approved'){
                     if($value['rekap'] == 'rata-rata'){
@@ -1250,6 +1252,7 @@ class produsendata extends \Gov2lib\crudHandler
             $getDataFormula = \DB::query($qDataFormula);
 
             foreach($getDataFormula as $key => $value){
+                if (!PenjagaData::bolehTulis($value['id'], $kabRow)) { continue; }
                 $getDataStatus = $this->getDaftarDataByStatus($value['id'], $kabId, 'kabupaten');
                 if($getDataStatus['status'] != 'approved'){
                     $nilai = $this->hitungFormula($value, $kabId, 'kabupaten');
@@ -1313,6 +1316,12 @@ class produsendata extends \Gov2lib\crudHandler
     function hitungRekapKecamatan($wilayahId){
         global $self;
 
+        $wilayahId = (int) $wilayahId;
+        $kecRow = $this->getWilayah($wilayahId);
+        if (($kecRow['level_label'] ?? '') !== 'kecamatan') {
+            return ['class' => 'danger', 'callback' => 'infoSnackbar', 'notification' => 'Wilayah rekap harus kecamatan'];
+        }
+
         $activeYear = $this->opt->getActiveYear();
         $dsnId = (int) $this->dsn_id;
         $account_id = $self->ses->val['account_id'];
@@ -1336,6 +1345,7 @@ class produsendata extends \Gov2lib\crudHandler
             $getData = \DB::query($qData);
 
             foreach($getData as $key => $value){
+                if (!PenjagaData::bolehTulis($value['id'], $kecRow)) { continue; }
                 $getDataStatus = $this->getDaftarDataByStatus($value['id'], $wilayahId, 'kecamatan');
                 if($getDataStatus['status'] != 'approved'){
                     if($value['rekap'] == 'rata-rata'){
@@ -1395,6 +1405,7 @@ class produsendata extends \Gov2lib\crudHandler
             $getDataFormula = \DB::query($qDataFormula);
 
             foreach($getDataFormula as $key => $value){
+                if (!PenjagaData::bolehTulis($value['id'], $kecRow)) { continue; }
                 $getDataStatus = $this->getDaftarDataByStatus($value['id'], $wilayahId, 'kecamatan');
                 if($getDataStatus['status'] != 'approved'){
                     $nilai = $this->hitungFormula($value, $wilayahId, 'kecamatan');
@@ -1566,16 +1577,24 @@ class produsendata extends \Gov2lib\crudHandler
     function hitungRekapDataKabupaten($id){
         global $doc, $self, $config;
 
-        $kabId = trim($config->domain->attr['id']);
+        $id = (int) $id;
+        $kabId = (int) trim($config->domain->attr['id']);
         $activeYear = $this->opt->getActiveYear();
         $dsnId = (int) $this->dsn_id;
         $account_id = $self->ses->val['account_id'];
 
+        $kabRow = $this->getWilayah($kabId) ?: ['id' => $kabId, 'parent_id' => 0, 'level_label' => 'kabupaten'];
+        if (!PenjagaData::bolehTulis($id, $kabRow)) {
+            return PenjagaData::tolak('Akun ini tidak berwenang merekap data tersebut');
+        }
+
         $response = [];
         try {
             $data = $this->getDaftarDataById($id);
-            
-            $kec = $this->getKecamatan();
+
+            // data tingkat kecamatan diisi langsung oleh kecamatan: nilai kecamatan bukan hasil rekap desa,
+            // jadi hanya nilai kabupaten yang direkap (dari nilai kecamatan) — nilai kecamatan tidak ditimpa
+            $kec = (($data['tingkat_produsen'] ?? 'kabupaten') === 'kecamatan') ? [] : $this->getKecamatan();
 
             foreach($kec as $x){
                 $kecId = $x['id'];
@@ -1706,11 +1725,15 @@ class produsendata extends \Gov2lib\crudHandler
     function hitungRekapDataKecamatan($id){
         global $doc, $self, $config;
 
-        $wilayahId = $self->ses->val['produsendata_wilayah_id'];
+        $id = (int) $id;
+        $wilayahId = (int) ($self->ses->val['produsendata_wilayah_id'] ?? 0);
         $activeYear = $this->opt->getActiveYear();
         $dsnId = (int) $this->dsn_id;
         $account_id = $self->ses->val['account_id'];
         $wilayah = $this->getWilayah($wilayahId);
+        if (!$wilayah || !PenjagaData::bolehTulis($id, $wilayah)) {
+            return PenjagaData::tolak('Akun ini tidak berwenang merekap data tersebut di wilayah ini');
+        }
 
         $response = [];
         try {
@@ -1817,42 +1840,52 @@ class produsendata extends \Gov2lib\crudHandler
         return $response;
     }
 
+    /**
+     * Hitung ulang nilai rumus/pertumbuhan di satu desa/kelurahan. Dari kiriman klien hanya id yang
+     * dipakai; jenis, rumus, dan id pertumbuhan dibaca dari daftar data tersimpan. Baris yang tidak
+     * boleh ditulis sesi ini atau yang sudah approved di wilayah itu dilewati.
+     */
     function hitungUlangFormula($list, $wilayahId){
         global $self, $config;
 
+        $wilayahId = (int) $wilayahId;
+        $wilayah = $this->getWilayah($wilayahId);
+        if (empty($wilayah['id']) || ($wilayah['level_label'] ?? '') !== 'kelurahan') {
+            return ['class' => 'danger', 'callback' => 'infoSnackbar', 'notification' => 'Wilayah hitung ulang harus desa/kelurahan'];
+        }
+
         $response = [];
+        $dilewati = 0;
         try {
-            foreach($list as $x){
-                $param = $x['model'];
-
-                if($param['formula'] && $param['type'] == 'formula'){
-                    $getDataStatus = $this->getDaftarDataByStatus($param['id'], $wilayahId, 'kelurahan');
-                    if($getDataStatus['status'] != 'approved'){
-
-                        $nilai = $this->hitungFormula($param, $wilayahId, 'kelurahan');
-
-                        $this->generateHistoryDataset($param['id'], $wilayahId, 'kelurahan', $nilai);
-                        $this->updateNilaiDatasetKelurahan($param['id'], $wilayahId, $nilai);
-                        // $this->generateSnapshot($param['id'], $nilai, $wilayahId, 'kelurahan');
-                    }
-                }else if($param['type'] == 'pertumbuhan'){
-                    $daftarData = $this->getDaftarDataById($param['id']);
-                    $pertumbuhanId = $daftarData['pertumbuhan_id'] ?? null;
-
-                    $nilai = 0;
-                    if($pertumbuhanId){
-                        $nilai = $this->hitungPertumbuhan($pertumbuhanId, $wilayahId, 'kelurahan');
-                    }
-
-                    $this->generateHistoryDataset($param['id'], $wilayahId, 'kelurahan', $nilai);
-                    $this->updateNilaiDatasetKelurahan($param['id'], $wilayahId, $nilai);
+            foreach((array) $list as $x){
+                $id = (int) ($x['model']['id'] ?? 0);
+                $data = $id ? $this->getDaftarDataById($id) : null;
+                if (!$data || !PenjagaData::bolehTulis($id, $wilayah)) {
+                    $dilewati++;
+                    continue;
                 }
+
+                $getDataStatus = $this->getDaftarDataByStatus($id, $wilayahId, 'kelurahan');
+                if (($getDataStatus['status'] ?? null) == 'approved') {
+                    continue;
+                }
+
+                if ($data['type'] == 'formula' && $data['formula']) {
+                    $nilai = $this->hitungFormula($data, $wilayahId, 'kelurahan');
+                } else if ($data['type'] == 'pertumbuhan') {
+                    $nilai = !empty($data['pertumbuhan_id']) ? $this->hitungPertumbuhan($data['pertumbuhan_id'], $wilayahId, 'kelurahan') : 0;
+                } else {
+                    continue;
+                }
+
+                $this->generateHistoryDataset($id, $wilayahId, 'kelurahan', $nilai);
+                $this->updateNilaiDatasetKelurahan($id, $wilayahId, $nilai);
             }
 
             $response = [
                 'class' => 'success',
                 'callback' => 'infoSnackbar',
-                'notification' => 'Hitung Formula Selesai !'
+                'notification' => 'Hitung Formula Selesai !' . ($dilewati ? " ({$dilewati} data di luar hak tulis dilewati)" : '')
             ];
         } catch (\MeekroDBException $e) {
             $response = [
@@ -1976,7 +2009,8 @@ class produsendata extends \Gov2lib\crudHandler
     function getDatasetKelurahan($id, $daftarDataId){
         global $doc, $self;
 
-        $activeYear = $self->opt->getActiveYear();
+        $activeYear = (int) $self->opt->getActiveYear();
+        $daftarDataId = (int) $daftarDataId;
 
         $response = [];
         try {

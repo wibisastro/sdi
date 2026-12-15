@@ -146,6 +146,8 @@ class tertutup extends \Gov2lib\crudHandler
             if($dsnId){
                 $where = " AND t1.opd_id={$dsnId}";
             }
+            // cakupan wajib: instansi penugasan / penugasan data (konteks instansi kosong ≠ semua instansi)
+            $where .= \App\sdi\lib\PenjagaData::predikatLihat('t1', 't4');
 
             $isLimit = "";
             if(($vars['type'] ?? '') != 'all'){
@@ -211,6 +213,11 @@ class tertutup extends \Gov2lib\crudHandler
         if (empty($ids)) {
             return [];
         }
+        if (!in_array($wilayahLevel, ['kelurahan', 'kecamatan', 'kabupaten'], true)) {
+            return [];
+        }
+        $wilayahId = (int) $wilayahId;
+        $wilayahParentId = (int) $wilayahParentId;
         
         $ids = implode(',', array_map('intval', $ids));
         
@@ -278,6 +285,7 @@ class tertutup extends \Gov2lib\crudHandler
             if($dsnId){
                 $where = " AND t1.opd_id={$dsnId}";
             }
+            $where .= \App\sdi\lib\PenjagaData::predikatLihat('t1', 't2');
 
             $_query="SELECT COUNT(t1.id) as totalRecord
                     FROM {$this->tbl->daftar_data} t1

@@ -7,6 +7,8 @@ class importxls extends \Gov2lib\api {
         global $self;
         parent::__construct();
 		$self->takeAll("components");
+        // impor massal: webmaster
+        $self->ses->authenticate('webmaster');
     }
 
     function index() {

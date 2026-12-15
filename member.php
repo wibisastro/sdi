@@ -6,6 +6,8 @@ class member  extends api{
         $self->takeAll("components");
         $self->scrollInterval=100;
         parent::__construct();
+        // daftar akun (data pribadi): admin ke atas
+        $self->ses->authenticate('admin');
     }
 
     function index () {

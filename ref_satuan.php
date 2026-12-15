@@ -1,5 +1,6 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
 use App\sdi\model\index as ModelIndex;
 
 class ref_satuan extends \Gov2lib\api {
@@ -11,6 +12,8 @@ class ref_satuan extends \Gov2lib\api {
         $self->scrollInterval=300;
         $self->fields = $self->gov2formfield->getFields(__DIR__ . "/json/ref_satuan.json");
         ModelIndex::autoFillTagging();
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function index() {
@@ -51,7 +54,8 @@ class ref_satuan extends \Gov2lib\api {
     }
 
     function add () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         unset($_POST['id']);
 
@@ -70,7 +74,8 @@ class ref_satuan extends \Gov2lib\api {
     }
 
     function update () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         // if($_POST['rekap'] == 'akumulasi'){
         //     $position = 1;
@@ -87,7 +92,8 @@ class ref_satuan extends \Gov2lib\api {
     }
 
     function del () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
         $response=$self->postDel($_POST);
         return $response;
     }

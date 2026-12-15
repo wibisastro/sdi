@@ -1,5 +1,7 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Aritmetika;
+use App\sdi\lib\Gerbang;
 use App\sdi\model\index as ModelIndex;
 use App\sdi\lib\Array2XML;
 use App\sdi\lib\HistoryMetadataEndpoints;
@@ -21,6 +23,8 @@ class metadata extends \Gov2lib\api {
         $this->pathUrlProd = '/var/www/sdi/doksdi';
         $this->prod = $_SERVER['SERVER_NAME'] == 'sdi.kukarkab.go.id';
         ModelIndex::autoFillTagging();
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function index() {
@@ -63,7 +67,9 @@ class metadata extends \Gov2lib\api {
     }
 
     function add () {
-        global $self, $scriptID;
+        global $self, $scriptID, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
+        if (($tolakRumus = self::periksaRumus($_POST['formula'] ?? '')) !== null) { return $tolakRumus; }
 
         $parent_id = $self->setRememberId(-1);
         $account_id = $self->ses->val['account_id'];
@@ -122,7 +128,9 @@ class metadata extends \Gov2lib\api {
     }
 
     function update () {
-        global $self, $scriptID;
+        global $self, $scriptID, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
+        if (($tolakRumus = self::periksaRumus($_POST['formula'] ?? '')) !== null) { return $tolakRumus; }
 
         $account_id = $self->ses->val['account_id'];
         $referensiId = implode(",", $_POST['referensi_id']);
@@ -170,8 +178,36 @@ class metadata extends \Gov2lib\api {
         return $response;
     }
 
+    /** Daftar id bilangan bulat positif dari masukan formulir (larik atau "1,2,3"). */
+    private static function daftarIdSah(mixed $ids): array
+    {
+        $ids = is_array($ids) ? $ids : explode(',', (string) $ids);
+        return array_values(array_filter(array_map('intval', $ids), fn($x) => $x > 0));
+    }
+
+    /**
+     * Rumus daftar data hanya boleh berisi angka, rujukan #id, operator + - * / % ** dan
+     * fungsi min/max/round/abs/floor/ceil (dihitung lib/Aritmetika). Null bila sah/kosong.
+     */
+    private static function periksaRumus(mixed $rumus): ?array
+    {
+        $rumus = trim((string) $rumus);
+        if ($rumus === '' || Aritmetika::sah($rumus)) {
+            return null;
+        }
+        if (!headers_sent()) {
+            header('HTTP/1.1 422 Incomplete fields');
+        }
+        return [
+            'formula' => 'Rumus tidak dikenali',
+            'class' => 'is-warning',
+            'notification' => 'Rumus hanya boleh berisi angka, #id data, operator + - * / % ** dan fungsi min/max/round/abs/floor/ceil',
+        ];
+    }
+
     function del () {
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $id = $_POST['id'];
         
@@ -300,6 +336,7 @@ class metadata extends \Gov2lib\api {
     function save () 
     {
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $vars = $_POST['data'];
 
@@ -502,9 +539,14 @@ class metadata extends \Gov2lib\api {
 
     function saveSpasialKombinasi(){
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
-        $ids = $_POST['data']['id'];
-        $data = $_POST['data']['row'];
+        $ids = self::daftarIdSah($_POST['data']['id'] ?? []);
+        $data = (array) ($_POST['data']['row'] ?? []);
+        $data['id'] = (int) ($data['id'] ?? 0);
+        if (!$ids || $data['id'] <= 0) {
+            return ['class' => 'error', 'callback' => 'infoSnackbar', 'notification' => 'Data spasial tidak dikenali'];
+        }
 
         $formula = [];
         foreach($ids as $x){
@@ -526,11 +568,16 @@ class metadata extends \Gov2lib\api {
 
     function saveSpasialLingkaran(){
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
-        $id = $_POST['data']['id'];
-        $statistikId = $_POST['data']['statistikId'];
-        $data = $_POST['data']['row'];
-        $radius = $_POST['data']['radius'];
+        $id = (int) ($_POST['data']['id'] ?? 0);
+        $statistikId = self::daftarIdSah($_POST['data']['statistikId'] ?? []);
+        $data = (array) ($_POST['data']['row'] ?? []);
+        $data['id'] = (int) ($data['id'] ?? 0);
+        $radius = (float) ($_POST['data']['radius'] ?? 0);
+        if ($id <= 0 || !$statistikId || $data['id'] <= 0) {
+            return ['class' => 'error', 'callback' => 'infoSnackbar', 'notification' => 'Data spasial tidak dikenali'];
+        }
 
         if($this->prod){
             $url = $this->pathUrlProd;
@@ -730,10 +777,15 @@ class metadata extends \Gov2lib\api {
 
     function saveSpasialTematikKelurahan(){
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
-        $id = $_POST['data']['id'];
-        $statistikId = $_POST['data']['statistikId'];
-        $data = $_POST['data']['row'];
+        $id = (int) ($_POST['data']['id'] ?? 0);
+        $statistikId = self::daftarIdSah($_POST['data']['statistikId'] ?? []);
+        $data = (array) ($_POST['data']['row'] ?? []);
+        $data['id'] = (int) ($data['id'] ?? 0);
+        if ($id <= 0 || !$statistikId || $data['id'] <= 0) {
+            return ['class' => 'error', 'callback' => 'infoSnackbar', 'notification' => 'Data spasial tidak dikenali'];
+        }
 
         if($this->prod){
             $url = $this->pathUrlProd;
@@ -890,10 +942,15 @@ class metadata extends \Gov2lib\api {
 
     function saveSpasialTematikKecamatan(){
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
-        $id = $_POST['data']['id'];
-        $statistikId = $_POST['data']['statistikId'];
-        $data = $_POST['data']['row'];
+        $id = (int) ($_POST['data']['id'] ?? 0);
+        $statistikId = self::daftarIdSah($_POST['data']['statistikId'] ?? []);
+        $data = (array) ($_POST['data']['row'] ?? []);
+        $data['id'] = (int) ($data['id'] ?? 0);
+        if ($id <= 0 || !$statistikId || $data['id'] <= 0) {
+            return ['class' => 'error', 'callback' => 'infoSnackbar', 'notification' => 'Data spasial tidak dikenali'];
+        }
 
         if($this->prod){
             $url = $this->pathUrlProd;

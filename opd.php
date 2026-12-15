@@ -1,5 +1,6 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
 use App\sdi\model\index as ModelIndex;
 
 class opd extends \Gov2lib\api {
@@ -12,6 +13,8 @@ class opd extends \Gov2lib\api {
 
         ModelIndex::autoFillTagging();
         $self->fields = $self->gov2formfield->getFields(__DIR__ . "/json/opd.json");
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function index() {
@@ -59,7 +62,8 @@ class opd extends \Gov2lib\api {
     }
 
     function add () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('webmaster')) { return $doc->responseAuth(); }
 
         // $_id = $self->setRememberId(-1);
 
@@ -93,7 +97,8 @@ class opd extends \Gov2lib\api {
     }
 
     function update () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('webmaster')) { return $doc->responseAuth(); }
 
         // $data = array(
         //     'id' => $_POST['id'],
@@ -124,7 +129,8 @@ class opd extends \Gov2lib\api {
     }
 
     function del () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('webmaster')) { return $doc->responseAuth(); }
         $response=$self->postDel($_POST);
         return $response;
     }

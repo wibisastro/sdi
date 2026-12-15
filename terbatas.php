@@ -1,5 +1,7 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
+use App\sdi\lib\PenjagaData;
 use App\sdi\model\index as ModelIndex;
 
 class terbatas extends \Gov2lib\api {
@@ -54,7 +56,11 @@ class terbatas extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $data = $self->getDetail($vars['id']);
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
+        $data = $self->getDetail($id);
 
         $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
@@ -323,6 +329,10 @@ class terbatas extends \Gov2lib\api {
     function snapshotKelurahan(){
         global $self, $doc;
 
+        // pemeliharaan massal dataset_snapshot: webmaster
+        if (!Gerbang::lolos('webmaster')) {
+            return $doc->responseAuth();
+        }
         $result = $self->snapshotDataset('kelurahan');
         return $result;
     }
@@ -330,6 +340,10 @@ class terbatas extends \Gov2lib\api {
     function snapshotKecamatan(){
         global $self, $doc;
 
+        // pemeliharaan massal dataset_snapshot: webmaster
+        if (!Gerbang::lolos('webmaster')) {
+            return $doc->responseAuth();
+        }
         $result = $self->snapshotDataset('kecamatan');
         return $result;
     }
@@ -337,6 +351,10 @@ class terbatas extends \Gov2lib\api {
     function snapshotKabupaten(){
         global $self, $doc;
 
+        // pemeliharaan massal dataset_snapshot: webmaster
+        if (!Gerbang::lolos('webmaster')) {
+            return $doc->responseAuth();
+        }
         $result = $self->snapshotDataset('kabupaten');
         return $result;
     }

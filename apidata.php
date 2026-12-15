@@ -8,6 +8,8 @@ class apidata extends \Gov2lib\api {
 		$self->takeAll("components");
         parent::__construct();
         $self->scrollInterval=100;
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function getPuskesmas () {

@@ -2,6 +2,8 @@
 
 namespace App\sdi\model;
 
+use App\sdi\lib\PenjagaData;
+
 class dataset extends \Gov2lib\crudHandler
 {
     use \Gov2lib\Traits\FilterPanel;
@@ -80,6 +82,7 @@ class dataset extends \Gov2lib\crudHandler
         if($self->ses->val['is_tagging_opd'] && $dsn == 'bps'){
             $where = "";
         }
+        $where .= $this->predikatLihatWhere();
 
         $search = $this->searchField();
 
@@ -87,6 +90,7 @@ class dataset extends \Gov2lib\crudHandler
                 FROM {$this->tbl->table} parent
                 JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
                 LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
+                LEFT JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
                 WHERE {$where} %l LIMIT $limit";
         
         try {
@@ -143,6 +147,9 @@ class dataset extends \Gov2lib\crudHandler
         }
 
         $daftarDataId = implode(',', $ids);
+        $wilayahLevel = in_array($wilayahLevel, ['kabupaten', 'kecamatan', 'kelurahan'], true) ? $wilayahLevel : 'kabupaten';
+        $wilayahId = (int) $wilayahId;
+        $wilayahParentId = (int) $wilayahParentId;
 
         $where = "";
         if($wilayahLevel == 'kelurahan'){
@@ -203,11 +210,14 @@ class dataset extends \Gov2lib\crudHandler
         if($self->ses->val['is_tagging_opd'] && $dsn == 'bps'){
             $where = "";
         }
+        $where .= $this->predikatLihatWhere();
 
         $search = $this->searchField();
 
         $q = "SELECT COUNT(*) as totalRecord
-                FROM {$this->tbl->table} parent WHERE {$where} %l";
+                FROM {$this->tbl->table} parent
+                LEFT JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id
+                WHERE {$where} %l";
 
         try {
             $result = \DB::queryFirstRow($q, $search);
@@ -215,6 +225,13 @@ class dataset extends \Gov2lib\crudHandler
             $this->exceptionHandler($e->getMessage());
         }
         return $result;
+    }
+
+    /** Prefiks WHERE hak lihat (berakhiran AND): nilai Tertutup hanya untuk yang berhak (lib/PenjagaData). */
+    private function predikatLihatWhere(): string
+    {
+        $lihat = PenjagaData::predikatLihat('parent', 'kd');
+        return $lihat !== '' ? ' ' . substr($lihat, 5) . ' AND' : '';
     }
 
     /** Filter panel M9 (json/dataset_filter.json); nilai lewat placeholder, field digabung AND. */
@@ -341,7 +358,8 @@ class dataset extends \Gov2lib\crudHandler
     function getKecamatan($daftarDataId){
         global $doc, $self, $config;
 
-        $activeYear = $self->opt->getActiveYear();
+        $activeYear = (int) $self->opt->getActiveYear();
+        $daftarDataId = (int) $daftarDataId;
 
         $response = [];
         try {
@@ -363,8 +381,9 @@ class dataset extends \Gov2lib\crudHandler
     function getKelurahan($id, $daftarDataId){
         global $doc, $self;
 
-        $activeYear = $self->opt->getActiveYear();
-        
+        $activeYear = (int) $self->opt->getActiveYear();
+        $daftarDataId = (int) $daftarDataId;
+
         $response = [];
         try {
             $_query ="SELECT wilayah.id, wilayah.nama, wilayah.level_label, dataset.nilai
@@ -385,6 +404,7 @@ class dataset extends \Gov2lib\crudHandler
     public function getDataset($id, $wilayahId, $wilayahLevel){
         global $self;
 
+        $wilayahId = (int) $wilayahId;
         $_response = null;
         try {
             if($wilayahLevel == 'kelurahan'){

@@ -660,7 +660,8 @@ class index extends \Gov2lib\crudHandler {
     function getKecamatan($daftarDataId){
         global $doc, $self, $config;
 
-        $activeYear = $self->opt->getActiveYear();
+        $activeYear = (int) $self->opt->getActiveYear();
+        $daftarDataId = (int) $daftarDataId;
 
         $response = [];
         try {
@@ -682,7 +683,8 @@ class index extends \Gov2lib\crudHandler {
     function getKelurahan($id, $daftarDataId){
         global $doc, $self;
 
-        $activeYear = $self->opt->getActiveYear();
+        $activeYear = (int) $self->opt->getActiveYear();
+        $daftarDataId = (int) $daftarDataId;
         
         $response = [];
         try {

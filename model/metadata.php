@@ -3,6 +3,7 @@
 namespace App\sdi\model;
 
 use DB;
+use App\sdi\lib\Aritmetika;
 use App\sdi\lib\HistoryMetadataTrait;
 use Gov2lib\Traits\FilterPanel;
 
@@ -293,6 +294,19 @@ class metadata extends \Gov2lib\crudHandler
 
         $account_id = $self->ses->val['account_id'];
         $activeYear = $self->opt->getActiveYear();
+        if ($type != 'create') {
+            // rumus diperiksa sebelum baris mana pun ditulis (lihat lib/Aritmetika)
+            foreach (array_values((array) $list) as $i => $row) {
+                $rumus = trim((string) ($row[3] ?? ''));
+                if ($rumus !== '' && !Aritmetika::sah($rumus)) {
+                    return [
+                        'class'         => 'error',
+                        'callback'      => 'infoSnackbar',
+                        'notification'  => sprintf('Rumus baris ke-%d tidak dikenali', $i + 1),
+                    ];
+                }
+            }
+        }
         try {
             foreach ($list AS $key => $row) {
                 $opd = $this->getOpdByName($row[6]);
@@ -597,6 +611,10 @@ class metadata extends \Gov2lib\crudHandler
         global $doc, $self;
 
         $_response = [];
+        $ids = implode(',', array_filter(array_map('intval', is_array($ids) ? $ids : explode(',', (string) $ids)), fn($x) => $x > 0));
+        if ($ids === '') {
+            return $_response;
+        }
         try {
             $_query ="SELECT id, nama FROM {$this->tbl->table} WHERE id IN ($ids)";
             $_response = \DB::query($_query);

@@ -214,6 +214,11 @@ class terbuka extends \Gov2lib\crudHandler
         if (empty($ids)) {
             return [];
         }
+        if (!in_array($wilayahLevel, ['kelurahan', 'kecamatan', 'kabupaten'], true)) {
+            return [];
+        }
+        $wilayahId = (int) $wilayahId;
+        $wilayahParentId = (int) $wilayahParentId;
         
         $ids = implode(',', array_map('intval', $ids));
         
@@ -452,7 +457,7 @@ class terbuka extends \Gov2lib\crudHandler
             $response = [
                 'class' => 'success',
                 'callback' => 'infoSnackbar',
-                'notification' => "Snapshot {$nama} Selesai !"
+                'notification' => 'Snapshot ' . htmlspecialchars((string) $nama, ENT_QUOTES) . ' Selesai !'
             ];
         } catch (\MeekroDBException $e) {
             $response = [

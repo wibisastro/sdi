@@ -20,10 +20,11 @@ trait HistoryMetadataEndpoints
     /** POST {cmd:'pulihkanHistory', data:{history_id, versi:'sesudah'|'sebelum'}} -> response notifikasi. */
     function pulihkanHistory()
     {
-        global $self;
+        global $self, $doc;
 
-        if (empty($self->ses->val['account_id'])) {
-            return ['class' => 'danger', 'callback' => 'infoSnackbar', 'notification' => 'Harus login untuk memulihkan metadata'];
+        // memulihkan = menulis metadata: peran sama dengan halaman Daftar Data / Metadata (admin)
+        if (!Gerbang::lolos('admin')) {
+            return $doc->responseAuth();
         }
 
         $data = $_POST['data'] ?? [];

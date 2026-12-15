@@ -1,6 +1,7 @@
 <?php namespace App\sdi\model;
 
 use DB;
+use App\sdi\lib\PenjagaData;
 
 class perdataset extends \Gov2lib\crudHandler {
     use \App\sdi\lib\TelaahTrait;
@@ -94,7 +95,8 @@ class perdataset extends \Gov2lib\crudHandler {
     {
         return "FROM {$this->tbl->table} parent
                 LEFT JOIN {$this->tbl->instansi} kl ON kl.id = parent.opd_id
-                LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id";
+                LEFT JOIN {$this->tbl->ref_satuan} satuan ON satuan.id = parent.satuan_id
+                LEFT JOIN {$this->tbl->sifat_data} kd ON kd.id = parent.sifat_data_id";
     }
 
     /** Prefiks WHERE per-OPD; digabung WhereClause filter panel (%l) oleh pemanggil. */
@@ -109,7 +111,9 @@ class perdataset extends \Gov2lib\crudHandler {
         //     return "";
         // }
 
-        return $dsnId ? "parent.opd_id = {$dsnId} AND" : "";
+        // nilai Tertutup hanya untuk instansi pemilik / penugasan / lintas instansi (lib/PenjagaData)
+        $lihat = PenjagaData::predikatLihat('parent', 'kd');
+        return ($dsnId ? "parent.opd_id = {$dsnId} AND" : "") . ($lihat !== '' ? substr($lihat, 5) . ' AND' : '');
     }
 
     function browse ($scroll): array
@@ -195,6 +199,9 @@ class perdataset extends \Gov2lib\crudHandler {
         }
 
         $daftarDataId = implode(',', $ids);
+        $wilayahLevel = in_array($wilayahLevel, ['kabupaten', 'kecamatan', 'kelurahan'], true) ? $wilayahLevel : 'kabupaten';
+        $wilayahId = (int) $wilayahId;
+        $wilayahParentId = (int) $wilayahParentId;
 
         $where = "";
         if($wilayahLevel == 'kelurahan'){
@@ -365,6 +372,10 @@ class perdataset extends \Gov2lib\crudHandler {
         $response = [];
         try{
             $angka = is_numeric($nilai) ? $nilai : null;
+            $id = (int) $id;
+            $wilayahId = (int) $wilayahId;
+            $wilayahParentId = (int) $wilayahParentId;
+            $tahun = (int) $tahun;
 
             $param = [
                 'daftar_data_id' => $id,
@@ -493,6 +504,7 @@ class perdataset extends \Gov2lib\crudHandler {
         global $self;
 
         $_response = null;
+        $wilayahId = (int) $wilayahId;
         try {
             if($wilayahLevel == 'kelurahan'){
                 $where = "AND kel_id={$wilayahId}";
@@ -563,6 +575,7 @@ class perdataset extends \Gov2lib\crudHandler {
 
     function hitungAkumulasiKecamatan ($id, $wilayahId, $tahun) {
         global $self;
+        $tahun = (int) $tahun;
 
         $qNilai ="SELECT SUM(nilai) as total FROM {$this->tbl->dataset}
                     WHERE daftar_data_id=%i 
@@ -581,6 +594,7 @@ class perdataset extends \Gov2lib\crudHandler {
 
     function hitungAkumulasiKabupaten ($id, $tahun) {
         global $self;
+        $tahun = (int) $tahun;
 
         $qNilai ="SELECT SUM(nilai) as total FROM {$this->tbl->dataset}
                     WHERE daftar_data_id=%i 
@@ -607,7 +621,7 @@ class perdataset extends \Gov2lib\crudHandler {
             $listStatus = $this->getStatusByWilayah($id, $wilayahId, $wilayah['level_label']);
 
             foreach($listTahun as $key => $value){
-                $tahun = $value['nama'];
+                $tahun = (int) $value['nama'];
 
                 $searchStatus = array_filter($listStatus, function($x) use ($tahun) {
                     return $x['periode_tahun'] == $tahun;
@@ -678,7 +692,7 @@ class perdataset extends \Gov2lib\crudHandler {
             $listStatus = $this->getStatusByWilayah($id, $wilayahId, 'kabupaten');
 
             foreach($listTahun as $key => $value){
-                $tahun = $value['nama'];
+                $tahun = (int) $value['nama'];
 
                 $searchStatus = array_filter($listStatus, function($x) use ($tahun) {
                     return $x['periode_tahun'] == $tahun;

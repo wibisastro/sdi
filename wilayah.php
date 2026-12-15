@@ -8,6 +8,8 @@ class wilayah extends \Gov2lib\api {
         parent::__construct();
         $self->scrollInterval=100;
         $this->pathUrl = '/var/www/owncloud/data/wibi/files/gov2/doksdi';
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function index () {

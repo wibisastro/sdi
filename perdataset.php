@@ -1,5 +1,7 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\PenjagaData;
+
 class perdataset extends \Gov2lib\api {
     use \Gov2lib\Traits\FilterPanel; // pola M9: filterFields/filterApply/filterReset (json/perdataset_filter.json)
     use \App\sdi\lib\FilterReferensiOptions;
@@ -60,7 +62,10 @@ class perdataset extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $data = $self->getDetail($vars['id']);
+        if (!PenjagaData::bolehLihat($vars['id'] ?? 0)) {
+            return PenjagaData::tolak();
+        }
+        $data = $self->getDetail((int) $vars['id']);
 
         $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
@@ -88,7 +93,10 @@ class perdataset extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
 
         $getColumnTahun = $self->getOptionsTahun();
 
@@ -149,8 +157,11 @@ class perdataset extends \Gov2lib\api {
         global $self, $doc;
 
         $data = $vars['data'];
-        $id = $data['id'];
-        $wilayahId = $data['wilayah_id'];
+        $id = (int) ($data['id'] ?? 0);
+        $wilayahId = (int) ($data['wilayah_id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
 
         $getColumnTahun = $self->getOptionsTahun();
 
@@ -238,8 +249,9 @@ class perdataset extends \Gov2lib\api {
     function saveWebgrid($vars){
         global $self, $doc;
 
-        $data = $vars['data']['data'];
-        $id = $vars['data']['id'];
+        $data = (array) ($vars['data']['data'] ?? []);
+        $id = (int) ($vars['data']['id'] ?? 0);
+        $dilewati = 0;
 
         try {
             $getColumnTahun = $self->getOptionsTahun();
@@ -247,13 +259,18 @@ class perdataset extends \Gov2lib\api {
 
             $list = [];
             foreach ($data as $key => $value) {
-                $wilayahId = $value[0];
+                $wilayahId = (int) ($value[0] ?? 0);
                 array_splice($value, 0, 2);
 
                 $searchWilayah = array_filter($listWilayah, function($x) use ($wilayahId) {
-                    return $x['id'] == $wilayahId;
+                    return (int) $x['id'] === $wilayahId;
                 });
                 $wilayah = reset($searchWilayah);
+                // hanya wilayah kabupaten portal, dan hanya bila sesi boleh menulis data ini di wilayah itu
+                if (!$wilayah || !PenjagaData::bolehTulis($id, $wilayah)) {
+                    $dilewati++;
+                    continue;
+                }
 
                 $dataset = $self->getDatasetByWilayah($id, $wilayahId, $wilayah['level_label']);
                 $listStatus = $self->getStatusByWilayah($id, $wilayahId, $wilayah['level_label']);
@@ -295,7 +312,7 @@ class perdataset extends \Gov2lib\api {
             $response = [
                 'class'         => 'success',
                 'callback'      => 'infoSnackbar',
-                'notification'  => 'Data Berhasil disimpan'
+                'notification'  => 'Data Berhasil disimpan' . ($dilewati ? " ({$dilewati} baris di luar hak simpan dilewati)" : '')
             ];
         } catch (\MeekroDBException $e) {
             $response = [
@@ -317,16 +334,22 @@ class perdataset extends \Gov2lib\api {
     function saveWebgridKabupaten($vars){
         global $self, $config, $doc;
 
-        $data = $vars['data']['data'];
-        $wilayahId = trim($config->domain->attr['id']);
+        $data = (array) ($vars['data']['data'] ?? []);
+        $wilayahId = (int) trim($config->domain->attr['id']);
+        $kabRow = $self->getWilayahById($wilayahId) ?: ['id' => $wilayahId, 'parent_id' => 0, 'level_label' => 'kabupaten'];
+        $dilewati = 0;
 
         try {
             $getColumnTahun = $self->getOptionsTahun();
 
             $list = [];
             foreach ($data as $key => $value) {
-                $id = $value[0];
+                $id = (int) ($value[0] ?? 0);
                 array_splice($value, 0, 2);
+                if (!PenjagaData::bolehTulis($id, $kabRow)) {
+                    $dilewati++;
+                    continue;
+                }
                 
                 $dataset = $self->getDatasetByWilayah($id, $wilayahId, 'kabupaten');
                 $listStatus = $self->getStatusByWilayah($id, $wilayahId, 'kabupaten');
@@ -368,7 +391,7 @@ class perdataset extends \Gov2lib\api {
             $response = [
                 'class'         => 'success',
                 'callback'      => 'infoSnackbar',
-                'notification'  => 'Data Berhasil disimpan'
+                'notification'  => 'Data Berhasil disimpan' . ($dilewati ? " ({$dilewati} baris di luar hak simpan dilewati)" : '')
             ];
         } catch (\MeekroDBException $e) {
             $response = [
@@ -399,8 +422,12 @@ class perdataset extends \Gov2lib\api {
     function hitungRekapKecamatan($vars){
         global $self;
 
-        $id = $vars['data']['id'];
-        $wilayahId = $vars['data']['wilayah_id'];
+        $id = (int) ($vars['data']['id'] ?? 0);
+        $wilayahId = (int) ($vars['data']['wilayah_id'] ?? 0);
+        $wilayah = $self->getWilayahById($wilayahId);
+        if (($wilayah['level_label'] ?? '') !== 'kecamatan' || !PenjagaData::bolehTulis($id, $wilayah)) {
+            return PenjagaData::tolak('Akun ini tidak berwenang merekap data tersebut di wilayah ini');
+        }
 
         $result = $self->hitungRekapKecamatan($id, $wilayahId);
 
@@ -410,7 +437,12 @@ class perdataset extends \Gov2lib\api {
     function hitungRekapKabupaten($vars){
         global $self;
 
-        $id = $vars['id'];
+        global $config;
+        $id = (int) ($vars['id'] ?? 0);
+        $kabId = (int) trim($config->domain->attr['id']);
+        if (!PenjagaData::bolehTulis($id, $self->getWilayahById($kabId) ?: ['id' => $kabId, 'parent_id' => 0, 'level_label' => 'kabupaten'])) {
+            return PenjagaData::tolak('Akun ini tidak berwenang merekap data tersebut');
+        }
 
         $result = $self->hitungRekapKabupaten($id);
 
@@ -420,9 +452,12 @@ class perdataset extends \Gov2lib\api {
     function downloadFileXls($vars){
         global $self, $doc, $config;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
         $activeYear = $self->opt->getActiveYear();
-        $kabId = $config->domain->attr['id'];
+        $kabId = (int) $config->domain->attr['id'];
 
         date_default_timezone_set('Asia/Jakarta');
         $date = date("Y-m-d H:i:s");

@@ -1,5 +1,6 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
 use App\sdi\model\index as ModelIndex;
 
 class tertutup extends \Gov2lib\api {
@@ -16,6 +17,12 @@ class tertutup extends \Gov2lib\api {
 
         if ($self->ses->val['userRole'] != 'webmaster') {
             ModelIndex::autoFillTagging();
+        }
+
+        // syarat halaman berlaku untuk SEMUA cmd (table, detail, xls*, csv*), bukan hanya index()
+        global $doc;
+        if (empty($doc->error) && (empty($self->ses->val['data_tagging_opd']) || ($self->ses->val['userRole'] ?? '') !== 'member')) {
+            $doc->error('AccessDenied', 'Halaman ini bisa akses oleh Member OPD.');
         }
     }
 
@@ -59,7 +66,10 @@ class tertutup extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $data = $self->getDetail($vars['id']);
+        if (!\App\sdi\lib\PenjagaData::bolehLihat($vars['id'] ?? 0)) {
+            return \App\sdi\lib\PenjagaData::tolak();
+        }
+        $data = $self->getDetail((int) $vars['id']);
 
         $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
@@ -328,6 +338,10 @@ class tertutup extends \Gov2lib\api {
     function snapshotKelurahan(){
         global $self, $doc;
 
+        // pemeliharaan massal dataset_snapshot: webmaster
+        if (!Gerbang::lolos('webmaster')) {
+            return $doc->responseAuth();
+        }
         $result = $self->snapshotDataset('kelurahan');
         return $result;
     }
@@ -335,6 +349,10 @@ class tertutup extends \Gov2lib\api {
     function snapshotKecamatan(){
         global $self, $doc;
 
+        // pemeliharaan massal dataset_snapshot: webmaster
+        if (!Gerbang::lolos('webmaster')) {
+            return $doc->responseAuth();
+        }
         $result = $self->snapshotDataset('kecamatan');
         return $result;
     }
@@ -342,6 +360,10 @@ class tertutup extends \Gov2lib\api {
     function snapshotKabupaten(){
         global $self, $doc;
 
+        // pemeliharaan massal dataset_snapshot: webmaster
+        if (!Gerbang::lolos('webmaster')) {
+            return $doc->responseAuth();
+        }
         $result = $self->snapshotDataset('kabupaten');
         return $result;
     }

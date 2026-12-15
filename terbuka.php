@@ -1,5 +1,7 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
+use App\sdi\lib\PenjagaData;
 use App\sdi\model\index as ModelIndex;
 
 class terbuka extends \Gov2lib\api {
@@ -56,7 +58,11 @@ class terbuka extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $data = $self->getDetail($vars['id']);
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
+        $data = $self->getDetail($id);
 
         $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
@@ -78,7 +84,6 @@ class terbuka extends \Gov2lib\api {
         }
 
         // #11171: buka detail = dilihat; tampilkan ringkasan bila tabel statistik_akses sudah ada
-        $id = (int) ($vars['id'] ?? 0);
         if (is_array($data) && ($data['sifat'] ?? '') === 'Terbuka') {
             $self->catatAkses($id, 'lihat');
             $st = $self->ringkasAkses($id);
@@ -339,6 +344,9 @@ class terbuka extends \Gov2lib\api {
     function dataAll(){
         global $self, $doc;
 
+        if (!Gerbang::lolos('admin')) {
+            return $doc->responseAuth();
+        }
         $result = $self->getData();
         return $result;
     }
@@ -346,8 +354,16 @@ class terbuka extends \Gov2lib\api {
     function snapshotData(){
         global $self, $doc;
 
-        $data = $_POST['data'];
-        $item = $data['item'];
+        // menulis dataset_snapshot: admin ke atas, dan hanya untuk data yang boleh ditulis
+        if (!Gerbang::lolos('admin')) {
+            return $doc->responseAuth();
+        }
+        $item = $_POST['data']['item'] ?? null;
+        $id = is_array($item) ? (int) ($item['id'] ?? 0) : 0;
+        if ($id <= 0 || !PenjagaData::bolehTulis($id)) {
+            return PenjagaData::tolak();
+        }
+        $item['id'] = $id;
 
         $result = $self->snapshotData($item);
         return $result;

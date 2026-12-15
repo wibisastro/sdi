@@ -1,5 +1,6 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
 class ref_wilayah extends \Gov2lib\api {
 
     function __construct () {
@@ -8,6 +9,8 @@ class ref_wilayah extends \Gov2lib\api {
         parent::__construct();
         $self->scrollInterval=100;
         $self->fields = $self->gov2formfield->getFields(__DIR__ . "/json/ref_wilayah.json");
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function index () {
@@ -112,7 +115,8 @@ class ref_wilayah extends \Gov2lib\api {
     }
 
     function add () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $_id = $self->setRememberId(-1);
         $getParent   = $self->getRecord($_id);
@@ -138,7 +142,8 @@ class ref_wilayah extends \Gov2lib\api {
     }
 
     function update () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $getParent   = $self->getRecord($_POST['id']);
         if($getParent['level_label'] == 'kabupaten'){
@@ -164,7 +169,8 @@ class ref_wilayah extends \Gov2lib\api {
     }
 
     function del () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
         $response=$self->postDel($_POST);
         return $response;
     }

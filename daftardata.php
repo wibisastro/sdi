@@ -3,6 +3,7 @@
 use App\sdi\model\index as ModelIndex;
 use App\sdi\lib\Array2XML;
 use App\sdi\lib\HistoryMetadataEndpoints;
+use App\sdi\lib\Gerbang;
 
 class daftardata extends \Gov2lib\api {
     use \Gov2lib\Traits\FilterPanel; // pola M9: filterFields/filterApply/filterReset (json/daftardata_filter.json)
@@ -19,16 +20,15 @@ class daftardata extends \Gov2lib\api {
         $this->pathUrl = '/var/www/owncloud/data/wibi/files/gov2/doksdi';
         $this->pathUrlProd = '/var/www/sdi/doksdi';
         $this->prod = $_SERVER['SERVER_NAME'] == 'sdi.kukarkab.go.id';
+        // gerbang dasar semua cmd; cmd tulis menaikkan ke admin (lib/Gerbang)
+        $self->ses->authenticate('member');
         ModelIndex::autoFillTagging();
     }
 
     function index() {
         global $self,$doc;
 
-        // if($self->ses->val['account_id']){
-            $self->ses->authenticate('admin');
-        // }
-        
+        $self->ses->authenticate('admin');
 
         $self->gov2nav->setDefaultNav('menu_all.xml');
         $doc->body("pageTitle",'Daftar Data');
@@ -62,7 +62,8 @@ class daftardata extends \Gov2lib\api {
     }
 
     function add () {
-        global $self, $scriptID;
+        global $self, $doc, $scriptID;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $account_id = $self->ses->val['account_id'];
 
@@ -89,7 +90,8 @@ class daftardata extends \Gov2lib\api {
     }
 
     function update () {
-        global $self, $scriptID;
+        global $self, $doc, $scriptID;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $account_id = $self->ses->val['account_id'];
 
@@ -112,6 +114,7 @@ class daftardata extends \Gov2lib\api {
 
     function del () {
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $id = $_POST['id'];
         
@@ -155,6 +158,7 @@ class daftardata extends \Gov2lib\api {
     function save () 
     {
         global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $vars = $_POST['data'];
 

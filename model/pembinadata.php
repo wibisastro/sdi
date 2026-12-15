@@ -98,14 +98,22 @@ class pembinadata extends \Gov2lib\crudHandler
 	    return $_response;
     }
 
-    /** Penelaah menu Pembina Data: instansi sesi (BPS untuk Statistik, Bappeda untuk Spasial) sebagai jenjang pembina. */
+    /**
+     * Penelaah menu Pembina Data: instansi sesi (BPS untuk Statistik, Bappeda untuk Spasial) sebagai jenjang pembina.
+     * Instansi penugasan sesi WAJIB instansi pembina (dibaca dari tabel penugasan, lib/PenjagaData); selain itu
+     * penelaah_id = 0 sehingga simpanTelaah() menolak — syarat yang sama dengan gerbang index() pembinadata.
+     */
     public function penelaahPembina(): array
     {
         global $self;
         $tag = (array) ($self->ses->val['data_tagging_opd'] ?? []);
+        $akses = \App\sdi\lib\PenjagaData::akses();
+        $sah = \App\sdi\lib\PenjagaData::pembina($akses)
+            && in_array($akses['role'], ['admin', 'webmaster'], true)
+            && (int) $akses['instansi']['id'] === (int) ($tag['id'] ?? 0);
         return [
             'jenjang' => 'pembina',
-            'penelaah_id' => (int) ($tag['id'] ?? 0),
+            'penelaah_id' => $sah ? (int) $tag['id'] : 0,
             'label' => 'Pembina Data',
             'saring_opd' => 0,
             'kecamatan' => null,

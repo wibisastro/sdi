@@ -1,5 +1,6 @@
 <?php namespace App\sdi;
 
+use App\sdi\lib\Gerbang;
 use App\sdi\model\index as ModelIndex;
 
 class klasifikasidata extends \Gov2lib\api {
@@ -13,6 +14,8 @@ class klasifikasidata extends \Gov2lib\api {
         $self->fields = $self->gov2formfield->getFields(__DIR__ . "/json/klasifikasidata.json");
 
         ModelIndex::autoFillTagging();
+        // gerbang dasar semua cmd; cmd tulis menaikkan peran lewat lib/Gerbang
+        $self->ses->authenticate('member');
     }
 
     function index() {
@@ -78,7 +81,8 @@ class klasifikasidata extends \Gov2lib\api {
     }
 
     function add () {
-        global $self, $scriptID;
+        global $self, $scriptID, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $parentId = $self->setRememberId(-1);
         $accountId = $self->ses->val['account_id'];
@@ -104,7 +108,8 @@ class klasifikasidata extends \Gov2lib\api {
     }
 
     function update () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
 
         $accountId = $self->ses->val['account_id'];
 
@@ -120,7 +125,8 @@ class klasifikasidata extends \Gov2lib\api {
     }
 
     function del () {
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('admin')) { return $doc->responseAuth(); }
         $response=$self->postDel($_POST);
         return $response;
     }

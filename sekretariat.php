@@ -10,6 +10,8 @@ class sekretariat extends \Gov2lib\api {
         parent::__construct();
         $self->scrollInterval=300;
         ModelIndex::autoFillTagging();
+        // gerbang dasar semua cmd
+        $self->ses->authenticate('admin');
     }
 
     function index() {

@@ -1,7 +1,14 @@
 <?php namespace App\sdi;
 
 use App\sdi\lib\Array2XML;
+use App\sdi\lib\BerkasAman;
+use App\sdi\lib\PenjagaData;
 
+/**
+ * Penyaji KML untuk peta. Sengaja tanpa login: Google Maps KmlLayer mengambil URL ini dari server
+ * Google (tanpa cookie). Karena itu setiap jalur berkas dibangun lewat lib/BerkasAman (tetap di dalam
+ * akar penyimpanan) dan lapisan per daftar data hanya untuk data yang boleh dilihat publik.
+ */
 class apispatial extends \Gov2lib\api {
 
     function __construct() {
@@ -15,19 +22,23 @@ class apispatial extends \Gov2lib\api {
     function getMap(){
         global $self;
     
-        $filename = $_GET['filename'];
+        $filename = (string) ($_GET['filename'] ?? '');
 
         $dsn    = (string)$self->dsn;
 
         $daftarData = $self->getDaftarDataByName('wilayah');
-        $id = $daftarData['id'];
+        $id = BerkasAman::segmenId((string) ($daftarData['id'] ?? ''));
 
-        $parent_dir = $this->pathUrl . DIRECTORY_SEPARATOR . $dsn;
-        $root_dir = $parent_dir . DIRECTORY_SEPARATOR . $id;
-
-        $path = $root_dir . DIRECTORY_SEPARATOR . $filename;
-        $fileContent = file_get_contents($path);
-        echo $fileContent;
+        $path = $id === null ? null : BerkasAman::resolusi($this->pathUrl, $dsn, $id, $filename);
+        $jenis = ['kml' => 'application/vnd.google-earth.kml+xml; charset=utf-8', 'kmz' => 'application/vnd.google-earth.kmz'];
+        $ext = $path === null ? '' : strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if ($path === null || !is_file($path) || !isset($jenis[$ext])) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: ' . $jenis[$ext]);
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
         exit;
         // return $path;
         // $file = basename($path);
@@ -67,22 +78,21 @@ class apispatial extends \Gov2lib\api {
     function getLayerStunting(){
         global $self, $doc;
 
-        $nama = $_GET['nama'];
-        $color = $_GET['color'];
+        $nama = (string) ($_GET['nama'] ?? '');
+        // warna KML aabbggrr (heksadesimal); selain itu diabaikan
+        $color = preg_match('/^[0-9a-fA-F]{6,8}$/', (string) ($_GET['color'] ?? '')) ? $_GET['color'] : 'ff0000ff';
 
         $dsn    = (string)$self->dsn;
 
         $filename = sprintf('%s.kml', $nama);
 
         $daftarData = $self->getDaftarDataByName('wilayah');
+        $idWilayah = BerkasAman::segmenId((string) ($daftarData['id'] ?? ''));
 
-        $parent_dir = $this->pathUrl . DIRECTORY_SEPARATOR . $dsn;
-        $root_dir = $parent_dir . DIRECTORY_SEPARATOR . $daftarData['id'];
+        $path = $idWilayah === null ? null : BerkasAman::resolusi($this->pathUrl, $dsn, $idWilayah, $filename);
+        $file = basename((string) $path);
 
-        $path = $root_dir . DIRECTORY_SEPARATOR . $filename;
-        $file = basename($path);
-
-        if (is_file($path)) {
+        if ($path !== null && is_file($path)) {
             $arrXml = json_decode(json_encode(simplexml_load_file($path)), TRUE);
 
             $newXml = [];
@@ -119,9 +129,13 @@ class apispatial extends \Gov2lib\api {
 
         $dsn    = (string)$self->dsn;
 
-        $id = $_GET['id'];
-        $filename = $_GET['filename'];
+        $id = BerkasAman::segmenId((string) ($_GET['id'] ?? ''));
+        $filename = (string) ($_GET['filename'] ?? '');
         $name = explode('.', $filename);
+        if ($id === null || !PenjagaData::bolehLihat($id)) {
+            http_response_code(404);
+            exit;
+        }
 
         $metaData = $self->getMetaDataById($id);
         $arr = json_decode($metaData['interoperabilitas'], true);
@@ -129,13 +143,10 @@ class apispatial extends \Gov2lib\api {
         $color = $arr['color'];
         $radius = $arr['radius'];
 
-        $parent_dir = $this->pathUrl . DIRECTORY_SEPARATOR . $dsn;
-        $root_dir = $parent_dir . DIRECTORY_SEPARATOR . $id;
+        $path = BerkasAman::resolusi($this->pathUrl, $dsn, $id, $filename);
+        $file = basename((string) $path);
 
-        $path = $root_dir . DIRECTORY_SEPARATOR . $filename;
-        $file = basename($path);
-
-        if (is_file($path)) {
+        if ($path !== null && is_file($path)) {
             $arrXml = json_decode(json_encode(simplexml_load_file($path)), TRUE);
             $coordinates = (string) trim($arrXml['Document']['Document']['Placemark']['Point']['coordinates']);
 

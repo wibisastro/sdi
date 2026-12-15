@@ -1,6 +1,8 @@
 <?php namespace App\sdi;
 
 use App\sdi\model\index as ModelIndex;
+use App\sdi\lib\BerkasAman;
+use App\sdi\lib\PenjagaData;
 
 class produsendata extends \Gov2lib\api {
 
@@ -13,8 +15,31 @@ class produsendata extends \Gov2lib\api {
         $this->pathUrl = '/var/www/owncloud/data/wibi/files/gov2/doksdi';
         $this->pathUrlProd = '/var/www/sdi/doksdi';
         $this->prod = $_SERVER['SERVER_NAME'] == 'sdi.kukarkab.go.id';
-        
+
+        // gerbang dasar semua cmd; hak per data lewat lib/PenjagaData
+        $self->ses->authenticate('member');
         ModelIndex::autoFillTagging();
+    }
+
+    /** Akar penyimpanan berkas pendukung/spasial daftar data. */
+    private function akarBerkas(): string
+    {
+        return $this->prod ? $this->pathUrlProd : $this->pathUrl;
+    }
+
+    /**
+     * Wilayah tujuan dari prefiks nama berkas yang diterbitkan uploadHandler ({kec}_{kel}_nama):
+     * kelurahan bila kel > 0, kecamatan bila kec > 0, selain itu kabupaten portal. null = format lain.
+     */
+    private function wilayahBerkas(string $nama): ?array
+    {
+        global $self, $config;
+        if (!preg_match('/^(\d+)_(\d+)_/', $nama, $m)) {
+            return null;
+        }
+        $id = (int) $m[2] ?: ((int) $m[1] ?: (int) trim((string) $config->domain->attr['id']));
+        $w = $self->getWilayah($id);
+        return $w ?: null;
     }
 
     function index() {
@@ -72,10 +97,10 @@ class produsendata extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $vars = $_POST['data'];
+        $vars = (array) ($_POST['data'] ?? []);
 
-        $data = $vars['data'];
-        $wilayahId = $vars['id'];
+        $data = (array) ($vars['data'] ?? []);
+        $wilayahId = (int) ($vars['id'] ?? 0);
 
         $wilayah = $self->getWilayah($wilayahId);
         $level = $wilayah['level_label'] ?? '';
@@ -206,128 +231,79 @@ class produsendata extends \Gov2lib\api {
         return $doc->responseGet($list);
     }
 
+    /**
+     * Unggah berkas pendukung/spasial satu daftar data di satu wilayah. Nama berkas diterbitkan
+     * server: {kec}_{kel}_{nama-asli-tersaring}.{ext} di {akar}/{id_data}/ (format lama dipertahankan,
+     * dibaca getListFile/getFilesTematik). Balasan: per berkas {name, error} (kode UPLOAD_ERR_*).
+     */
     function uploadHandler ($vars)
     {
-        global $self, $doc, $scriptID;
+        global $self, $doc;
 
-        $id = $_POST['id'];
-        $wilayahId = $_POST['wilayah_id'];
-        $wilayah = $self->getWilayah($wilayahId);
-
-        if($this->prod){
-            $url = $this->pathUrlProd;
-        }else{
-            $url = $this->pathUrl;
+        $id = BerkasAman::segmenId($_POST['id'] ?? '');
+        $wilayah = $self->getWilayah((int) ($_POST['wilayah_id'] ?? 0));
+        if ($id === null || empty($wilayah['id']) || !PenjagaData::bolehTulis($id, $wilayah)) {
+            return PenjagaData::tolak('Akun ini tidak berwenang mengunggah berkas untuk data/wilayah tersebut');
+        }
+        $dir = BerkasAman::direktori($this->akarBerkas(), $id);
+        if ($dir === null) {
+            return PenjagaData::tolak('Direktori penyimpanan berkas tidak tersedia');
         }
 
-        foreach(array_keys($_FILES) as $key) {
-            $name = strtolower($_FILES[$key]['name']);
-            $string = preg_replace('/[_\s]+/', '-', $name);
-            $replaceName = preg_replace('/^(\d+-)+/', '', $string);
+        if ($wilayah['level_label'] == 'kelurahan') {
+            $prefiks = sprintf('%d_%d_', $wilayah['parent_id'], $wilayah['id']);
+        } elseif ($wilayah['level_label'] == 'kecamatan') {
+            $prefiks = sprintf('%d_0_', $wilayah['id']);
+        } else {
+            $prefiks = '0_0_';
+        }
 
-            $newName = null;
-            if($wilayah['level_label'] == 'kelurahan'){
-                $newName = sprintf("%s_%s_%s", $wilayah['parent_id'], $wilayah['id'], $replaceName);
-            }else if($wilayah['level_label'] == 'kecamatan'){
-                $newName = sprintf("%s_%s_%s", $wilayah['id'], 0, $replaceName);
-            }else{
-                $newName = sprintf("%s_%s_%s", 0, 0, $replaceName);
+        $hasil = [];
+        foreach ($_FILES as $key => $file) {
+            $nama = BerkasAman::namaUnggahan((string) ($file['name'] ?? ''), BerkasAman::EKSTENSI_PRODUSEN);
+            $kode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+            if ($kode === UPLOAD_ERR_OK && ($nama === null || !is_uploaded_file($file['tmp_name']))) {
+                $kode = UPLOAD_ERR_EXTENSION;
             }
-
-            $_FILES[$key]['name'] = $newName;
-        }
-
-        $tmpDir = sys_get_temp_dir();
-        foreach(array_keys($_FILES) as $key) {
-            $toDir = $tmpDir . DIRECTORY_SEPARATOR . basename($_FILES[$key]['tmp_name']);
-            move_uploaded_file($_FILES[$key]['tmp_name'], $toDir);
-            $_FILES[$key]['path'] = $toDir;
-        }
-
-        $upload_dir = $url . DIRECTORY_SEPARATOR . $id;
-
-        if (!is_dir($upload_dir)) {
-            mkdir($upload_dir);
-        }
-
-        foreach($_FILES as $file) {
-            $filename = $upload_dir . DIRECTORY_SEPARATOR . $file['name'];
-
-            if (file_exists($file['path'])) {
-                $moved = rename($file['path'], $filename);
+            if ($kode === UPLOAD_ERR_OK) {
+                $sementara = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sdi_unggah_' . bin2hex(random_bytes(8));
+                if (!move_uploaded_file($file['tmp_name'], $sementara) || !rename($sementara, $dir . DIRECTORY_SEPARATOR . $prefiks . $nama)) {
+                    @unlink($sementara);
+                    $kode = UPLOAD_ERR_CANT_WRITE;
+                }
             }
+            $hasil[$key] = ['name' => $nama !== null ? $prefiks . $nama : basename((string) ($file['name'] ?? '')), 'error' => $kode];
         }
 
-        return $_FILES;
+        return $hasil;
     }
 
+    /** POST data={id, filename} — unduh satu berkas pendukung (hak lihat data). */
     function downloadFile ()
     {
-        global $self, $pageID;
-
-        $dsn    = (string)$self->dsn;
-
-        if($this->prod){
-            $url = $this->pathUrlProd;
-        }else{
-            $url = $this->pathUrl;
+        $id = BerkasAman::segmenId($_POST['data']['id'] ?? '');
+        $nama = (string) ($_POST['data']['filename'] ?? '');
+        if ($id === null || !PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
         }
-
-        $id = $_POST['data']['id'];
-        $filename = $_POST['data']['filename'];
-
-        $root_dir = $url . DIRECTORY_SEPARATOR . $id;
-
-        if (is_dir($root_dir)) {
-            $path = $root_dir . DIRECTORY_SEPARATOR . $filename;
-
-            if (is_file($path)) {
-                $this->download_process($path);
-            } else {
-                header("HTTP/1.1 404 File not Found");
-                throw new \Exception("FileNotFoundException: File {$path} not found.");
-            }
-        } else {
-            header('HTTP/1.1 404 Directory not Found');
-            throw new \Exception("DirectoryNotFoundException: OC Storage directory not found.");
+        $jalur = BerkasAman::resolusi($this->akarBerkas(), $id, $nama);
+        if ($jalur === null || !is_file($jalur)) {
+            header('HTTP/1.1 404 File not Found');
+            throw new \Exception('FileNotFoundException: Berkas tidak ditemukan.');
         }
-    }
-
-    private function download_process ($filename)
-    {
-        $file = basename($filename);
-        $mime_type = mime_content_type($filename);
-
-        header("Content-Type: {$mime_type}");
-        header("Content-Disposition: attachment; filename={$file}");
-
-        header('Cache-Control: max-age=0');
-        // If you're serving to IE 9, then the following may be needed
-        header('Cache-Control: max-age=1');
-
-        header("Content-Transfer-Encoding: binary");
-
-        // If you're serving to IE over SSL, then the following may be needed
-        header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
-        header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
-
-        header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
-        header('Pragma: public'); // HTTP/1.0
-
-        header("Content-Description: File Transfer");
-
-        readfile($filename);
-
-        exit;
+        BerkasAman::kirim($jalur);
     }
 
     function getFiles () {
         global $pageID, $uri, $self;
 
         $params = $_POST['data'];
-        $id = $params['id'];
+        $id = BerkasAman::segmenId($params['id'] ?? '');
+        if ($id === null || !PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
 
-        $wilayahId = $params['wilayah_id'];
+        $wilayahId = (int) ($params['wilayah_id'] ?? 0);
         $wilayah = $self->getWilayah($wilayahId);
 
         $data = $self->getListFile($id, $wilayah);
@@ -433,8 +409,11 @@ class produsendata extends \Gov2lib\api {
         global $pageID, $uri, $self;
 
         $params = $_POST['data'];
-        $id = $params['id'];
-        $wilayahId = $params['wilayah_id'];
+        $id = BerkasAman::segmenId($params['id'] ?? '');
+        if ($id === null || !PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
+        $wilayahId = (int) ($params['wilayah_id'] ?? 0);
         $wilayah = $self->getWilayah($wilayahId);
 
         $daftarData = $self->getDaftarDataById($id);
@@ -486,29 +465,22 @@ class produsendata extends \Gov2lib\api {
         return $response;
     }
 
+    /** POST data={id, filename} — hapus satu berkas pendukung (hak tulis data di wilayah berkas). */
     function uploaded_del ()
     {
-        global $self, $doc;
+        global $doc;
 
-        $dsn    = (string)$self->dsn;
-        $id = $_POST['data']['id'];
-        $filename = $_POST['data']['filename'];
-
-        if($this->prod){
-            $url = $this->pathUrlProd;
-        }else{
-            $url = $this->pathUrl;
+        $id = BerkasAman::segmenId($_POST['data']['id'] ?? '');
+        $nama = (string) ($_POST['data']['filename'] ?? '');
+        if ($id === null || !BerkasAman::namaSah($nama) || !PenjagaData::bolehTulis($id, $this->wilayahBerkas($nama))) {
+            return PenjagaData::tolak('Akun ini tidak berwenang menghapus berkas tersebut');
         }
 
-        $root_dir = $url . DIRECTORY_SEPARATOR . $id;
-
-        $file = $root_dir . DIRECTORY_SEPARATOR . $filename;
-
         $response = $doc->response('success', 'infoSnackbar');
-
-        if (file_exists($file)) {
-            unlink($file);
-            $response['notification'] = "Berhasil menghapus file {$filename}";
+        $jalur = BerkasAman::resolusi($this->akarBerkas(), $id, $nama);
+        if ($jalur !== null && is_file($jalur)) {
+            unlink($jalur);
+            $response['notification'] = "Berhasil menghapus file {$nama}";
         }
 
         return $response;
@@ -518,7 +490,10 @@ class produsendata extends \Gov2lib\api {
     {
         global $self, $doc;
 
-        $data = $self->getDetail($vars['id']);
+        if (!PenjagaData::bolehLihat($vars['id'] ?? 0)) {
+            return PenjagaData::tolak();
+        }
+        $data = $self->getDetail((int) $vars['id']);
 
         $referensiId = explode(",", (string) ($data['referensi_id'] ?? ''));
 
@@ -578,6 +553,9 @@ class produsendata extends \Gov2lib\api {
 
         foreach($list as $value){
             $id = $value['id'];
+            if (!PenjagaData::bolehLihat($id)) {
+                continue;
+            }
 
             $referensi = $self->getReferensiByIds($value['referensi_id']);
 
@@ -888,9 +866,8 @@ class produsendata extends \Gov2lib\api {
     function hitungRekapKecamatan($vars){
         global $self, $doc;
 
-        $wilayahId = $vars['id'];
-
-        $result = $self->hitungRekapKecamatan($wilayahId);
+        // hak tulis diperiksa per daftar data di model (hanya data yang boleh ditulis di wilayah ini)
+        $result = $self->hitungRekapKecamatan((int) ($vars['id'] ?? 0));
         return $result;
     }
 
@@ -911,14 +888,14 @@ class produsendata extends \Gov2lib\api {
     function hitungRekapDataKabupaten($vars){
         global $self, $doc;
 
-        $result = $self->hitungRekapDataKabupaten($vars['id']);
+        $result = $self->hitungRekapDataKabupaten((int) ($vars['id'] ?? 0));
         return $result;
     }
 
     function hitungRekapDataKecamatan($vars){
         global $self, $doc;
 
-        $result = $self->hitungRekapDataKecamatan($vars['id']);
+        $result = $self->hitungRekapDataKecamatan((int) ($vars['id'] ?? 0));
         return $result;
     }
 
@@ -932,8 +909,8 @@ class produsendata extends \Gov2lib\api {
     function hitungUlangFormula(){
         global $self, $doc;
 
-        $list = $_POST['data']['list'];
-        $wilayahId = $_POST['data']['wilayah_id'];
+        $list = (array) ($_POST['data']['list'] ?? []);
+        $wilayahId = (int) ($_POST['data']['wilayah_id'] ?? 0);
 
         $result = $self->hitungUlangFormula($list, $wilayahId);
         return $result;
@@ -943,18 +920,25 @@ class produsendata extends \Gov2lib\api {
         global $self, $doc;
 
         $data = $_POST['data'];
+        if (!PenjagaData::bolehLihat($data['id'] ?? 0)) {
+            return PenjagaData::tolak();
+        }
 
-        $result = $self->getHistory($data['id'], $data['wilayah_id'], $data['wilayah_level']);
+        $result = $self->getHistory((int) $data['id'], (int) ($data['wilayah_id'] ?? 0), (string) ($data['wilayah_level'] ?? ''));
         return $result;
     }
 
     function bulk($vars){
         global $self, $doc;
         
-        $opdId = $vars['scroll'];
-        $tahun = $vars['id'];
+        $opdId = (int) ($vars['scroll'] ?? 0);
+        $tahun = (int) ($vars['id'] ?? 0);
 
         $response = $self->bulk($opdId, $tahun);
+        if (isset($response[0])) {
+            // hanya baris yang boleh dilihat sesi ini (sifat data + instansi pemilik)
+            $response = array_values(array_filter($response, fn ($r) => PenjagaData::bolehLihat($r['daftar_data_id'] ?? $r['id'] ?? 0)));
+        }
 
         return $doc->responseGet($response);
     }

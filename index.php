@@ -2,6 +2,9 @@
 
 use App\sdi\model\index as ModelIndex;
 use App\sdi\lib\Array2XML;
+use App\sdi\lib\BerkasAman;
+use App\sdi\lib\Gerbang;
+use App\sdi\lib\PenjagaData;
 
 class index extends \Gov2lib\api {
 
@@ -58,12 +61,6 @@ class index extends \Gov2lib\api {
         $doc->body("subTitle",'Versioning');
         $doc->body("appName",'Gov2.0 SSO');
         $self->content('version.html');
-    }
-
-    function phpinfo() {
-        global $self,$doc;
-        echo phpinfo();
-        exit;
     }
 
     function breadcrumb ($vars) {
@@ -139,6 +136,13 @@ class index extends \Gov2lib\api {
         return 0;
     }
 
+    /** Tujuan pengalihan sesudah ganti/reset konteks: hanya jalur lokal ("/…", bukan "//…"). */
+    private static function arahLokal(mixed $next): string
+    {
+        $next = is_string($next) ? $next : '';
+        return (preg_match('#^/(?![/\\\\])#', $next) && !preg_match('/[\r\n]/', $next)) ? $next : '/';
+    }
+
     function changePortal($vars)
     {
         global $self, $doc;
@@ -147,8 +151,8 @@ class index extends \Gov2lib\api {
         $portal_id = $portal_data[0];
         $portal = $portal_data[1];
         $portal_nama = $portal_data[2];
-        $next_url = $_GET['next'];
-        $action = $_GET['action'];
+        $next_url = self::arahLokal($_GET['next'] ?? '');
+        $action = $_GET['action'] ?? null;
 
         $account_id = $self->ses->val['account_id'];
 
@@ -207,8 +211,8 @@ class index extends \Gov2lib\api {
     function option_reset()
     {
         global $self;
-        $next_url = $_GET['next'];
-        $action = $_GET['action'];
+        $next_url = self::arahLokal($_GET['next'] ?? '');
+        $action = $_GET['action'] ?? null;
 
         // Keperluan redirect user ke unitnya masing2. Task : https://projects.cybergl.co.id/issues/4200
         $account_id = $self->ses->val['account_id'];
@@ -298,65 +302,50 @@ class index extends \Gov2lib\api {
         return $response;
     }
 
+    /** Unduh semua berkas spasial satu daftar data sebagai ZIP (hak lihat data). */
     function downloadFileKml($vars){
         global $self;
 
-        $id = $vars['id'];
-        
-        if($this->prod){
-            $url = $this->pathUrlProd;
-        }else{
-            $url = $this->pathUrl;
+        $id = BerkasAman::segmenId($vars['id'] ?? '');
+        if ($id === null || !PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
         }
 
-        $path = $url . DIRECTORY_SEPARATOR . $id;
-        if (is_dir($path)) {
-            $path_files = $path . DIRECTORY_SEPARATOR .'*';
-            $files = array_filter(glob($path_files), 'is_file');
-
-            $zipDir = $path . DIRECTORY_SEPARATOR . 'zip';
-            if (!is_dir($zipDir)) {
-                mkdir($zipDir);
-            }
-
-            $daftarData = $self->getDaftarData($id);
-            $nama = str_replace(" ", "_", $daftarData['nama']);
-            $date = date("Ymd_his");
-            $filenameZip = $zipDir . DIRECTORY_SEPARATOR . "{$nama}{$date}.zip";
-
-            $zip = new \ZipArchive();
-            $zip->open($filenameZip, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-
-            foreach ($files as $x) {
-                $arrFile = explode("/", $x);
-                $filename = end($arrFile);
-
-                $file = $path . DIRECTORY_SEPARATOR . $filename;
-                if (file_exists($file)) {
-                    $zip->addFile($file, basename($file));
-                } else {
-                    echo "File $file does not exist. Skipping...\n";
-                }
-            }
-
-            $zip->close();
-
-            $basename = basename($filenameZip);
-            header("Content-type: application/zip");
-            header("Content-Disposition: attachment; filename = {$basename}");
-            header("Pragma: no-cache");
-            header("Expires: 0");
-            readfile($filenameZip);
-
-            unlink($filenameZip);
-            exit;
+        $path = BerkasAman::resolusi($this->prod ? $this->pathUrlProd : $this->pathUrl, $id);
+        if ($path === null || !is_dir($path)) {
+            return PenjagaData::tolak('Berkas spasial tidak tersedia');
         }
+
+        $files = array_filter(glob($path . DIRECTORY_SEPARATOR . '*') ?: [], 'is_file');
+
+        $daftarData = $self->getDaftarData((int) $id);
+        $nama = preg_replace('/[^\w-]+/', '_', (string) ($daftarData['nama'] ?? 'data'));
+        $filenameZip = tempnam(sys_get_temp_dir(), 'sdi_zip_');
+
+        $zip = new \ZipArchive();
+        $zip->open($filenameZip, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        foreach ($files as $file) {
+            $zip->addFile($file, basename($file));
+        }
+        $zip->close();
+
+        header("Content-type: application/zip");
+        header('Content-Disposition: attachment; filename="' . $nama . date("Ymd_his") . '.zip"');
+        header("Pragma: no-cache");
+        header("Expires: 0");
+        readfile($filenameZip);
+
+        unlink($filenameZip);
+        exit;
     }
 
     function downloadFileXls($vars){
         global $self, $doc;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
         $activeYear = $self->opt->getActiveYear();
 
         date_default_timezone_set('Asia/Jakarta');
@@ -424,7 +413,10 @@ class index extends \Gov2lib\api {
     {
         global $self;
 
-        $id = $vars['id'];
+        $id = (int) ($vars['id'] ?? 0);
+        if (!PenjagaData::bolehLihat($id)) {
+            return PenjagaData::tolak();
+        }
         $activeYear = $self->opt->getActiveYear();
 
         $daftarData = $self->getDaftarData($id);
@@ -558,9 +550,10 @@ class index extends \Gov2lib\api {
     }
 
     public function setYear($vars){
-        global $self;
+        global $self, $doc;
+        if (!Gerbang::lolos('guest')) { return $doc->responseAuth(); }
 
-        $year = $vars['id'];
+        $year = (int) ($vars['id'] ?? 0);
 
         $dom = new \DOMDocument('1.0', 'UTF-8');
 
@@ -586,10 +579,15 @@ class index extends \Gov2lib\api {
 
     function bulk($vars){
         global $self, $doc;
-        
-        $opdId = $vars['id'];
+        if (!Gerbang::lolos('member')) { return $doc->responseAuth(); }
+
+        $opdId = (int) ($vars['id'] ?? 0);
 
         $response = $self->bulk($opdId);
+        if (isset($response[0])) {
+            // hanya daftar data yang boleh dilihat sesi ini (sifat data + instansi pemilik)
+            $response = array_values(array_filter($response, fn ($r) => PenjagaData::bolehLihat($r['id'] ?? 0)));
+        }
 
         return $doc->responseGet($response);
     }
